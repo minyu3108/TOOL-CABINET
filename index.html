@@ -310,6 +310,11 @@ body:has(dialog[open]) { overflow: hidden; }
 .setpanel input { flex: 1; min-width: 0; accent-color: var(--accent); }
 .setpanel output { flex: none; min-width: 3.5em; text-align: right; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
 .mini { font: inherit; font-size: 13px; padding: 3px 12px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.mini.pinall { display: inline-grid; place-items: center; padding: 0 9px; }
+.mini.pinall[hidden] { display: none; }
+.pinall svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pinall[aria-pressed="true"] .head { fill: currentColor; }
+.pinall:not(:disabled):hover { border-color: var(--accent); }
 .mini[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .mini:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
@@ -448,6 +453,7 @@ dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
     </p>
     <div class="sortctl">
       <button type="button" class="mini" id="sortReset" hidden>重設排序</button>
+      <button type="button" class="mini pinall" id="pinAll" hidden aria-label="全部釘上" title="全部釘上"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(40 12 12)"><path class="head" d="M8.5 3h7M9.5 3v5.2L7 11.5h10l-2.5-3.3V3"/><path d="M12 11.5V21"/></g></svg></button>
       <button type="button" class="mini" id="freeReset" hidden>重新散開</button>
       <button type="button" class="mini" id="setBtn" aria-expanded="false" aria-controls="setPanel">版面</button>
       <button type="button" class="mini" id="sortBtn" aria-pressed="false">排序</button>
@@ -736,6 +742,7 @@ function card(t, i) {
     state.layout[name] = { ...L };
     saveLayout(); applyL(li, L);
     toast(L.pin ? "已釘住：這張卡片不會再被拖動或縮放，滾輪會正常捲動頁面" : "已取消釘住");
+    syncPinAll();
   });
   li.append(pin);
   return li;
@@ -759,6 +766,7 @@ function renderCards(from) {
       : "共 " + all.length + " 件工具";
   $("sortReset").hidden = !(state.sorting && state.order.length);
   if (state.free) layoutFree(from || null); else grid.style.height = "";
+  syncPinAll();
 }
 
 function reset() { state.q = ""; state.tag = ""; $("q").value = ""; renderChips(); renderCards(); }
@@ -973,6 +981,8 @@ function toast(msg) {
 function showFreeUI() {
   $("sortBtn").hidden = state.free;
   $("freeReset").hidden = !state.free;
+  $("pinAll").hidden = !state.free;
+  syncPinAll();
   $("freeHint").hidden = !state.free;
 }
 function rectsFrom() {
@@ -1110,6 +1120,28 @@ $("freeReset").addEventListener("click", () => {
   for (const k in state.layout) if (state.layout[k].pin) keep[k] = state.layout[k];
   state.layout = keep; state.tmp = {}; saveLayout();
   renderCards(from);
+});
+
+/* 一鍵釘上／取消釘上：只處理目前畫面上（篩選後、不在盒子裡）的卡片 */
+function freeCards() { return [...$("grid").children].filter(li => li.dataset.name); }
+function syncPinAll() {
+  const b = $("pinAll"); if (!b) return;
+  const lis = freeCards();
+  const all = lis.length > 0 && lis.every(li => { const L = Lof(li.dataset.name); return L && L.pin; });
+  const lab = all ? "全部取消釘上" : "全部釘上";
+  b.setAttribute("aria-label", lab); b.title = lab;
+  b.disabled = !lis.length;
+  b.setAttribute("aria-pressed", String(all));
+}
+$("pinAll").addEventListener("click", () => {
+  const lis = freeCards(); if (!lis.length) return;
+  const pin = !lis.every(li => { const L = Lof(li.dataset.name); return L && L.pin; });
+  lis.forEach(li => {
+    const name = li.dataset.name, L = Lof(name); if (!L) return;
+    L.pin = pin; state.layout[name] = { ...L }; applyL(li, L);
+  });
+  saveLayout(); syncPinAll();
+  toast(pin ? "已釘上 " + lis.length + " 張卡片，滾輪會正常捲動頁面" : "已取消釘上 " + lis.length + " 張卡片");
 });
 
 /* ========= 小盒子：把暫時不用的卡片收起來（各種檢視都一樣；只存在這個瀏覽器） ========= */
