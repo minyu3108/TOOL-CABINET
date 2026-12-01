@@ -310,7 +310,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .setpanel input { flex: 1; min-width: 0; accent-color: var(--accent); }
 .setpanel output { flex: none; min-width: 3.5em; text-align: right; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
 .mini { font: inherit; font-size: 13px; padding: 3px 12px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
-.mini.pinall { display: inline-grid; place-items: center; padding: 0 2px; border: 0; border-radius: 10px; background: transparent; }
+.mini.pinall { display: inline-grid; place-items: center; padding: 0 2px; touch-action: none; border: 0; border-radius: 10px; background: transparent; }
 .mini.pinall[hidden] { display: none; }
 .mini.pinall[aria-pressed="true"] { background: transparent; color: var(--ink); }
 .mini.pinall:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
@@ -325,11 +325,35 @@ body:has(dialog[open]) { overflow: hidden; }
 .pinall .eo { fill: #5b1d24; }
 .pinall .ec { display: none; fill: none; stroke: #5b1d24; stroke-width: .9; stroke-linecap: round; }
 .pinall .sh { fill: #000; opacity: .12; transform-box: view-box; transform-origin: 12px 21px; transform: translateX(2.5px) scale(.55); transition: transform .36s ease, opacity .36s ease; }
-.pinall[aria-pressed="true"] .pg { transform: translate(0, 3.5px); }
-.pinall[aria-pressed="true"] .nd { transform: scaleY(0); }
-.pinall[aria-pressed="true"] .sh { transform: none; opacity: .26; }
-.pinall[aria-pressed="true"] .eo { display: none; }
-.pinall[aria-pressed="true"] .ec { display: inline; }
+.pinall[aria-pressed="true"] .pg, .critter.down .pg { transform: translate(0, 3.5px); }
+.pinall[aria-pressed="true"] .nd, .critter.down .nd { transform: scaleY(0); }
+.pinall[aria-pressed="true"] .sh, .critter.down .sh { transform: none; opacity: .26; }
+.pinall[aria-pressed="true"] .eo, .critter.down .eo { display: none; }
+.pinall[aria-pressed="true"] .ec, .critter.down .ec { display: inline; }
+.pinall.away .pg { opacity: 0; transform: translate(0, -10px) rotate(-14deg); transition: none; }
+.pinall.away .sh { transform: none; opacity: .32; }
+.pinall.away:not(:disabled):hover .pg { animation: none; }
+.pinall.back .pg { animation: pinback .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pinback { from { translate: 0 -12px; scale: .6; } }
+.critter { position: absolute; left: 0; top: 0; z-index: 5000; width: 28px; height: 28px; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.critter.held { cursor: grabbing; }
+.critter svg { width: 28px; height: 28px; display: block; overflow: visible; transform-origin: 14px 24.5px; }
+.critter .pg { transform-box: view-box; transform-origin: 12px 15px; transform: translate(0, -2px) rotate(-14deg); transition: transform .3s cubic-bezier(.3, 1.7, .5, 1); }
+.critter .nd { stroke: #a7aebb; stroke-width: 1.7; stroke-linecap: round; transform-box: view-box; transform-origin: 12px 15px; transition: transform .2s ease; }
+.critter .fl { fill: #e0464f; } .critter .bd { fill: #f05a62; } .critter .cp { fill: #ff7077; }
+.critter .hl { fill: #fff; opacity: .8; } .critter .bl { fill: #ffc2cb; } .critter .eo { fill: #5b1d24; }
+.critter .ec { display: none; fill: none; stroke: #5b1d24; stroke-width: .9; stroke-linecap: round; }
+.critter .sh { fill: #000; opacity: .14; transform-box: view-box; transform-origin: 12px 21px; transform: scale(.6); transition: transform .3s ease, opacity .3s ease; }
+.critter.held .sh { transform: translateY(5px) scale(.45); opacity: .08; }
+.critter.down svg { animation: plonk .55s ease; }
+@keyframes plonk { 0% { transform: translateY(-9px); } 45% { transform: translateY(0) scale(1.18, .82); } 70% { transform: scale(.94, 1.06); } 100% { transform: none; } }
+.free .card.critterheld::after { content: ""; position: absolute; inset: -5px; border-radius: 18px; pointer-events: none; opacity: .5;
+  --a: #e5484d;
+  background: linear-gradient(90deg, var(--a) 50%, transparent 0) repeat-x 0 0 / 10px 1.5px, linear-gradient(90deg, var(--a) 50%, transparent 0) repeat-x 0 100% / 10px 1.5px, linear-gradient(0deg, var(--a) 50%, transparent 0) repeat-y 0 0 / 1.5px 10px, linear-gradient(0deg, var(--a) 50%, transparent 0) repeat-y 100% 0 / 1.5px 10px;
+  animation: ants 1.4s linear infinite; }
+@keyframes ants { to { background-position: 10px 0, -10px 100%, 0 -10px, 100% 10px; } }
+@media (prefers-reduced-motion: reduce) { .free .card.critterheld::after { animation: none; } }
+.critter.down:hover .pg { animation: pinwiggle .5s ease; }
 .pinall:not(:disabled):hover .pg { animation: pinwiggle .5s ease; }
 .pinall:not(:disabled):active .pg { animation: none; transform: translate(0, 3px) rotate(-5deg) scale(1.08, .92); }
 .pinall[aria-pressed="true"]:not(:disabled):active .pg { transform: translate(0, 4.5px) scale(1.1, .88); }
@@ -761,7 +785,7 @@ function card(t, i) {
     L.pin = !L.pin;
     state.layout[name] = { ...L };
     saveLayout(); applyL(li, L);
-    toast(L.pin ? "已釘住：這張卡片不會再被拖動或縮放，滾輪會正常捲動頁面" : "已取消釘住");
+    toast(L.pin ? "已釘住：這張卡片不會再被拖動或縮放，滾輪會正常捲動頁面" : heldBy(name) ? "已取消釘住；小圖釘還壓著它，等小圖釘離開就能移動" : "已取消釘住");
     syncPinAll();
   });
   li.append(pin);
@@ -786,6 +810,7 @@ function renderCards(from) {
       : "共 " + all.length + " 件工具";
   $("sortReset").hidden = !(state.sorting && state.order.length);
   if (state.free) layoutFree(from || null); else grid.style.height = "";
+  if (typeof CRIT !== "undefined" && CRIT.hold) { const h = [...grid.children].find(x => x.dataset.name === CRIT.hold); if (h && state.free) h.classList.add("critterheld"); else releaseHold(); }
   syncPinAll();
 }
 
@@ -986,7 +1011,7 @@ function Lof(name) { return state.layout[name] || state.tmp[name]; }
 function applyL(li, L) {
   li.style.transform = "translate(" + L.x + "px," + L.y + "px) rotate(" + L.r + "deg) scale(" + L.s + ")";
   li.style.zIndex = L.z;
-  li.classList.toggle("pinned", !!L.pin);
+  li.classList.toggle("pinned", !!L.pin || heldBy(li.dataset.name));
   const pb = li.querySelector(".pin");
   if (pb) {
     pb.setAttribute("aria-pressed", String(!!L.pin));
@@ -1064,7 +1089,7 @@ function freeBind(li, t) {
   li.addEventListener("pointerdown", e => {
     if (!state.free || e.button || e.target.closest("a, .pin")) return;
     L = Lof(li.dataset.name);
-    if (!pts.size) { moved = false; overBox = false; if (!L.pin) { L.z = ++state.zTop; li.style.zIndex = L.z; li.classList.add("dragging"); } }
+    if (!pts.size) { moved = false; overBox = false; if (!fixedL(li, L)) { L.z = ++state.zTop; li.style.zIndex = L.z; li.classList.add("dragging"); } }
     try { li.setPointerCapture(e.pointerId); } catch (err) {}
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size >= 2) moved = true;
@@ -1074,7 +1099,7 @@ function freeBind(li, t) {
     if (!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const a = [...pts.values()];
-    if (L.pin) {
+    if (fixedL(li, L)) {
       /* 釘住的卡片不動；有拖動的意圖時提示一次，並避免放開時被當成輕點 */
       if (!moved && (a.length > 1 || Math.hypot(a[0].x - base.x, a[0].y - base.y) >= 5)) {
         moved = true; toast("這張卡片已釘住，先按上方的圖釘才能移動");
@@ -1101,10 +1126,10 @@ function freeBind(li, t) {
     pts.delete(e.pointerId);
     if (pts.size) { rebase(); return; }
     li.classList.remove("dragging");
-    const boxing = moved && overBox && !L.pin && e.type === "pointerup";
+    const boxing = moved && overBox && !fixedL(li, L) && e.type === "pointerup";
     if (!boxing) hideDrop();
     if (boxing) { flyToBox(li, L); return; }
-    if (moved) { if (!L.pin) { state.layout[li.dataset.name] = { ...L }; saveLayout(); } }
+    if (moved) { if (!fixedL(li, L)) { state.layout[li.dataset.name] = { ...L }; saveLayout(); } }
     else if (e.type === "pointerup") openDetail(t);
   };
   li.addEventListener("pointerup", up);
@@ -1113,7 +1138,7 @@ function freeBind(li, t) {
     /* 釘住的卡片不處理滾輪，讓頁面正常捲動 */
     if (!state.free) return;
     const Lw = Lof(li.dataset.name);
-    if (Lw.pin) return;
+    if (fixedL(li, Lw)) return;
     e.preventDefault();
     const d = (e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 16 : 1);
     if (e.shiftKey || e.altKey) Lw.r += d * 0.12; else Lw.s = clamp(Lw.s * Math.exp(-d * 0.0015), 0.4, 2.5);
@@ -1133,11 +1158,13 @@ function enterFree() {
 function exitFree() {
   if (!state.free) return;
   state.free = false; saveFree(); showFreeUI(); applyGridClass(); syncCols(); renderCards();
+  dropCritter();
 }
 $("freeReset").addEventListener("click", () => {
   const from = rectsFrom();
   const keep = {};
   for (const k in state.layout) if (state.layout[k].pin) keep[k] = state.layout[k];
+  if (critter && CRIT.hold && Lof(CRIT.hold)) keep[CRIT.hold] = Lof(CRIT.hold);   /* 被小圖釘壓著的也留在原處 */
   state.layout = keep; state.tmp = {}; saveLayout();
   renderCards(from);
 });
@@ -1149,11 +1176,13 @@ function syncPinAll() {
   const lis = freeCards();
   const all = lis.length > 0 && lis.every(li => { const L = Lof(li.dataset.name); return L && L.pin; });
   const lab = all ? "全部取消釘上" : "全部釘上";
-  b.setAttribute("aria-label", lab); b.title = lab;
+  if (critter) { b.setAttribute("aria-label", "叫圖釘回來"); b.title = "叫圖釘回來"; } else { b.setAttribute("aria-label", lab); b.title = lab; }
   b.disabled = !lis.length;
   b.setAttribute("aria-pressed", String(all));
 }
 $("pinAll").addEventListener("click", () => {
+  if (pinSkipClick) { pinSkipClick = false; return; }
+  if (critter) { critterHome(); return; }
   const lis = freeCards(); if (!lis.length) return;
   const pin = !lis.every(li => { const L = Lof(li.dataset.name); return L && L.pin; });
   lis.forEach(li => {
@@ -1162,6 +1191,192 @@ $("pinAll").addEventListener("click", () => {
   });
   saveLayout(); syncPinAll();
   toast(pin ? "已釘上 " + lis.length + " 張卡片，滾輪會正常捲動頁面" : "已取消釘上 " + lis.length + " 張卡片");
+});
+
+/* ========= 圖釘小傢伙：把按鈕上的圖釘往上拖出來，它會在自由擺放的版面上跑來跑去，過一陣子找個空地停下 =========
+   點停好的圖釘（或空掉的按鈕）會叫它跑回來；拖著它放到別處會再跑一輪。只是裝飾，不會改到卡片。 */
+let critter = null, pinSkipClick = false;
+const CRIT = { hold: null, x: 0, y: 0, tx: 0, ty: 0, mode: "", face: 1, phase: 0, until: 0, endAt: 0, raf: 0, last: 0 };
+const RM = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function pageRect(node) { const r = node.getBoundingClientRect(); return { l: r.left + scrollX, t: r.top + scrollY, r: r.right + scrollX, b: r.bottom + scrollY, w: r.width, h: r.height }; }
+function mapBounds() {
+  const g = pageRect($("grid"));
+  return { l: g.l + 22, r: Math.max(g.l + 22, g.r - 22), t: g.t + 40, b: Math.max(g.t + 40, g.b - 12) };
+}
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function randomSpot(avoidCards) {
+  /* 一般：在附近（約 260px 內）挑下一個點，看起來像在到處亂跑；最後停下：挑離自己最近、沒壓到卡片的空地 */
+  const B = mapBounds(), R = 260;
+  const clampP = p => ({ x: Math.min(B.r, Math.max(B.l, p.x)), y: Math.min(B.b, Math.max(B.t, p.y)) });
+  const inside = CRIT.x >= B.l && CRIT.x <= B.r && CRIT.y >= B.t && CRIT.y <= B.b;
+  const near = () => inside ? clampP({ x: CRIT.x + rnd(-R, R), y: CRIT.y + rnd(-R * .7, R * .7) }) : { x: rnd(B.l, B.r), y: rnd(B.t, B.b) };
+  if (!avoidCards) return near();
+  let best = null, bd = Infinity;
+  for (let i = 0; i < 60; i++) {
+    const p = i < 30 ? near() : { x: rnd(B.l, B.r), y: rnd(B.t, B.b) };
+    const hit = freeCards().some(li => { const r = pageRect(li); return p.x > r.l - 16 && p.x < r.r + 16 && p.y > r.t - 6 && p.y < r.b + 44; });
+    const d = Math.hypot(p.x - CRIT.x, p.y - CRIT.y);
+    if (!hit && d < bd) { best = p; bd = d; }
+  }
+  return best || near();
+}
+/* 最後停點：大多數時候（約八成）挑一張卡片停上去，越近的越容易被選中；先挑沒釘住的，全都釘住了才挑釘住的 */
+function finalSpot() {
+  const withL = freeCards().filter(li => Lof(li.dataset.name));
+  const free = withL.filter(li => !Lof(li.dataset.name).pin);
+  const lis = free.length ? free : withL;
+  if (!lis.length || Math.random() > 0.8) return randomSpot(false);
+  const B = mapBounds();
+  const opts = lis.map(li => {
+    const r = pageRect(li), c = { x: r.l + r.w / 2, y: r.t + r.h / 2 };
+    return { r, c, w: 1 / (80 + Math.hypot(c.x - CRIT.x, c.y - CRIT.y)) };
+  });
+  let k = Math.random() * opts.reduce((a, o) => a + o.w, 0), pick = opts[0];
+  for (const o of opts) { k -= o.w; if (k <= 0) { pick = o; break; } }
+  const p = { x: pick.c.x + rnd(-.25, .25) * pick.r.w, y: pick.c.y + rnd(-.3, .1) * pick.r.h };
+  return { x: Math.min(B.r, Math.max(B.l, p.x)), y: Math.min(B.b, Math.max(B.t, p.y)) };
+}
+function placeCritter() {
+  const hop = CRIT.mode === "run" || CRIT.mode === "final" || CRIT.mode === "home" ? -Math.abs(Math.sin(CRIT.phase)) * 4.5 : 0;
+  critter.style.transform = "translate(" + (CRIT.x - 14) + "px," + (CRIT.y - 24.5 + hop) + "px)";
+  const lean = CRIT.mode === "pause" || CRIT.mode === "" ? 0 : 7;
+  critter.firstChild.style.transform = critter.classList.contains("down") ? "" : "scaleX(" + CRIT.face + ") rotate(" + lean + "deg)";
+}
+function makeCritter(x, y) {
+  critter = document.createElement("div");
+  critter.className = "critter held"; critter.setAttribute("aria-hidden", "true");
+  critter.append($("pinAll").querySelector("svg").cloneNode(true));
+  document.body.append(critter);
+  CRIT.x = x; CRIT.y = y; CRIT.face = 1; CRIT.mode = ""; placeCritter();
+  $("pinAll").classList.add("away");
+  $("pinAll").setAttribute("aria-label", "叫圖釘回來"); $("pinAll").title = "叫圖釘回來";
+  critterGrab();
+}
+function stopLoop() { cancelAnimationFrame(CRIT.raf); CRIT.raf = 0; }
+function setTarget(p) { CRIT.tx = p.x; CRIT.ty = p.y; }
+function startWander() {
+  critter.classList.remove("held", "down");
+  if (RM()) { const p = randomSpot(true); CRIT.x = p.x; CRIT.y = p.y; settle(); return; }
+  CRIT.mode = "run"; CRIT.endAt = performance.now() + rnd(5000, 8000);
+  /* 放在版面外面的話，先跑進版面 */
+  setTarget(randomSpot(false));
+  CRIT.last = performance.now(); stopLoop(); CRIT.raf = requestAnimationFrame(tick);
+}
+function tick(now) {
+  if (!critter) return;
+  const dt = Math.min(0.05, (now - CRIT.last) / 1000); CRIT.last = now;
+  if (CRIT.mode === "pause") {
+    if (now > CRIT.until) { CRIT.mode = "run"; setTarget(randomSpot(false)); }
+    else if (Math.random() < dt * 1.6) CRIT.face *= -1;           /* 左右張望 */
+  } else {
+    const speed = CRIT.mode === "home" ? 300 : CRIT.mode === "final" ? 140 : 145;
+    const dx = CRIT.tx - CRIT.x, dy = CRIT.ty - CRIT.y, d = Math.hypot(dx, dy), step = speed * dt;
+    if (Math.abs(dx) > 2) CRIT.face = dx < 0 ? -1 : 1;
+    if (d <= step) {
+      CRIT.x = CRIT.tx; CRIT.y = CRIT.ty; CRIT.phase = 0;
+      if (CRIT.mode === "final") { settle(); return; }
+      if (CRIT.mode === "home") { arriveHome(); return; }
+      if (now > CRIT.endAt) { CRIT.mode = "final"; setTarget(finalSpot()); }
+      else if (Math.random() < 0.4) { CRIT.mode = "pause"; CRIT.until = now + rnd(350, 1200); }
+      else setTarget(randomSpot(false));
+    } else {
+      CRIT.x += dx / d * step; CRIT.y += dy / d * step; CRIT.phase += step * 0.12;
+    }
+  }
+  placeCritter();
+  CRIT.raf = requestAnimationFrame(tick);
+}
+function settle() {
+  stopLoop(); CRIT.mode = ""; placeCritter();
+  critter.classList.add("down"); placeCritter();
+  const under = document.elementsFromPoint(CRIT.x - scrollX, CRIT.y - scrollY - 5).find(n => n.closest && n.closest(".grid.free > li"));
+  const li = under && under.closest(".grid.free > li");
+  if (li) holdCard(li);
+}
+/* 停在卡片上：暫時把那張卡定住（不存檔，紅色虛線表示）；圖釘離開就放開 */
+/* 卡片自己的釘住（L.pin，會存檔）和小圖釘壓住（CRIT.hold，不存檔）分開記；任一個成立卡片就不能動 */
+function heldBy(name) { return !!critter && CRIT.hold === name; }
+function fixedL(li, L) { return !!L.pin || heldBy(li.dataset.name); }
+function holdCard(li) {
+  const name = li.dataset.name, L = Lof(name);
+  if (!L) return;
+  CRIT.hold = name; li.classList.add("critterheld"); applyL(li, L); syncPinAll();
+}
+function releaseHold() {
+  const name = CRIT.hold; if (!name) return;
+  CRIT.hold = null;
+  const L = Lof(name);
+  const li = freeCards().find(x => x.dataset.name === name);
+  if (li) { li.classList.remove("critterheld"); if (L) applyL(li, L); }
+  syncPinAll();
+}
+function critterHome() {
+  if (!critter) return;
+  releaseHold();
+  critter.classList.remove("held", "down");
+  const b = pageRect($("pinAll"));
+  if (RM()) { arriveHome(); return; }
+  CRIT.mode = "home"; setTarget({ x: b.l + b.w / 2, y: b.t + b.h / 2 + 8 });
+  CRIT.last = performance.now(); stopLoop(); CRIT.raf = requestAnimationFrame(tick);
+}
+function arriveHome() {
+  stopLoop();
+  if (critter) critter.remove();
+  critter = null;
+  const btn = $("pinAll");
+  btn.classList.remove("away", "back"); void btn.offsetWidth; btn.classList.add("back");
+  syncPinAll();
+}
+function dropCritter() { releaseHold(); if (critter) { stopLoop(); critter.remove(); critter = null; } $("pinAll").classList.remove("away"); syncPinAll(); }
+
+/* 拖曳停好的小傢伙：移動超過幾 px 就算拿起來，放開再跑一輪；沒移動就是點一下，叫它回家 */
+function critterGrab() {
+  critter.addEventListener("pointerdown", e => {
+    if (e.button) return;
+    e.preventDefault();
+    critter.setPointerCapture(e.pointerId);
+    const sx = e.clientX, sy = e.clientY, ox = CRIT.x - (e.clientX + scrollX), oy = CRIT.y - (e.clientY + scrollY);
+    let lifted = false;
+    const move = ev => {
+      if (!lifted && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+      if (!lifted) { lifted = true; releaseHold(); stopLoop(); CRIT.mode = ""; critter.classList.remove("down"); critter.classList.add("held"); }
+      CRIT.x = ev.clientX + scrollX + ox; CRIT.y = ev.clientY + scrollY + oy; placeCritter();
+    };
+    const up = ev => {
+      critter.removeEventListener("pointermove", move);
+      critter.removeEventListener("pointerup", up);
+      critter.removeEventListener("pointercancel", up);
+      if (lifted) startWander(); else if (ev.type === "pointerup") critterHome();
+    };
+    critter.addEventListener("pointermove", move);
+    critter.addEventListener("pointerup", up);
+    critter.addEventListener("pointercancel", up);
+  });
+}
+
+/* 從按鈕往上拖：把圖釘拔出來 */
+$("pinAll").addEventListener("pointerdown", e => {
+  if (e.button || critter || !state.free) return;
+  const btn = $("pinAll"), sx = e.clientX, sy = e.clientY;
+  let out = false;
+  btn.setPointerCapture(e.pointerId);
+  const move = ev => {
+    if (!out) {
+      if (sy - ev.clientY < 16 || Math.abs(ev.clientX - sx) > (sy - ev.clientY) * 1.5) return;
+      out = true; makeCritter(ev.clientX + scrollX, ev.clientY + scrollY + 18);
+    }
+    CRIT.x = ev.clientX + scrollX; CRIT.y = ev.clientY + scrollY + 18; placeCritter();
+  };
+  const up = () => {
+    btn.removeEventListener("pointermove", move);
+    btn.removeEventListener("pointerup", up);
+    btn.removeEventListener("pointercancel", up);
+    if (out) { pinSkipClick = true; setTimeout(() => { pinSkipClick = false; }, 0); startWander(); }
+  };
+  btn.addEventListener("pointermove", move);
+  btn.addEventListener("pointerup", up);
+  btn.addEventListener("pointercancel", up);
 });
 
 /* ========= 小盒子：把暫時不用的卡片收起來（各種檢視都一樣；只存在這個瀏覽器） ========= */
