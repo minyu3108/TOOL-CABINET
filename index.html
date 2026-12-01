@@ -348,7 +348,8 @@ body:has(dialog[open]) { overflow: hidden; }
 .critter.down svg { animation: plonk .55s ease; }
 .grid:not(.free) .fp { display: none; }
 .card .fp { z-index: 6; animation: none; }
-.fp { position: absolute; left: 0; top: 0; z-index: 4999; width: 4px; height: 2.6px; margin: -1.3px 0 0 -2px; border-radius: 50%; background: #e5484d; pointer-events: none; opacity: .38; animation: fpin .3s ease-out; }
+body > .fp { z-index: 0; }
+.fp { position: absolute; left: 0; top: 0; z-index: 0; width: 4px; height: 2.6px; margin: -1.3px 0 0 -2px; border-radius: 50%; background: #e5484d; pointer-events: none; opacity: .38; animation: fpin .3s ease-out; }
 @keyframes fpin { from { opacity: .6; transform: scale(1.6); } }
 @keyframes plonk { 0% { transform: translateY(-9px); } 45% { transform: translateY(0) scale(1.18, .82); } 70% { transform: scale(.94, 1.06); } 100% { transform: none; } }
 .free .card.critterheld::after { content: ""; position: absolute; inset: -5px; border-radius: 18px; pointer-events: none; opacity: .5;
