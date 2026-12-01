@@ -304,7 +304,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .d-body .acts { justify-content: flex-end; margin-top: 4px; }
 
 
-.setpanel { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; font-size: 14px; }
+.setpanel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 10px 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; font-size: 14px; }
 .setpanel[hidden] { display: none; }
 .setpanel label { flex: none; }
 .setpanel input { flex: 1; min-width: 0; accent-color: var(--accent); }
@@ -332,6 +332,20 @@ body:has(dialog[open]) { overflow: hidden; }
 .cm-text { font-size: 13.5px; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .cm-meta { font-size: 12.5px; color: var(--muted); }
 .cm-meta a { color: var(--accent); }
+
+
+.sethint { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+
+/* 自由擺放 */
+.grid.free { display: block; position: relative; min-height: 480px; overflow: hidden; border-radius: 16px; }
+.free .card { position: absolute; left: 0; top: 0; width: 240px; transform-origin: center; transition: border-color .18s ease; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); }
+.free .card.dragging { cursor: grabbing; box-shadow: 0 14px 34px rgba(0, 0, 0, .3); }
+.free .title-btn { pointer-events: none; }
+.free .handle { display: none; }
+.free .thumb { max-height: 150px; }
+
+.toast { position: fixed; left: 50%; bottom: 20px; z-index: 60; max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13.5px; text-align: center; pointer-events: none; opacity: 0; transform: translate(-50%, 16px); transition: opacity .3s ease, transform .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
@@ -376,6 +390,7 @@ body:has(dialog[open]) { overflow: hidden; }
     </p>
     <div class="sortctl">
       <button type="button" class="mini" id="sortReset" hidden>重設排序</button>
+      <button type="button" class="mini" id="freeReset" hidden>重新散開</button>
       <button type="button" class="mini" id="setBtn" aria-expanded="false" aria-controls="setPanel">版面</button>
       <button type="button" class="mini" id="sortBtn" aria-pressed="false">排序</button>
     </div>
@@ -384,6 +399,7 @@ body:has(dialog[open]) { overflow: hidden; }
     <label for="cols">每行項目數</label>
     <input type="range" id="cols" min="0" max="8" step="1" value="0">
     <output id="colsOut" for="cols">自動</output>
+    <p class="sethint" id="freeHint" hidden>自由擺放：拖曳卡片移動，滾輪縮放，Shift＋滾輪旋轉；手機用兩指縮放與旋轉。</p>
   </div>
   <ul class="grid" id="grid"></ul>
   <div class="empty" id="empty" hidden>
@@ -396,6 +412,8 @@ body:has(dialog[open]) { overflow: hidden; }
     <div style="margin-top:6px"><a href="https://github.com/minyu3108/TOOL-CABINET" target="_blank" rel="noopener noreferrer">專案頁面 ↗</a></div>
   </footer>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="detail" aria-label="工具詳細資訊"></dialog>
 
@@ -481,7 +499,7 @@ async function loadTools() {
 
 /* ========= 畫面 ========= */
 const $ = id => document.getElementById(id);
-const state = { tools: [], q: "", tag: "", order: loadOrder(), cols: loadCols(), sorting: false };
+const state = { tools: [], q: "", tag: "", order: loadOrder(), cols: loadCols(), sorting: false, layout: loadLayout(), tmp: {}, free: loadFree(), zTop: 10 };
 
 /* GitHub 檔案頁面連結、雲端硬碟分享連結 → 可直接顯示的圖片網址；其他網址或路徑原樣使用 */
 function imageUrl(u) {
@@ -635,6 +653,8 @@ function card(t, i) {
   foot.append(el("span", "author", t.author ? "by " + t.author : ""), makeActs(t));
 
   li.dataset.name = t.name;
+  li._tool = t;
+  freeBind(li, t);
   li.append(makeThumb(t), main, foot);
   const h = el("button", "handle", "≡"); h.type = "button";
   h.setAttribute("aria-label", "調整「" + t.name + "」的順序，可拖曳或用方向鍵");
@@ -644,7 +664,7 @@ function card(t, i) {
   return li;
 }
 
-function renderCards() {
+function renderCards(from) {
   const q = state.q.trim().toLowerCase();
   const all = orderedTools();
   const list = all.filter(t =>
@@ -653,12 +673,15 @@ function renderCards() {
   const grid = $("grid"); grid.textContent = "";
   list.forEach(t => grid.append(card(t, all.indexOf(t))));
   $("empty").hidden = list.length > 0;
-  $("count").textContent = state.sorting
+  $("count").textContent = state.free
+    ? "自由擺放 · 共 " + state.tools.length + " 件"
+    : state.sorting
     ? "拖曳卡片上的 ≡ 調整順序"
     : (state.q || state.tag)
       ? "符合 " + list.length + " 件，共 " + state.tools.length + " 件"
       : "共 " + state.tools.length + " 件工具";
   $("sortReset").hidden = !(state.sorting && state.order.length);
+  if (state.free) layoutFree(from || null); else grid.style.height = "";
 }
 
 function reset() { state.q = ""; state.tag = ""; $("q").value = ""; renderChips(); renderCards(); }
@@ -678,7 +701,7 @@ function setView(v) {
   try { localStorage.setItem("toolHubView", v); } catch (e) {}
 }
 $("detail").addEventListener("click", e => { if (e.target === $("detail")) $("detail").close(); });
-document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
+document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => { exitFree(); setView(b.dataset.v); }));
 /* ========= 自訂排序（只存在這個瀏覽器） ========= */
 function loadOrder() {
   try { const v = JSON.parse(localStorage.getItem("toolHubOrder")); if (Array.isArray(v) && v.every(x => typeof x === "string")) return v; } catch (e) {}
@@ -694,8 +717,9 @@ function orderedTools() {
   return [...state.tools].sort((a, b) => key(a) - key(b));
 }
 function applyGridClass() {
-  const v = state.view || "cards", n = Math.min(state.cols[v] || 0, MAXCOLS[v]);
-  const g = $("grid");
+  const v = state.view || "cards", g = $("grid");
+  if (state.free) { g.className = "grid free"; g.style.gridTemplateColumns = ""; return; }
+  const n = Math.min(state.cols[v] || 0, MAXCOLS[v]);
   g.className = "grid" + (v !== "cards" ? " " + v : "") + (state.sorting ? " sorting" : "");
   g.style.gridTemplateColumns = n ? "repeat(" + n + ", minmax(0, 1fr))" : "";
 }
@@ -708,14 +732,17 @@ function loadCols() {
 }
 function saveCols() { try { localStorage.setItem("toolHubCols", JSON.stringify(state.cols)); } catch (e) {} }
 function syncCols() {
-  const v = state.view || "cards", inp = $("cols");
-  inp.max = MAXCOLS[v];
-  const n = Math.min(state.cols[v] || 0, MAXCOLS[v]);
+  const v = state.view || "cards", inp = $("cols"), max = MAXCOLS[v] + 1;
+  inp.max = max;
+  const n = state.free ? max : Math.min(state.cols[v] || 0, MAXCOLS[v]);
   inp.value = n;
-  $("colsOut").textContent = n ? n + " 個" : "自動";
+  $("colsOut").textContent = state.free ? "自由" : n ? n + " 個" : "自動";
 }
 $("cols").addEventListener("input", e => {
-  state.cols[state.view || "cards"] = +e.target.value;
+  const v = state.view || "cards", n = +e.target.value;
+  if (n === MAXCOLS[v] + 1) { enterFree(); syncCols(); return; }
+  if (state.free) exitFree();
+  state.cols[v] = n;
   saveCols(); syncCols(); applyGridClass();
 });
 $("setBtn").addEventListener("click", () => {
@@ -831,7 +858,161 @@ $("sortBtn").addEventListener("click", () => {
 });
 $("sortReset").addEventListener("click", () => { state.order = []; saveOrder(); renderCards(); });
 
+/* ========= 自由擺放（版面滑桿拖到最右） =========
+   每張卡片記錄位置 x、y、旋轉 r、縮放 s、層級 z。拖曳移動、滾輪縮放、Shift＋滾輪旋轉；
+   手機用兩指縮放與旋轉。進入時卡片從原本的位置散開（FLIP 動畫）。設定只存在這個瀏覽器。 */
+const FREE_W = 240;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+let saveT = 0, toastT = 0;
+
+function loadLayout() {
+  try {
+    const v = JSON.parse(localStorage.getItem("toolHubLayout")), out = {};
+    if (v && typeof v === "object") for (const k in v) { const L = v[k]; if (L && ["x", "y", "r", "s", "z"].every(f => Number.isFinite(L[f]))) out[k] = L; }
+    return out;
+  } catch (e) { return {}; }
+}
+function saveLayout() { try { localStorage.setItem("toolHubLayout", JSON.stringify(state.layout)); } catch (e) {} }
+function loadFree() { try { return localStorage.getItem("toolHubFree") === "1"; } catch (e) { return false; } }
+function saveFree() { try { if (state.free) localStorage.setItem("toolHubFree", "1"); else localStorage.removeItem("toolHubFree"); } catch (e) {} }
+
+function Lof(name) { return state.layout[name] || state.tmp[name]; }
+function applyL(li, L) {
+  li.style.transform = "translate(" + L.x + "px," + L.y + "px) rotate(" + L.r + "deg) scale(" + L.s + ")";
+  li.style.zIndex = L.z;
+}
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 5500);
+}
+function showFreeUI() {
+  $("sortBtn").hidden = state.free;
+  $("freeReset").hidden = !state.free;
+  $("freeHint").hidden = !state.free;
+}
+function rectsFrom() {
+  const g = $("grid").getBoundingClientRect(), o = {};
+  [...$("grid").children].forEach(li => {
+    const r = li.getBoundingClientRect();
+    o[li.dataset.name] = { cx: r.left + r.width / 2 - g.left, cy: r.top + r.height / 2 - g.top, w: r.width };
+  });
+  return o;
+}
+function updateCanvas() {
+  let bottom = 0;
+  [...$("grid").children].forEach(li => {
+    const L = Lof(li.dataset.name), h = li.offsetHeight;
+    bottom = Math.max(bottom, L.y + h / 2 + Math.hypot(FREE_W, h) * L.s / 2);
+  });
+  $("grid").style.height = Math.max(bottom + 30, 480) + "px";
+}
+function layoutFree(from) {
+  const grid = $("grid"), cards = [...grid.children], W = grid.clientWidth;
+  if (!cards.length) { grid.style.height = ""; return; }
+  const H = Math.max(...cards.map(c => c.offsetHeight));
+  const cols = Math.max(1, Math.floor(W / 270)), colW = W / cols;
+  cards.forEach((li, i) => {
+    const name = li.dataset.name; let L = Lof(name);
+    if (!L) {
+      const h = hue(name);
+      L = { x: (i % cols) * colW + (colW - FREE_W) / 2 + ((h % 41) - 20), y: Math.floor(i / cols) * (H + 56) + 16 + (((h >> 2) % 31) - 15), r: (h % 25) - 12, s: 0.94 + (h % 11) / 100, z: i + 1 };
+      state.tmp[name] = L;
+    }
+    L.x = clamp(L.x, -FREE_W * 0.4, W - FREE_W * 0.6);
+    state.zTop = Math.max(state.zTop, L.z);
+    applyL(li, L);
+  });
+  updateCanvas();
+  if (from && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    cards.forEach((li, i) => {
+      const f = from[li.dataset.name]; if (!f) return;
+      const h = li.offsetHeight;
+      const start = "translate(" + (f.cx - FREE_W / 2) + "px," + (f.cy - h / 2) + "px) rotate(0deg) scale(" + Math.max(0.2, f.w / FREE_W) + ")";
+      li.animate([{ transform: start }, { transform: li.style.transform }], { duration: 900, delay: i * 70, easing: "cubic-bezier(.2,1.1,.3,1.25)", fill: "backwards" });
+    });
+  }
+}
+
+function freeBind(li, t) {
+  const pts = new Map();
+  let base = null, moved = false, L = null;
+  const rebase = () => {
+    const a = [...pts.values()];
+    base = { L: { ...L } };
+    if (a.length === 1) { base.x = a[0].x; base.y = a[0].y; }
+    else {
+      base.mx = (a[0].x + a[1].x) / 2; base.my = (a[0].y + a[1].y) / 2;
+      base.d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1;
+      base.a = Math.atan2(a[1].y - a[0].y, a[1].x - a[0].x);
+    }
+  };
+  li.addEventListener("pointerdown", e => {
+    if (!state.free || e.button || e.target.closest("a")) return;
+    L = Lof(li.dataset.name);
+    if (!pts.size) { moved = false; L.z = ++state.zTop; li.style.zIndex = L.z; li.classList.add("dragging"); }
+    try { li.setPointerCapture(e.pointerId); } catch (err) {}
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2) moved = true;
+    rebase();
+  });
+  li.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const a = [...pts.values()];
+    if (a.length === 1) {
+      const dx = a[0].x - base.x, dy = a[0].y - base.y;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      moved = true;
+      L.x = base.L.x + dx; L.y = base.L.y + dy;
+    } else {
+      L.x = base.L.x + ((a[0].x + a[1].x) / 2 - base.mx); L.y = base.L.y + ((a[0].y + a[1].y) / 2 - base.my);
+      L.s = clamp(base.L.s * Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) / base.d, 0.4, 2.5);
+      L.r = base.L.r + (Math.atan2(a[1].y - a[0].y, a[1].x - a[0].x) - base.a) * 180 / Math.PI;
+    }
+    L.x = clamp(L.x, -FREE_W * 0.4, $("grid").clientWidth - FREE_W * 0.6);
+    L.y = Math.max(L.y, -li.offsetHeight / 2);
+    applyL(li, L); updateCanvas();
+  });
+  const up = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pts.size) { rebase(); return; }
+    li.classList.remove("dragging");
+    if (moved) { state.layout[li.dataset.name] = { ...L }; saveLayout(); }
+    else if (e.type === "pointerup") openDetail(t);
+  };
+  li.addEventListener("pointerup", up);
+  li.addEventListener("pointercancel", up);
+  li.addEventListener("wheel", e => {
+    if (!state.free) return;
+    e.preventDefault();
+    const Lw = Lof(li.dataset.name), d = (e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 16 : 1);
+    if (e.shiftKey || e.altKey) Lw.r += d * 0.12; else Lw.s = clamp(Lw.s * Math.exp(-d * 0.0015), 0.4, 2.5);
+    applyL(li, Lw); updateCanvas();
+    state.layout[li.dataset.name] = { ...Lw };
+    clearTimeout(saveT); saveT = setTimeout(saveLayout, 300);
+  }, { passive: false });
+}
+
+function enterFree() {
+  if (state.free) return;
+  const from = rectsFrom();
+  if (state.sorting) { state.sorting = false; $("sortBtn").setAttribute("aria-pressed", "false"); $("sortBtn").textContent = "排序"; }
+  state.free = true; saveFree(); showFreeUI(); applyGridClass(); renderCards(from);
+  toast("自由擺放：拖曳移動、滾輪縮放、Shift＋滾輪旋轉（手機：兩指縮放旋轉）");
+}
+function exitFree() {
+  if (!state.free) return;
+  state.free = false; saveFree(); showFreeUI(); applyGridClass(); syncCols(); renderCards();
+}
+$("freeReset").addEventListener("click", () => {
+  const from = rectsFrom();
+  state.layout = {}; state.tmp = {}; saveLayout();
+  renderCards(from);
+});
+
 setView(getView());
+showFreeUI();
 
 document.title = CONFIG.title;
 $("siteTitle").textContent = CONFIG.title;
