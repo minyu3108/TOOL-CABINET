@@ -260,6 +260,13 @@ footer code { font-family: var(--font-mono); background: var(--surface); border:
 .dot.warn { --c: var(--yellow); }
 .subbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -6px 0 12px; }
 .sortctl { display: flex; gap: 8px; }
+.resetwrap { position: relative; display: inline-flex; }
+.free .card.sel { outline: 2px solid var(--accent); outline-offset: 5px; }
+.marq { position: absolute; left: 0; top: 0; z-index: 5500; border: 1.5px dashed var(--accent); border-radius: 6px; background: color-mix(in srgb, var(--accent) 10%, transparent); pointer-events: none; }
+.resetmenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 6000; display: flex; flex-direction: column; min-width: 120px; padding: 4px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+.resetmenu[hidden] { display: none; }
+.resetmenu button { font: inherit; font-size: 14px; text-align: left; padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.resetmenu button:hover, .resetmenu button:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: none; }
 .legend { display: flex; gap: 16px; margin: 0; font-size: 13px; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
 
@@ -503,7 +510,11 @@ dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
     <div class="sortctl">
       <button type="button" class="mini" id="sortReset" hidden>重設排序</button>
       <button type="button" class="mini pinall" id="pinAll" hidden aria-label="全部釘上" title="全部釘上"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse class="sh" cx="12" cy="21" rx="6" ry="1.6"/><g class="pg"><path class="nd" d="M12 15v6"/><ellipse class="fl" cx="12" cy="15" rx="6.6" ry="2.3"/><path class="bd" d="M9 7.5h6l-.7 6.6q-2.3 1.1-4.6 0z"/><rect class="cp" x="6.2" y="1.8" width="11.6" height="7" rx="3.5"/><ellipse class="hl" cx="9.2" cy="3.7" rx="1.5" ry=".85"/><ellipse class="bl" cx="8.4" cy="6.7" rx="1" ry=".55"/><ellipse class="bl" cx="15.6" cy="6.7" rx="1" ry=".55"/><g class="eo"><circle cx="10.3" cy="5.5" r=".8"/><circle cx="13.7" cy="5.5" r=".8"/></g><path class="ec" d="M9.4 5.8q.9-1 1.8 0M12.8 5.8q.9-1 1.8 0"/></g></svg></button>
-      <button type="button" class="mini" id="freeReset" hidden>重新散開</button>
+      <span class="resetwrap"><button type="button" class="mini" id="freeReset" hidden aria-haspopup="menu" aria-expanded="false">重新擺放 ▾</button>
+        <span class="resetmenu" id="resetMenu" role="menu" hidden>
+          <button type="button" role="menuitem" data-how="scatter">散開</button>
+          <button type="button" role="menuitem" data-how="stack">疊成一疊</button>
+        </span></span>
       <button type="button" class="mini" id="setBtn" aria-expanded="false" aria-controls="setPanel">版面</button>
       <button type="button" class="mini" id="sortBtn" aria-pressed="false">排序</button>
     </div>
@@ -512,7 +523,7 @@ dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
     <label for="cols">每行項目數</label>
     <input type="range" id="cols" min="0" max="8" step="1" value="0">
     <output id="colsOut" for="cols">自動</output>
-    <p class="sethint" id="freeHint" hidden>自由擺放：拖曳卡片移動，滾輪縮放，Shift＋滾輪旋轉；手機用兩指縮放與旋轉。按卡片上方的圖釘可固定位置，釘住後不會再被碰到；把卡片拖到右下角的小盒子可以收起來。</p>
+    <p class="sethint" id="freeHint" hidden>自由擺放：拖曳卡片移動，滾輪縮放，Shift＋滾輪旋轉；手機用兩指縮放與旋轉。按卡片上方的圖釘可固定位置，釘住後不會再被碰到；把卡片拖到右下角的小盒子可以收起來。滑鼠中鍵可以框選或點選多張卡片，一起移動。</p>
   </div>
   <ul class="grid" id="grid"></ul>
   <div class="empty" id="empty" hidden>
@@ -816,6 +827,7 @@ function renderCards(from) {
   $("sortReset").hidden = !(state.sorting && state.order.length);
   if (state.free) layoutFree(from || null); else grid.style.height = "";
   if (typeof fpOnCard !== "undefined") restoreCardPrints();
+  if (typeof freeSel !== "undefined") { if (!state.free) freeSel.clear(); else { const live = new Set(freeCards().map(x => x.dataset.name)); [...freeSel].forEach(n => { if (!live.has(n)) freeSel.delete(n); }); markSel(); } }
   if (typeof CRIT !== "undefined" && CRIT.hold) { const h = [...grid.children].find(x => x.dataset.name === CRIT.hold); if (h && state.free) h.classList.add("critterheld"); else releaseHold(); }
   syncPinAll();
 }
@@ -1032,6 +1044,7 @@ function toast(msg) {
 function showFreeUI() {
   $("sortBtn").hidden = state.free;
   $("freeReset").hidden = !state.free;
+  if (!state.free) toggleResetMenu(false);
   $("pinAll").hidden = !state.free;
   syncPinAll();
   $("freeHint").hidden = !state.free;
@@ -1081,7 +1094,7 @@ function layoutFree(from) {
 
 function freeBind(li, t) {
   const pts = new Map();
-  let base = null, moved = false, L = null, overBox = false;
+  let base = null, moved = false, L = null, overBox = false, grp = null;
   const rebase = () => {
     const a = [...pts.values()];
     base = { L: { ...L } };
@@ -1095,7 +1108,13 @@ function freeBind(li, t) {
   li.addEventListener("pointerdown", e => {
     if (!state.free || e.button || e.target.closest("a, .pin")) return;
     L = Lof(li.dataset.name);
-    if (!pts.size) { moved = false; overBox = false; if (!fixedL(li, L)) { L.z = ++state.zTop; li.style.zIndex = L.z; li.classList.add("dragging"); } }
+    if (!pts.size) {
+      moved = false; overBox = false; grp = null;
+      if (!fixedL(li, L)) { L.z = ++state.zTop; li.style.zIndex = L.z; li.classList.add("dragging"); }
+      /* 拖到已選取的卡片：其他選取的卡片一起移動；拖到沒選取的卡片就清掉選取 */
+      if (freeSel.has(li.dataset.name)) { grp = selGroup(li); grp.forEach(g => { g.L.z = ++state.zTop; g.li.style.zIndex = g.L.z; }); if (!fixedL(li, L)) { L.z = ++state.zTop; li.style.zIndex = L.z; } }
+      else if (freeSel.size) clearSel();
+    }
     try { li.setPointerCapture(e.pointerId); } catch (err) {}
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size >= 2) moved = true;
@@ -1117,6 +1136,7 @@ function freeBind(li, t) {
       if (!moved && Math.hypot(dx, dy) < 5) return;
       moved = true;
       L.x = base.L.x + dx; L.y = base.L.y + dy;
+      if (grp) grp.forEach(g => { g.L.x = clamp(g.b.x + dx, -FREE_W * 0.4, $("grid").clientWidth - FREE_W * 0.6); g.L.y = Math.max(g.b.y + dy, -($("grid").getBoundingClientRect().top + scrollY) + 6); applyL(g.li, g.L); });
     } else {
       L.x = base.L.x + ((a[0].x + a[1].x) / 2 - base.mx); L.y = base.L.y + ((a[0].y + a[1].y) / 2 - base.my);
       L.s = clamp(base.L.s * Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) / base.d, 0.4, 2.5);
@@ -1135,7 +1155,9 @@ function freeBind(li, t) {
     li.classList.remove("dragging");
     const boxing = moved && overBox && !fixedL(li, L) && e.type === "pointerup";
     if (!boxing) hideDrop();
+    if (boxing && grp && grp.length) { flyGroupToBox([{ li, L }, ...grp]); return; }
     if (boxing) { flyToBox(li, L); return; }
+    if (moved && grp) grp.forEach(g => { state.layout[g.li.dataset.name] = { ...g.L }; });
     if (moved) { if (!fixedL(li, L)) { state.layout[li.dataset.name] = { ...L }; saveLayout(); } }
     else if (e.type === "pointerup") openDetail(t);
   };
@@ -1148,9 +1170,12 @@ function freeBind(li, t) {
     if (fixedL(li, Lw)) return;
     e.preventDefault();
     const d = (e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 16 : 1);
-    if (e.shiftKey || e.altKey) Lw.r += d * 0.12; else Lw.s = clamp(Lw.s * Math.exp(-d * 0.0015), 0.4, 2.5);
-    applyL(li, Lw); updateCanvas();
-    state.layout[li.dataset.name] = { ...Lw };
+    const targets = freeSel.has(li.dataset.name) ? [{ li, L: Lw }, ...selGroup(li)] : [{ li, L: Lw }];
+    targets.forEach(g => {
+      if (e.shiftKey || e.altKey) g.L.r += d * 0.12; else g.L.s = clamp(g.L.s * Math.exp(-d * 0.0015), 0.4, 2.5);
+      applyL(g.li, g.L); state.layout[g.li.dataset.name] = { ...g.L };
+    });
+    updateCanvas();
     clearTimeout(saveT); saveT = setTimeout(saveLayout, 300);
   }, { passive: false });
 }
@@ -1167,14 +1192,100 @@ function exitFree() {
   state.free = false; saveFree(); showFreeUI(); applyGridClass(); syncCols(); renderCards();
   dropCritter();
 }
-$("freeReset").addEventListener("click", () => {
+/* 「重新擺放」：散開（照網格散開）或疊成一疊（手機上不會排成長長一條）；釘住的、被小圖釘壓著的都留在原處 */
+function relayout(how) {
   const from = rectsFrom();
   const keep = {};
   for (const k in state.layout) if (state.layout[k].pin) keep[k] = state.layout[k];
   if (critter && CRIT.hold && Lof(CRIT.hold)) keep[CRIT.hold] = Lof(CRIT.hold);   /* 被小圖釘壓著的也留在原處 */
-  state.layout = keep; state.tmp = {}; saveLayout();
+  state.layout = keep; state.tmp = {};
+  if (how === "stack") {
+    const W = $("grid").clientWidth;
+    freeCards().filter(li => !keep[li.dataset.name]).forEach((li, i) => {
+      const h = hue(li.dataset.name);
+      state.layout[li.dataset.name] = { x: (W - FREE_W) / 2 + ((h % 17) - 8), y: 16 + i * 3, r: ((h >> 3) % 15) - 7, s: 1, z: ++state.zTop };
+    });
+  }
+  saveLayout();
   renderCards(from);
+}
+function toggleResetMenu(open) {
+  const m = $("resetMenu"), b = $("freeReset");
+  open = open === undefined ? m.hidden : open;
+  m.hidden = !open; b.setAttribute("aria-expanded", String(open));
+}
+$("freeReset").addEventListener("click", e => { e.stopPropagation(); toggleResetMenu(); });
+$("resetMenu").addEventListener("click", e => {
+  const how = e.target.closest("[data-how]"); if (!how) return;
+  toggleResetMenu(false); relayout(how.dataset.how);
 });
+document.addEventListener("click", e => { if (!e.target.closest(".resetwrap")) toggleResetMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") toggleResetMenu(false); });
+
+/* ========= 中鍵多選（自由擺放）=========
+   中鍵拖曳拉出框選範圍；中鍵點卡片切換選取，點空白處清除。按住 Shift 或 Ctrl 框選會加選。
+   拖曳任何一張已選取的卡片，其他選取的卡片一起移動；滾輪縮放、旋轉也一起；拖到小盒子會一起收進去。 */
+const freeSel = new Set();
+let selTipShown = false;
+function markSel() { freeCards().forEach(li => li.classList.toggle("sel", freeSel.has(li.dataset.name))); }
+function clearSel() { freeSel.clear(); markSel(); }
+function selGroup(except) {
+  return freeCards().filter(x => x !== except && freeSel.has(x.dataset.name)).map(x => ({ li: x, L: Lof(x.dataset.name) }))
+    .filter(g => g.L && !fixedL(g.li, g.L)).map(g => ({ ...g, b: { x: g.L.x, y: g.L.y } }));
+}
+function flyGroupToBox(items) {
+  const names = items.map(g => g.li.dataset.name);
+  items.forEach(g => { state.layout[g.li.dataset.name] = { ...g.L }; });
+  saveLayout();
+  const tr = $("dropBox").getBoundingClientRect();
+  const done = () => { hideDrop(); freeSel.clear(); boxAdd(names); toast("已收進 " + names.length + " 張卡片"); };
+  if (RM()) { done(); return; }
+  items.forEach((g, i) => {
+    const r = g.li.getBoundingClientRect();
+    const dx = tr.left + tr.width / 2 - (r.left + r.width / 2), dy = tr.top + tr.height / 2 - (r.top + r.height / 2);
+    g.li.animate([{ transform: g.li.style.transform, opacity: 1 }, { transform: "translate(" + (g.L.x + dx) + "px," + (g.L.y + dy) + "px) rotate(" + (g.L.r + 120) + "deg) scale(0.08)", opacity: 0.2 }],
+      { duration: 480, delay: i * 40, easing: "cubic-bezier(.55,0,.9,.5)", fill: "forwards" });
+  });
+  setTimeout(done, 480 + items.length * 40);
+}
+document.addEventListener("mousedown", e => { if (e.button === 1 && state.free && !e.target.closest("dialog")) e.preventDefault(); });   /* 不要觸發自動捲動 */
+document.addEventListener("auxclick", e => { if (e.button === 1 && state.free && e.target.closest(".grid.free")) e.preventDefault(); });   /* 中鍵點連結不開新分頁 */
+document.addEventListener("pointerdown", e => {
+  if (e.button !== 1 || !state.free || e.target.closest("dialog, .critter")) return;
+  e.preventDefault();
+  const sx = e.clientX + scrollX, sy = e.clientY + scrollY, add = e.shiftKey || e.ctrlKey || e.metaKey;
+  let box = null;
+  const move = ev => {
+    const x = ev.clientX + scrollX, y = ev.clientY + scrollY;
+    if (!box && Math.hypot(x - sx, y - sy) < 5) return;
+    if (!box) { box = document.createElement("div"); box.className = "marq"; document.body.append(box); }
+    box.style.transform = "translate(" + Math.min(x, sx) + "px," + Math.min(y, sy) + "px)";
+    box.style.width = Math.abs(x - sx) + "px"; box.style.height = Math.abs(y - sy) + "px";
+    const R = { l: Math.min(x, sx), r: Math.max(x, sx), t: Math.min(y, sy), b: Math.max(y, sy) };
+    freeCards().forEach(li => {
+      const c = pageRect(li), hit = c.l < R.r && c.r > R.l && c.t < R.b && c.b > R.t;
+      li.classList.toggle("sel", hit || (add && freeSel.has(li.dataset.name)));
+    });
+  };
+  const up = ev => {
+    removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+    if (box) {
+      box.remove();
+      if (!add) freeSel.clear();
+      freeCards().forEach(li => { if (li.classList.contains("sel")) freeSel.add(li.dataset.name); });
+    } else {
+      const li = e.target.closest(".grid.free > li");
+      if (li) { if (freeSel.has(li.dataset.name)) freeSel.delete(li.dataset.name); else freeSel.add(li.dataset.name); }
+      else freeSel.clear();
+    }
+    markSel();
+    if (freeSel.size > 1 && !selTipShown) { selTipShown = true; toast("已選 " + freeSel.size + " 張：拖曳其中一張就會一起移動，Esc 取消選取"); }
+  };
+  addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && freeSel.size) clearSel(); });
+/* 左鍵點版面空白處清掉選取 */
+document.addEventListener("pointerdown", e => { if (e.button === 0 && freeSel.size && !e.target.closest(".grid.free > li, dialog, .critter, button, a, input")) clearSel(); });
 
 /* 一鍵釘上／取消釘上：只處理目前畫面上（篩選後、不在盒子裡）的卡片 */
 function freeCards() { return [...$("grid").children].filter(li => li.dataset.name); }
