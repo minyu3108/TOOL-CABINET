@@ -339,6 +339,14 @@ body:has(dialog[open]) { overflow: hidden; }
 /* 自由擺放 */
 .grid.free { display: block; position: relative; min-height: 480px; overflow: hidden; border-radius: 16px; }
 .free .card { position: absolute; left: 0; top: 0; width: 240px; transform-origin: center; transition: border-color .18s ease; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); }
+.free .card::before { display: none; }
+.free .card.pinned { cursor: default; box-shadow: 0 2px 6px rgba(0, 0, 0, .16); }
+.pin { display: none; position: absolute; top: 1px; left: 50%; z-index: 3; width: 28px; height: 28px; margin-left: -14px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.free .pin { display: block; }
+.pin::before { content: ""; position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--line); transition: border-color .15s ease; }
+.pin:hover::before { border-color: var(--accent); }
+.pin[aria-pressed="true"]::before { width: 17px; height: 17px; margin: -8px 0 0 -8px; border: 0; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .85) 0 11%, transparent 13%), var(--accent); box-shadow: 0 2px 5px rgba(0, 0, 0, .45), 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+.pin:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 50%; }
 .free .card.dragging { cursor: grabbing; box-shadow: 0 14px 34px rgba(0, 0, 0, .3); }
 .free .title-btn { pointer-events: none; }
 .free .handle { display: none; }
@@ -399,7 +407,7 @@ body:has(dialog[open]) { overflow: hidden; }
     <label for="cols">每行項目數</label>
     <input type="range" id="cols" min="0" max="8" step="1" value="0">
     <output id="colsOut" for="cols">自動</output>
-    <p class="sethint" id="freeHint" hidden>自由擺放：拖曳卡片移動，滾輪縮放，Shift＋滾輪旋轉；手機用兩指縮放與旋轉。</p>
+    <p class="sethint" id="freeHint" hidden>自由擺放：拖曳卡片移動，滾輪縮放，Shift＋滾輪旋轉；手機用兩指縮放與旋轉。按卡片上方的圖釘可固定位置，釘住後不會再被碰到。</p>
   </div>
   <ul class="grid" id="grid"></ul>
   <div class="empty" id="empty" hidden>
@@ -661,6 +669,16 @@ function card(t, i) {
   h.addEventListener("pointerdown", e => startDrag(e, li));
   h.addEventListener("keydown", e => moveByKey(e, li));
   li.append(h);
+  const pin = el("button", "pin"); pin.type = "button";
+  pin.addEventListener("click", e => {
+    e.stopPropagation();
+    const name = li.dataset.name, L = Lof(name);
+    L.pin = !L.pin;
+    state.layout[name] = { ...L };
+    saveLayout(); applyL(li, L);
+    toast(L.pin ? "已釘住：這張卡片不會再被拖動或縮放，滾輪會正常捲動頁面" : "已取消釘住");
+  });
+  li.append(pin);
   return li;
 }
 
@@ -859,8 +877,9 @@ $("sortBtn").addEventListener("click", () => {
 $("sortReset").addEventListener("click", () => { state.order = []; saveOrder(); renderCards(); });
 
 /* ========= 自由擺放（版面滑桿拖到最右） =========
-   每張卡片記錄位置 x、y、旋轉 r、縮放 s、層級 z。拖曳移動、滾輪縮放、Shift＋滾輪旋轉；
-   手機用兩指縮放與旋轉。進入時卡片從原本的位置散開（FLIP 動畫）。設定只存在這個瀏覽器。 */
+   每張卡片記錄位置 x、y、旋轉 r、縮放 s、層級 z、是否釘住 pin。拖曳移動、滾輪縮放、Shift＋滾輪旋轉；
+   手機用兩指縮放與旋轉。釘住的卡片不會被拖動或縮放，滾輪也不會作用在它身上。
+   進入時卡片從原本的位置散開（FLIP 動畫）。設定只存在這個瀏覽器。 */
 const FREE_W = 240;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let saveT = 0, toastT = 0;
@@ -880,6 +899,13 @@ function Lof(name) { return state.layout[name] || state.tmp[name]; }
 function applyL(li, L) {
   li.style.transform = "translate(" + L.x + "px," + L.y + "px) rotate(" + L.r + "deg) scale(" + L.s + ")";
   li.style.zIndex = L.z;
+  li.classList.toggle("pinned", !!L.pin);
+  const pb = li.querySelector(".pin");
+  if (pb) {
+    pb.setAttribute("aria-pressed", String(!!L.pin));
+    pb.setAttribute("aria-label", (L.pin ? "取消釘住「" : "釘住「") + li.dataset.name + "」");
+    pb.title = L.pin ? "取消釘住" : "釘住，固定位置";
+  }
 }
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
@@ -947,9 +973,9 @@ function freeBind(li, t) {
     }
   };
   li.addEventListener("pointerdown", e => {
-    if (!state.free || e.button || e.target.closest("a")) return;
+    if (!state.free || e.button || e.target.closest("a, .pin")) return;
     L = Lof(li.dataset.name);
-    if (!pts.size) { moved = false; L.z = ++state.zTop; li.style.zIndex = L.z; li.classList.add("dragging"); }
+    if (!pts.size) { moved = false; if (!L.pin) { L.z = ++state.zTop; li.style.zIndex = L.z; li.classList.add("dragging"); } }
     try { li.setPointerCapture(e.pointerId); } catch (err) {}
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size >= 2) moved = true;
@@ -959,6 +985,13 @@ function freeBind(li, t) {
     if (!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const a = [...pts.values()];
+    if (L.pin) {
+      /* 釘住的卡片不動；有拖動的意圖時提示一次，並避免放開時被當成輕點 */
+      if (!moved && (a.length > 1 || Math.hypot(a[0].x - base.x, a[0].y - base.y) >= 5)) {
+        moved = true; toast("這張卡片已釘住，先按上方的圖釘才能移動");
+      }
+      return;
+    }
     if (a.length === 1) {
       const dx = a[0].x - base.x, dy = a[0].y - base.y;
       if (!moved && Math.hypot(dx, dy) < 5) return;
@@ -978,15 +1011,18 @@ function freeBind(li, t) {
     pts.delete(e.pointerId);
     if (pts.size) { rebase(); return; }
     li.classList.remove("dragging");
-    if (moved) { state.layout[li.dataset.name] = { ...L }; saveLayout(); }
+    if (moved) { if (!L.pin) { state.layout[li.dataset.name] = { ...L }; saveLayout(); } }
     else if (e.type === "pointerup") openDetail(t);
   };
   li.addEventListener("pointerup", up);
   li.addEventListener("pointercancel", up);
   li.addEventListener("wheel", e => {
+    /* 釘住的卡片不處理滾輪，讓頁面正常捲動 */
     if (!state.free) return;
+    const Lw = Lof(li.dataset.name);
+    if (Lw.pin) return;
     e.preventDefault();
-    const Lw = Lof(li.dataset.name), d = (e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 16 : 1);
+    const d = (e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 16 : 1);
     if (e.shiftKey || e.altKey) Lw.r += d * 0.12; else Lw.s = clamp(Lw.s * Math.exp(-d * 0.0015), 0.4, 2.5);
     applyL(li, Lw); updateCanvas();
     state.layout[li.dataset.name] = { ...Lw };
@@ -999,7 +1035,7 @@ function enterFree() {
   const from = rectsFrom();
   if (state.sorting) { state.sorting = false; $("sortBtn").setAttribute("aria-pressed", "false"); $("sortBtn").textContent = "排序"; }
   state.free = true; saveFree(); showFreeUI(); applyGridClass(); renderCards(from);
-  toast("自由擺放：拖曳移動、滾輪縮放、Shift＋滾輪旋轉（手機：兩指縮放旋轉）");
+  toast("自由擺放：拖曳移動、滾輪縮放、Shift＋滾輪旋轉；按卡片上方的圖釘可固定位置");
 }
 function exitFree() {
   if (!state.free) return;
@@ -1007,7 +1043,9 @@ function exitFree() {
 }
 $("freeReset").addEventListener("click", () => {
   const from = rectsFrom();
-  state.layout = {}; state.tmp = {}; saveLayout();
+  const keep = {};
+  for (const k in state.layout) if (state.layout[k].pin) keep[k] = state.layout[k];
+  state.layout = keep; state.tmp = {}; saveLayout();
   renderCards(from);
 });
 
