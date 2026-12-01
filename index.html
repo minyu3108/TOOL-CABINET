@@ -386,7 +386,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .sethint { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
 
 /* 自由擺放 */
-.grid.free { display: block; position: relative; min-height: 480px; overflow: hidden; border-radius: 16px; }
+.grid.free { display: block; position: relative; min-height: 480px; overflow: visible; overflow-x: clip; border-radius: 16px; }
 .free .card { position: absolute; left: 0; top: 0; width: 240px; transform-origin: center; transition: border-color .18s ease; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); }
 .free .card::before { display: none; }
 .free .card.pinned { cursor: default; box-shadow: 0 2px 6px rgba(0, 0, 0, .16); }
@@ -1117,7 +1117,8 @@ function freeBind(li, t) {
       L.r = base.L.r + (Math.atan2(a[1].y - a[0].y, a[1].x - a[0].x) - base.a) * 180 / Math.PI;
     }
     L.x = clamp(L.x, -FREE_W * 0.4, $("grid").clientWidth - FREE_W * 0.6);
-    L.y = Math.max(L.y, -li.offsetHeight / 2);
+    /* 可以往上拖到標題那一區，最高到頁面頂端 */
+    L.y = Math.max(L.y, -($("grid").getBoundingClientRect().top + scrollY) + 6);
     applyL(li, L); updateCanvas();
     if (moved && a.length === 1) overBox = dropHot(e.clientX, e.clientY);
   });
@@ -1235,7 +1236,7 @@ function finalSpot() {
   let k = Math.random() * opts.reduce((a, o) => a + o.w, 0), pick = opts[0];
   for (const o of opts) { k -= o.w; if (k <= 0) { pick = o; break; } }
   const p = { x: pick.c.x + rnd(-.25, .25) * pick.r.w, y: pick.c.y + rnd(-.3, .1) * pick.r.h };
-  return { x: Math.min(B.r, Math.max(B.l, p.x)), y: Math.min(B.b, Math.max(B.t, p.y)) };
+  return { x: Math.min(B.r, Math.max(B.l, p.x)), y: Math.min(B.b, Math.max(40, p.y)) };   /* 卡片在標題區也能停上去 */
 }
 function placeCritter() {
   const hop = CRIT.mode === "run" || CRIT.mode === "final" || CRIT.mode === "home" ? -Math.abs(Math.sin(CRIT.phase)) * 4.5 : 0;
