@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具櫃</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 版面概念：打洞板（pegboard）上掛著一張張編號的工具吊牌。
+   色彩：冷灰底、墨藍文字、鈷藍強調色。 */
+:root {
+  --bg: #e9ecf0;
+  --peg: #c3c9d3;
+  --surface: #fbfcfd;
+  --ink: #18202c;
+  --muted: #566075;
+  --line: #cdd3dd;
+  --accent: #2f4bff;
+  --accent-ink: #ffffff;
+  --ok: #17794a;
+  --warn: #9a6200;
+  --plan: #5d6679;
+  --tl1: 66%;
+  --tl2: 50%;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161d;
+    --peg: #242c38;
+    --surface: #1a2029;
+    --ink: #e8ecf2;
+    --muted: #9aa5b8;
+    --line: #2b3442;
+    --accent: #8499ff;
+    --accent-ink: #0e1220;
+    --ok: #55c98c;
+    --warn: #e0a83c;
+    --plan: #9aa5b8;
+    --tl1: 40%;
+    --tl2: 30%;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161d;
+  --peg: #242c38;
+  --surface: #1a2029;
+  --ink: #e8ecf2;
+  --muted: #9aa5b8;
+  --line: #2b3442;
+  --accent: #8499ff;
+  --accent-ink: #0e1220;
+  --ok: #55c98c;
+  --warn: #e0a83c;
+  --plan: #9aa5b8;
+  --tl1: 40%;
+  --tl2: 30%;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--peg) 1.6px, transparent 1.8px);
+  background-size: 26px 26px;
+  background-position: 13px 13px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 40px 18px 56px; }
+
+/* 標題區 */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .14em;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(52px, 15vw, 112px);
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.lede { margin: 14px 0 0; max-width: 34em; color: var(--muted); font-size: 16px; }
+
+/* 控制列 */
+.controls {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.search {
+  position: relative;
+}
+.search input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px 0 44px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  outline: none;
+}
+.search input::placeholder { color: var(--muted); }
+.search input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.search svg { position: absolute; left: 14px; top: 14px; width: 20px; height: 20px; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.chip {
+  flex: none;
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.chip .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-left: 6px; }
+.chip:hover { border-color: var(--accent); }
+.chip:focus-visible, .btn:focus-visible, .card a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.chip[aria-pressed="true"] .n { color: inherit; opacity: .7; }
+
+.count { margin: 22px 0 14px; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+
+/* 吊牌卡片 */
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 22px 18px;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 38px 14px 14px;
+  transition: transform .18s ease, border-color .18s ease;
+}
+.card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.card::before { /* 吊牌上的洞 */
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+}
+.card .no {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.pill {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 1px 9px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+}
+.pill.ok { color: var(--ok); }
+.pill.warn { color: var(--warn); }
+.pill.plan { color: var(--plan); }
+
+.thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(135deg, hsl(var(--h) 50% var(--tl1)), hsl(calc(var(--h) + 40) 55% var(--tl2)));
+  display: grid;
+  place-items: center;
+}
+.thumb .ch { font-size: 56px; font-weight: 900; color: rgba(255,255,255,.9); line-height: 1; }
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.card h2 { margin: 14px 0 4px; font-size: 20px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+.card p.desc { margin: 0; color: var(--muted); font-size: 14.5px; flex: 1; overflow-wrap: anywhere; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.tags li { font-size: 12.5px; padding: 1px 9px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--ink); }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed var(--line); }
+.author { font-size: 13px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.open {
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 7px 16px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.open:hover { filter: brightness(1.08); }
+.open.off { background: transparent; color: var(--muted); border: 1.5px solid var(--line); font-weight: 500; }
+
+.empty { text-align: center; padding: 48px 12px; color: var(--muted); }
+.btn { font: inherit; padding: 8px 18px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; margin-top: 10px; }
+
+footer { margin-top: 44px; font-size: 13px; color: var(--muted); }
+footer .src { font-family: var(--font-mono); }
+footer code { font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+  .card:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow" id="eyebrow">TOOL CABINET</p>
+    <h1 id="siteTitle">工具櫃</h1>
+    <p class="lede" id="lede">我們自己做的小工具都掛在這裡。點開就能用，找不到就用搜尋或標籤篩選。</p>
+  </header>
+
+  <section class="controls" aria-label="搜尋與篩選">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="q" type="search" placeholder="搜尋名稱、說明、標籤或作者" autocomplete="off" aria-label="搜尋工具">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="依標籤篩選"></div>
+  </section>
+
+  <p class="count" id="count" aria-live="polite"></p>
+  <ul class="grid" id="grid"></ul>
+  <div class="empty" id="empty" hidden>
+    <div>沒有符合的工具。</div>
+    <button class="btn" id="reset" type="button">清除搜尋與篩選</button>
+  </div>
+
+  <footer>
+    <div>資料來源：<span class="src" id="src"></span></div>
+    <div style="margin-top:6px">要換成自己的資料，把程式開頭的 <code>sheetCsvUrl</code> 填成試算表發布後的 CSV 網址即可。</div>
+  </footer>
+</div>
+
+<script>
+/* ========= 設定 =========
+   sheetCsvUrl：Google 試算表「發布到網路」後得到的 CSV 網址。
+   留空時，使用下面的範例資料。
+   試算表第一列欄位名稱：名稱、說明、連結、圖片、標籤、作者、狀態
+   標籤用頓號或逗號分隔，例如：音樂、離線 */
+const CONFIG = {
+  title: "工具櫃",
+  eyebrow: "TOOL CABINET",
+  lede: "我們自己做的小工具都掛在這裡。點開就能用，找不到就用搜尋或標籤篩選。",
+  sheetCsvUrl: ""
+};
+
+const SAMPLE = [
+  { name: "立繪差分命名器", desc: "批量替立繪差分改名：名稱加編號、拖曳排序、複製差分。", url: "https://example.com/sprite-renamer", image: "", tags: ["圖片", "TRPG"], author: "你", status: "可用" },
+  { name: "Tier List 排序器", desc: "上傳多張圖片，用拖曳排成 Tier List，手機和平板都能操作。", url: "https://example.com/tier-list", image: "", tags: ["圖片", "排行"], author: "你", status: "可用" },
+  { name: "BGM 分類標籤工具", desc: "選一個資料夾，替裡面的音樂檔案分類並加上標籤。單一 HTML，可離線使用。", url: "https://example.com/bgm-tagger", image: "", tags: ["音樂", "離線"], author: "你", status: "測試中" },
+  { name: "TRPG 角色整理站", desc: "收藏角色立繪、角色卡、繪圖與故事，用來整理三十多位角色。", url: "", image: "", tags: ["TRPG", "圖片"], author: "你", status: "規劃中" },
+  { name: "隨機決定器", desc: "輸入選項，一鍵抽籤，適合揪團時決定吃什麼。", url: "https://example.com/picker", image: "", tags: ["小工具"], author: "朋友 A", status: "可用" },
+  { name: "骰子紀錄表", desc: "擲骰並自動記錄結果，跑團時不用另外抄寫。", url: "https://example.com/dice-log", image: "", tags: ["TRPG", "小工具"], author: "朋友 B", status: "測試中" }
+];
+
+/* ========= 讀資料 ========= */
+const FIELD = {
+  name: ["name", "名稱"], desc: ["desc", "說明"], url: ["url", "連結"],
+  image: ["image", "圖片"], tags: ["tags", "標籤"], author: ["author", "作者"], status: ["status", "狀態"]
+};
+
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += ch;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function rowsToTools(rows) {
+  if (rows.length < 2) return [];
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const col = {};
+  for (const k in FIELD) col[k] = head.findIndex(h => FIELD[k].includes(h));
+  const get = (r, k) => (col[k] >= 0 ? (r[col[k]] || "").trim() : "");
+  return rows.slice(1)
+    .map(r => ({
+      name: get(r, "name"), desc: get(r, "desc"), url: get(r, "url"), image: get(r, "image"),
+      tags: get(r, "tags").split(/[、,，]/).map(s => s.trim()).filter(Boolean),
+      author: get(r, "author"), status: get(r, "status")
+    }))
+    .filter(t => t.name);
+}
+
+async function loadTools() {
+  if (!CONFIG.sheetCsvUrl) return { tools: SAMPLE, source: "範例資料（尚未連接試算表）" };
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(CONFIG.sheetCsvUrl, { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const tools = rowsToTools(parseCSV(await res.text()));
+    if (!tools.length) throw new Error("empty");
+    return { tools, source: "Google 試算表" };
+  } catch (e) {
+    return { tools: SAMPLE, source: "範例資料（讀取試算表失敗，請檢查網址與發布設定）" };
+  }
+}
+
+/* ========= 畫面 ========= */
+const $ = id => document.getElementById(id);
+const state = { tools: [], q: "", tag: "" };
+
+function hue(s) { let h = 0; for (const c of s) h = (h * 37 + c.codePointAt(0)) % 360; return h; }
+function statusClass(s) { return s === "可用" ? "ok" : s === "測試中" ? "warn" : "plan"; }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+function renderChips() {
+  const counts = new Map();
+  state.tools.forEach(t => t.tags.forEach(g => counts.set(g, (counts.get(g) || 0) + 1)));
+  const box = $("chips"); box.textContent = "";
+  const make = (label, value, n) => {
+    const b = el("button", "chip", label); b.type = "button";
+    b.setAttribute("aria-pressed", String(state.tag === value));
+    b.append(el("span", "n", String(n)));
+    b.addEventListener("click", () => { state.tag = value; renderChips(); renderCards(); });
+    box.append(b);
+  };
+  make("全部", "", state.tools.length);
+  [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-Hant")).forEach(([g, n]) => make(g, g, n));
+}
+
+function card(t, i) {
+  const li = el("li", "card");
+  li.append(el("span", "no", "No." + String(i + 1).padStart(2, "0")));
+  if (t.status) li.append(el("span", "pill " + statusClass(t.status), t.status));
+
+  const thumb = el("div", "thumb"); thumb.style.setProperty("--h", hue(t.name));
+  thumb.append(el("span", "ch", [...t.name][0]));
+  if (t.image) {
+    const img = document.createElement("img");
+    img.alt = ""; img.loading = "lazy"; img.src = t.image;
+    img.addEventListener("error", () => img.remove());
+    thumb.append(img);
+  }
+  li.append(thumb, el("h2", "", t.name), el("p", "desc", t.desc));
+
+  if (t.tags.length) {
+    const ul = el("ul", "tags");
+    t.tags.forEach(g => ul.append(el("li", "", g)));
+    li.append(ul);
+  }
+  const foot = el("div", "foot");
+  foot.append(el("span", "author", t.author ? "by " + t.author : ""));
+  if (t.url) {
+    const a = el("a", "open", "開啟 ↗"); a.href = t.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.setAttribute("aria-label", "開啟 " + t.name);
+    foot.append(a);
+  } else foot.append(el("span", "open off", "尚未開放"));
+  li.append(foot);
+  return li;
+}
+
+function renderCards() {
+  const q = state.q.trim().toLowerCase();
+  const list = state.tools.filter(t =>
+    (!state.tag || t.tags.includes(state.tag)) &&
+    (!q || [t.name, t.desc, t.author, ...t.tags].join(" ").toLowerCase().includes(q)));
+  const grid = $("grid"); grid.textContent = "";
+  list.forEach(t => grid.append(card(t, state.tools.indexOf(t))));
+  $("empty").hidden = list.length > 0;
+  $("count").textContent = (state.q || state.tag)
+    ? "符合 " + list.length + " 件，共 " + state.tools.length + " 件"
+    : "共 " + state.tools.length + " 件工具";
+}
+
+function reset() { state.q = ""; state.tag = ""; $("q").value = ""; renderChips(); renderCards(); }
+
+$("q").addEventListener("input", e => { state.q = e.target.value; renderCards(); });
+$("reset").addEventListener("click", reset);
+
+document.title = CONFIG.title;
+$("siteTitle").textContent = CONFIG.title;
+$("eyebrow").textContent = CONFIG.eyebrow;
+$("lede").textContent = CONFIG.lede;
+
+loadTools().then(({ tools, source }) => {
+  state.tools = tools;
+  $("src").textContent = source;
+  renderChips();
+  renderCards();
+});
+</script>
+</body>
+</html>
