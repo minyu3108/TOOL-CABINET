@@ -99,6 +99,12 @@ h1 {
 }
 .lede { margin: 14px 0 0; max-width: 34em; color: var(--muted); font-size: 16px; }
 
+.topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
+.topline .eyebrow { margin: 0; }
+.sheet-link { flex: none; font-size: 13px; padding: 4px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.sheet-link:hover { border-color: var(--accent); }
+.sheet-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
 /* 控制列 */
 .controls {
   margin-top: 30px;
@@ -326,7 +332,10 @@ body:has(dialog[open]) { overflow: hidden; }
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow" id="eyebrow">TOOL CABINET</p>
+    <div class="topline">
+      <p class="eyebrow" id="eyebrow">TOOL CABINET</p>
+      <a class="sheet-link" id="sheetLink" href="#" target="_blank" rel="noopener noreferrer" hidden>新增工具 ↗</a>
+    </div>
     <h1 id="siteTitle">工具櫃</h1>
     <p class="lede" id="lede">我們自己做的小工具都掛在這裡。點開就能用，找不到就用搜尋或標籤篩選。</p>
   </header>
@@ -383,6 +392,7 @@ const CONFIG = {
   title: "工具櫃",
   eyebrow: "TOOL CABINET",
   lede: "我們自己做的小工具都掛在這裡。點開就能用，找不到就用搜尋或標籤篩選。",
+  sheetEditUrl: "https://docs.google.com/spreadsheets/d/1hqAKakncX-bEBuhIDQdRtdwlMwjfrRA-MLQJGRWVjqo/edit?usp=sharing",
   sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQEN8-PkY2nvgPUXvbedwRo6tBs7q4p7zBKgxRNBFec_6XAWU6pFMkc3fPF4ZVn9KYnzqhgTHCPazlJ/pub?gid=0&single=true&output=csv"
 };
 
@@ -780,6 +790,7 @@ document.title = CONFIG.title;
 $("siteTitle").textContent = CONFIG.title;
 $("eyebrow").textContent = CONFIG.eyebrow;
 $("lede").textContent = CONFIG.lede;
+if (CONFIG.sheetEditUrl) { const a = $("sheetLink"); a.href = CONFIG.sheetEditUrl; a.hidden = false; }
 
 loadTools().then(({ tools, source }) => {
   state.tools = tools;
