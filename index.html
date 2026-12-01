@@ -303,7 +303,8 @@ body:has(dialog[open]) { overflow: hidden; }
 .sorting .title-btn { pointer-events: none; }
 .sorting .title-btn::after { display: none; }
 .sorting .card { border-style: dashed; }
-.card.dragging { border-style: solid; border-color: var(--accent); box-shadow: 0 8px 24px rgba(0, 0, 0, .28); opacity: .92; }
+.card.dragging { border-style: solid; border-color: var(--accent); box-shadow: 0 8px 24px rgba(0, 0, 0, .28); opacity: .92; transition: none; z-index: 20; will-change: transform; }
+.drop-line { position: absolute; z-index: 50; display: none; background: var(--accent); border-radius: 3px; pointer-events: none; }
 .list .handle { top: 50%; transform: translateY(-50%); right: 6px; height: 36px; }
 .sorting.list .foot { display: none; }
 .sorting.list .card { padding-right: 46px; }
@@ -668,51 +669,90 @@ function applyGridClass() {
   $("grid").className = "grid" + (state.view && state.view !== "cards" ? " " + state.view : "") + (state.sorting ? " sorting" : "");
 }
 /* 把畫面上（可能經過搜尋或標籤篩選）的新順序，放回完整排序中原本屬於這些項目的位置 */
-function commitFromDom() {
-  const shown = [...$("grid").children].map(c => c.dataset.name);
+function commitNames(shown) {
   const set = new Set(shown); let k = 0;
   state.order = orderedTools().map(t => t.name).map(n => (set.has(n) ? shown[k++] : n));
   saveOrder();
 }
+function commitFromDom() { commitNames([...$("grid").children].map(c => c.dataset.name)); }
 
+/* 拖曳時卡片跟著手指移動，用一條線標示放開後的位置；放開才真正換順序（不在拖曳中即時對調，避免亂跳） */
 let drag = null;
 function startDrag(e, li) {
   if (e.button) return;
   e.preventDefault();
-  drag = { li, pid: e.pointerId, y: e.clientY };
+  const kids = [...$("grid").children];
+  drag = {
+    li, kids, pid: e.pointerId, from: kids.indexOf(li), to: kids.indexOf(li),
+    rects: kids.map(c => { const r = c.getBoundingClientRect(); return { l: r.left + scrollX, t: r.top + scrollY, w: r.width, h: r.height }; }),
+    sx: e.clientX, sy: e.clientY, sScrollX: scrollX, sScrollY: scrollY,
+    cx: e.clientX, cy: e.clientY, line: el("div", "drop-line")
+  };
+  document.body.append(drag.line);
   li.classList.add("dragging");
   document.body.style.userSelect = "none";
   window.addEventListener("pointermove", onDragMove);
   window.addEventListener("pointerup", endDrag);
-  window.addEventListener("pointercancel", endDrag);
-  requestAnimationFrame(autoScroll);
+  window.addEventListener("pointercancel", cancelDrag);
+  requestAnimationFrame(dragTick);
 }
 function onDragMove(e) {
   if (!drag || e.pointerId !== drag.pid) return;
-  drag.y = e.clientY;
-  const kids = [...$("grid").children];
-  const over = kids.find(c => {
-    if (c === drag.li) return false;
-    const r = c.getBoundingClientRect();
-    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-  });
-  if (!over) return;
-  if (kids.indexOf(drag.li) < kids.indexOf(over)) drag.li.before(over); else drag.li.after(over);
+  drag.cx = e.clientX; drag.cy = e.clientY;
+  dragUpdate();
 }
-function autoScroll() {
+function dragUpdate() {
+  const d = drag, px = d.cx + scrollX, py = d.cy + scrollY;
+  d.li.style.transform = "translate(" + (d.cx - d.sx + scrollX - d.sScrollX) + "px," + (d.cy - d.sy + scrollY - d.sScrollY) + "px)";
+  let hit = 0, best = Infinity;
+  d.rects.forEach((r, i) => {
+    const dx = Math.max(r.l - px, 0, px - (r.l + r.w)), dy = Math.max(r.t - py, 0, py - (r.t + r.h));
+    const dist = dx * dx + dy * dy;
+    if (dist < best) { best = dist; hit = i; }
+  });
+  const r = d.rects[hit];
+  if (hit === d.from) { d.to = d.from; d.line.style.display = "none"; return; }
+  /* 同一排還有別張卡片時，以左右判斷前後；否則以上下判斷 */
+  const sameRow = d.rects.some((o, i) => i !== hit && Math.min(o.t + o.h, r.t + r.h) - Math.max(o.t, r.t) > r.h / 2);
+  const after = sameRow ? px > r.l + r.w / 2 : py > r.t + r.h / 2;
+  const ins = hit + (after ? 1 : 0);
+  d.to = ins > d.from ? ins - 1 : ins;
+  const st = d.line.style;
+  if (d.to === d.from) { st.display = "none"; return; }
+  st.display = "block";
+  if (sameRow) { st.left = (after ? r.l + r.w + 5 : r.l - 7) + "px"; st.top = r.t + "px"; st.width = "3px"; st.height = r.h + "px"; }
+  else { st.left = r.l + "px"; st.top = (after ? r.t + r.h + 5 : r.t - 7) + "px"; st.width = r.w + "px"; st.height = "3px"; }
+}
+function dragTick() {
   if (!drag) return;
-  if (drag.y < 70) window.scrollBy(0, -12); else if (drag.y > window.innerHeight - 70) window.scrollBy(0, 12);
-  requestAnimationFrame(autoScroll);
+  if (drag.cy < 70) window.scrollBy(0, -12); else if (drag.cy > window.innerHeight - 70) window.scrollBy(0, 12);
+  dragUpdate();
+  requestAnimationFrame(dragTick);
+}
+function dragCleanup(d) {
+  window.removeEventListener("pointermove", onDragMove);
+  window.removeEventListener("pointerup", endDrag);
+  window.removeEventListener("pointercancel", cancelDrag);
+  d.line.remove();
+  d.li.style.transform = "";
+  d.li.classList.remove("dragging");
+  document.body.style.userSelect = "";
 }
 function endDrag() {
   if (!drag) return;
-  window.removeEventListener("pointermove", onDragMove);
-  window.removeEventListener("pointerup", endDrag);
-  window.removeEventListener("pointercancel", endDrag);
-  document.body.style.userSelect = "";
-  drag = null;
-  commitFromDom();
+  const d = drag; drag = null;
+  dragCleanup(d);
+  if (d.to !== d.from) {
+    const names = d.kids.map(c => c.dataset.name);
+    names.splice(d.to, 0, names.splice(d.from, 1)[0]);
+    commitNames(names);
+  }
   renderCards();
+}
+function cancelDrag() {
+  if (!drag) return;
+  const d = drag; drag = null;
+  dragCleanup(d);
 }
 function moveByKey(e, li) {
   const dir = (e.key === "ArrowUp" || e.key === "ArrowLeft") ? -1 : (e.key === "ArrowDown" || e.key === "ArrowRight") ? 1 : 0;
