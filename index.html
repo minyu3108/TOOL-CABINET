@@ -355,6 +355,55 @@ body:has(dialog[open]) { overflow: hidden; }
 .toast { position: fixed; left: 50%; bottom: 20px; z-index: 60; max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13.5px; text-align: center; pointer-events: none; opacity: 0; transform: translate(-50%, 16px); transition: opacity .3s ease, transform .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+
+.barR { display: flex; align-items: center; gap: 8px; flex: none; }
+.boxbtn { position: relative; width: 34px; align-self: stretch; padding: 0; display: grid; place-items: center; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; transition: transform .15s ease, border-color .15s ease, color .15s ease; }
+.boxbtn svg, .dropbox svg, .b-head svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.boxbtn svg { width: 17px; height: 17px; }
+.boxbtn:hover { border-color: var(--accent); }
+.boxbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.boxbtn.hot { border-color: var(--accent); color: var(--accent); transform: scale(1.2); }
+.boxbtn.bump { animation: bump .5s ease; }
+@keyframes bump { 30% { transform: scale(1.28) rotate(-8deg); } 60% { transform: scale(.95) rotate(4deg); } }
+.bdg { position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font: 500 11px/18px var(--font-mono); text-align: center; }
+
+.dropbox { position: fixed; right: 18px; bottom: 18px; z-index: 1000; width: 124px; height: 104px; display: grid; place-items: center; align-content: center; gap: 4px; border: 2px dashed var(--accent); border-radius: 18px; background: color-mix(in srgb, var(--surface) 88%, var(--accent)); color: var(--accent); font-size: 13px; font-weight: 700; opacity: 0; transform: translateY(24px) scale(.9); pointer-events: none; transition: opacity .2s ease, transform .2s ease, background .15s ease; }
+.dropbox svg { width: 38px; height: 38px; }
+.dropbox.show { opacity: 1; transform: none; }
+.dropbox.hot { transform: scale(1.12); background: var(--accent); color: var(--accent-ink); border-style: solid; }
+
+.mini.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mini:disabled { opacity: .45; cursor: not-allowed; }
+.d-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.d-row .acts { margin: 0; }
+
+dialog#boxDlg { width: min(760px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0; border: 2px solid var(--ink); border-radius: 18px; background: var(--surface); color: var(--ink); overflow: hidden; }
+dialog#boxDlg[open] { display: flex; flex-direction: column; animation: boxin .3s cubic-bezier(.2, 1.2, .3, 1); }
+dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
+@keyframes boxin { from { opacity: 0; transform: translateY(16px) scale(.94); } }
+.b-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 16px; background: var(--ink); color: var(--bg); }
+.b-head svg { width: 26px; height: 26px; }
+.b-head h3 { margin: 0; font-size: 20px; }
+.b-count { font-family: var(--font-mono); font-size: 13px; opacity: .75; }
+.b-close { margin-left: auto; width: 34px; height: 34px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--bg) 22%, transparent); color: inherit; font-size: 15px; cursor: pointer; }
+.b-close:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.b-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1.5px solid var(--line); }
+.b-hint { margin-left: auto; font-size: 13px; color: var(--muted); }
+.b-tray { flex: 1; min-height: 160px; overflow: auto; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; align-content: start; background: color-mix(in srgb, var(--ink) 6%, var(--surface)); box-shadow: inset 0 8px 14px -8px rgba(0, 0, 0, .25); }
+.b-empty { grid-column: 1 / -1; margin: 28px 0; text-align: center; color: var(--muted); font-size: 14px; }
+.b-tile { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; animation: tilein .35s both; animation-delay: calc(var(--i) * 40ms); }
+.b-tile.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+@keyframes tilein { from { opacity: 0; transform: translateY(12px); } }
+.b-top { display: flex; align-items: center; gap: 8px; }
+.b-top input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.b-info { margin-left: auto; font: inherit; font-size: 12px; padding: 1px 8px; border-radius: 6px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+.b-info:hover { border-color: var(--accent); }
+.b-thumb { aspect-ratio: 16 / 9; border-radius: 8px; }
+.b-thumb .ch { font-size: 26px; }
+.b-name { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .dropbox { right: 12px; bottom: 12px; width: 104px; height: 90px; } }
+@media (prefers-reduced-motion: reduce) { .b-tile, dialog#boxDlg[open], .boxbtn.bump { animation: none; } .dropbox, .boxbtn { transition: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
   .card:hover { transform: none; }
@@ -367,6 +416,7 @@ body:has(dialog[open]) { overflow: hidden; }
     <div class="topline">
       <p class="eyebrow" id="eyebrow">TOOL CABINET</p>
       <div class="topacts">
+        <button type="button" class="boxbtn" id="boxBtn" aria-label="小盒子" title="小盒子"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg></button>
         <button type="button" class="sheet-link" id="themeBtn"></button>
         <a class="sheet-link" id="sheetLink" href="#" target="_blank" rel="noopener noreferrer" hidden>新增工具 ↗</a>
       </div>
@@ -407,7 +457,7 @@ body:has(dialog[open]) { overflow: hidden; }
     <label for="cols">每行項目數</label>
     <input type="range" id="cols" min="0" max="8" step="1" value="0">
     <output id="colsOut" for="cols">自動</output>
-    <p class="sethint" id="freeHint" hidden>自由擺放：拖曳卡片移動，滾輪縮放，Shift＋滾輪旋轉；手機用兩指縮放與旋轉。按卡片上方的圖釘可固定位置，釘住後不會再被碰到。</p>
+    <p class="sethint" id="freeHint" hidden>自由擺放：拖曳卡片移動，滾輪縮放，Shift＋滾輪旋轉；手機用兩指縮放與旋轉。按卡片上方的圖釘可固定位置，釘住後不會再被碰到；把卡片拖到右下角的小盒子可以收起來。</p>
   </div>
   <ul class="grid" id="grid"></ul>
   <div class="empty" id="empty" hidden>
@@ -422,6 +472,10 @@ body:has(dialog[open]) { overflow: hidden; }
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="dropbox" id="dropBox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg><span>放進小盒子</span></div>
+
+<dialog id="boxDlg" aria-label="小盒子"></dialog>
 
 <dialog id="detail" aria-label="工具詳細資訊"></dialog>
 
@@ -507,7 +561,7 @@ async function loadTools() {
 
 /* ========= 畫面 ========= */
 const $ = id => document.getElementById(id);
-const state = { tools: [], q: "", tag: "", order: loadOrder(), cols: loadCols(), sorting: false, layout: loadLayout(), tmp: {}, free: loadFree(), zTop: 10 };
+const state = { tools: [], q: "", tag: "", order: loadOrder(), cols: loadCols(), sorting: false, layout: loadLayout(), tmp: {}, free: loadFree(), zTop: 10, box: loadBox() };
 
 /* GitHub 檔案頁面連結、雲端硬碟分享連結 → 可直接顯示的圖片網址；其他網址或路徑原樣使用 */
 function imageUrl(u) {
@@ -527,7 +581,8 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 
 function renderChips() {
   const counts = new Map();
-  state.tools.forEach(t => t.tags.forEach(g => counts.set(g, (counts.get(g) || 0) + 1)));
+  visibleTools().forEach(t => t.tags.forEach(g => counts.set(g, (counts.get(g) || 0) + 1)));
+  if (state.tag && !counts.has(state.tag)) state.tag = "";
   const box = $("chips"); box.textContent = "";
   const make = (label, value, n) => {
     const b = el("button", "chip", label); b.type = "button";
@@ -536,7 +591,7 @@ function renderChips() {
     b.addEventListener("click", () => { state.tag = value; renderChips(); renderCards(); });
     box.append(b);
   };
-  make("全部", "", state.tools.length);
+  make("全部", "", visibleTools().length);
   [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-Hant")).forEach(([g, n]) => make(g, g, n));
 }
 
@@ -631,7 +686,11 @@ function openDetail(t) {
     cm.append(el("div", "cm-label", "最近更新"), el("div", "cm-text", "讀取中…"));
     body.append(cm);
   }
-  body.append(makeActs(t));
+  const row = el("div", "d-row");
+  const bb = el("button", "mini", inBox(t.name) ? "放回外面" : "收進小盒子"); bb.type = "button";
+  bb.addEventListener("click", () => { d.close(); toggleBox(t.name); });
+  row.append(bb, makeActs(t));
+  body.append(row);
   d.append(close, makeThumb(t, "d-thumb"), body);
   const seq = ++detailSeq;
   if (cm) loadCommit(repo).then(c => { if (seq === detailSeq) fillCommit(cm, c); }).catch(() => { if (seq === detailSeq) cm.remove(); });
@@ -684,7 +743,7 @@ function card(t, i) {
 
 function renderCards(from) {
   const q = state.q.trim().toLowerCase();
-  const all = orderedTools();
+  const all = orderedTools().filter(t => !inBox(t.name));
   const list = all.filter(t =>
     (!state.tag || t.tags.includes(state.tag)) &&
     (!q || [t.name, t.desc, t.author, ...t.tags].join(" ").toLowerCase().includes(q)));
@@ -692,12 +751,12 @@ function renderCards(from) {
   list.forEach(t => grid.append(card(t, all.indexOf(t))));
   $("empty").hidden = list.length > 0;
   $("count").textContent = state.free
-    ? "自由擺放 · 共 " + state.tools.length + " 件"
+    ? "自由擺放 · 共 " + all.length + " 件"
     : state.sorting
     ? "拖曳卡片上的 ≡ 調整順序"
     : (state.q || state.tag)
-      ? "符合 " + list.length + " 件，共 " + state.tools.length + " 件"
-      : "共 " + state.tools.length + " 件工具";
+      ? "符合 " + list.length + " 件，共 " + all.length + " 件"
+      : "共 " + all.length + " 件工具";
   $("sortReset").hidden = !(state.sorting && state.order.length);
   if (state.free) layoutFree(from || null); else grid.style.height = "";
 }
@@ -961,7 +1020,7 @@ function layoutFree(from) {
 
 function freeBind(li, t) {
   const pts = new Map();
-  let base = null, moved = false, L = null;
+  let base = null, moved = false, L = null, overBox = false;
   const rebase = () => {
     const a = [...pts.values()];
     base = { L: { ...L } };
@@ -975,7 +1034,7 @@ function freeBind(li, t) {
   li.addEventListener("pointerdown", e => {
     if (!state.free || e.button || e.target.closest("a, .pin")) return;
     L = Lof(li.dataset.name);
-    if (!pts.size) { moved = false; if (!L.pin) { L.z = ++state.zTop; li.style.zIndex = L.z; li.classList.add("dragging"); } }
+    if (!pts.size) { moved = false; overBox = false; if (!L.pin) { L.z = ++state.zTop; li.style.zIndex = L.z; li.classList.add("dragging"); } }
     try { li.setPointerCapture(e.pointerId); } catch (err) {}
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size >= 2) moved = true;
@@ -1005,12 +1064,16 @@ function freeBind(li, t) {
     L.x = clamp(L.x, -FREE_W * 0.4, $("grid").clientWidth - FREE_W * 0.6);
     L.y = Math.max(L.y, -li.offsetHeight / 2);
     applyL(li, L); updateCanvas();
+    if (moved && a.length === 1) overBox = dropHot(e.clientX, e.clientY);
   });
   const up = e => {
     if (!pts.has(e.pointerId)) return;
     pts.delete(e.pointerId);
     if (pts.size) { rebase(); return; }
     li.classList.remove("dragging");
+    const boxing = moved && overBox && !L.pin && e.type === "pointerup";
+    if (!boxing) hideDrop();
+    if (boxing) { flyToBox(li, L); return; }
     if (moved) { if (!L.pin) { state.layout[li.dataset.name] = { ...L }; saveLayout(); } }
     else if (e.type === "pointerup") openDetail(t);
   };
@@ -1035,7 +1098,7 @@ function enterFree() {
   const from = rectsFrom();
   if (state.sorting) { state.sorting = false; $("sortBtn").setAttribute("aria-pressed", "false"); $("sortBtn").textContent = "排序"; }
   state.free = true; saveFree(); showFreeUI(); applyGridClass(); renderCards(from);
-  toast("自由擺放：拖曳移動、滾輪縮放、Shift＋滾輪旋轉；按卡片上方的圖釘可固定位置");
+  toast("自由擺放：拖曳移動、滾輪縮放、Shift＋滾輪旋轉；圖釘可固定位置，拖到右下角的盒子可收起來");
 }
 function exitFree() {
   if (!state.free) return;
@@ -1049,8 +1112,131 @@ $("freeReset").addEventListener("click", () => {
   renderCards(from);
 });
 
+/* ========= 小盒子：把暫時不用的卡片收起來（各種檢視都一樣；只存在這個瀏覽器） ========= */
+const BOX_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg>';
+const boxSel = new Set();
+
+function loadBox() {
+  try { const v = JSON.parse(localStorage.getItem("toolHubBox")); if (Array.isArray(v) && v.every(x => typeof x === "string")) return v; } catch (e) {}
+  return [];
+}
+function saveBox() { try { if (state.box.length) localStorage.setItem("toolHubBox", JSON.stringify(state.box)); else localStorage.removeItem("toolHubBox"); } catch (e) {} }
+function inBox(name) { return state.box.includes(name); }
+function visibleTools() { return state.tools.filter(t => !inBox(t.name)); }
+function boxItems() { return orderedTools().filter(t => inBox(t.name)); }
+
+function updateBoxUI() {
+  const n = state.tools.length ? state.tools.filter(t => inBox(t.name)).length : state.box.length;
+  $("boxBtn").setAttribute("aria-label", "小盒子，收了 " + n + " 張");
+  $("boxBtn").title = "小盒子（" + n + "）";
+}
+function bump() { const b = $("boxBtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+function boxAdd(names) {
+  names.forEach(n => { if (!inBox(n)) state.box.push(n); });
+  saveBox(); updateBoxUI(); renderChips(); renderCards(); refreshBox(); bump();
+}
+function boxRemove(names) {
+  state.box = state.box.filter(n => !names.includes(n));
+  saveBox(); updateBoxUI(); renderChips(); renderCards(); refreshBox();
+  if (names.length) toast("已放回 " + names.length + " 張卡片");
+}
+function toggleBox(name) {
+  if (inBox(name)) boxRemove([name]); else { boxAdd([name]); toast("已收進小盒子"); }
+}
+
+/* 自由模式：拖曳卡片時顯示右下角的大盒子當作目標 */
+function inRect(r, x, y, pad) { return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad; }
+function dropHot(x, y) {
+  const dz = $("dropBox"), bb = $("boxBtn"), br = bb.getBoundingClientRect();
+  dz.classList.add("show");
+  const hitDz = inRect(dz.getBoundingClientRect(), x, y, 24);
+  const hitBtn = br.bottom > 0 && br.top < innerHeight && inRect(br, x, y, 14);
+  dz.classList.toggle("hot", hitDz); bb.classList.toggle("hot", hitBtn);
+  return hitDz || hitBtn;
+}
+function hideDrop() { $("dropBox").classList.remove("show", "hot"); $("boxBtn").classList.remove("hot"); }
+function flyToBox(li, L) {
+  const name = li.dataset.name;
+  state.layout[name] = { ...L }; saveLayout();               /* 先記住位置，放回來時回到原處 */
+  const target = $("dropBox").classList.contains("hot") || !$("boxBtn").classList.contains("hot") ? $("dropBox") : $("boxBtn");
+  const tr = target.getBoundingClientRect(), r = li.getBoundingClientRect();
+  const dx = tr.left + tr.width / 2 - (r.left + r.width / 2), dy = tr.top + tr.height / 2 - (r.top + r.height / 2);
+  const done = () => { hideDrop(); boxAdd([name]); };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { done(); return; }
+  const a = li.animate([
+    { transform: li.style.transform, opacity: 1 },
+    { transform: "translate(" + (L.x + dx) + "px," + (L.y + dy) + "px) rotate(" + (L.r + 120) + "deg) scale(0.08)", opacity: 0.2 }
+  ], { duration: 480, easing: "cubic-bezier(.55,0,.9,.5)", fill: "forwards" });
+  a.onfinish = done;
+}
+
+/* 盒子視窗 */
+function openBox() {
+  boxSel.clear(); buildBox();
+  const d = $("boxDlg");
+  if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+}
+function refreshBox() { if ($("boxDlg").open) buildBox(); }
+function buildBox() {
+  const d = $("boxDlg"), items = boxItems();
+  [...boxSel].forEach(n => { if (!items.some(t => t.name === n)) boxSel.delete(n); });
+  d.textContent = "";
+
+  const head = el("div", "b-head");
+  head.insertAdjacentHTML("beforeend", BOX_SVG);
+  const close = el("button", "b-close", "✕"); close.type = "button"; close.setAttribute("aria-label", "關閉");
+  close.addEventListener("click", () => d.close());
+  head.append(el("h3", "", "小盒子"), el("span", "b-count", items.length + " 張"), close);
+
+  const bar = el("div", "b-bar");
+  const all = el("button", "mini"); all.type = "button"; all.id = "bAll";
+  const out = el("button", "mini pri"); out.type = "button"; out.id = "bOut";
+  all.addEventListener("click", () => {
+    if (boxSel.size === items.length) boxSel.clear(); else items.forEach(t => boxSel.add(t.name));
+    syncBox();
+  });
+  out.addEventListener("click", () => { const names = [...boxSel]; boxSel.clear(); boxRemove(names); });
+  bar.append(all, out, el("span", "b-hint"));
+
+  const tray = el("div", "b-tray");
+  if (!items.length) tray.append(el("p", "b-empty", "盒子是空的。在自由擺放模式把卡片拖到右下角的盒子，或在卡片的詳細資訊按「收進小盒子」。"));
+  items.forEach((t, i) => {
+    const tile = el("label", "b-tile"); tile.style.setProperty("--i", i); tile.dataset.name = t.name;
+    const cb = document.createElement("input"); cb.type = "checkbox";
+    cb.setAttribute("aria-label", "選取「" + t.name + "」");
+    cb.addEventListener("change", () => { if (cb.checked) boxSel.add(t.name); else boxSel.delete(t.name); syncBox(); });
+    const top = el("div", "b-top"); top.append(cb);
+    if (t.status) top.append(dot(statusKind(t.status), t.status));
+    const info = el("button", "b-info", "詳細"); info.type = "button";
+    info.addEventListener("click", e => { e.preventDefault(); openDetail(t); });
+    top.append(info);
+    tile.append(top, makeThumb(t, "b-thumb"), el("span", "b-name", t.name));
+    tray.append(tile);
+  });
+  d.append(head, bar, tray);
+  syncBox();
+}
+function syncBox() {
+  const d = $("boxDlg"), items = boxItems();
+  d.querySelectorAll(".b-tile").forEach(tile => {
+    const on = boxSel.has(tile.dataset.name);
+    tile.classList.toggle("on", on);
+    tile.querySelector("input").checked = on;
+  });
+  const all = $("bAll"), out = $("bOut");
+  all.textContent = items.length && boxSel.size === items.length ? "取消全選" : "全選";
+  all.disabled = !items.length;
+  out.textContent = "放回外面" + (boxSel.size ? "（" + boxSel.size + "）" : "");
+  out.disabled = !boxSel.size;
+  d.querySelector(".b-hint").textContent = boxSel.size ? "已選 " + boxSel.size + " 張" : "";
+}
+$("boxBtn").addEventListener("click", openBox);
+$("boxDlg").addEventListener("click", e => { if (e.target === $("boxDlg")) $("boxDlg").close(); });
+$("boxDlg").addEventListener("close", () => boxSel.clear());
+
 setView(getView());
 showFreeUI();
+updateBoxUI();
 
 document.title = CONFIG.title;
 $("siteTitle").textContent = CONFIG.title;
@@ -1079,6 +1265,7 @@ loadTools().then(({ tools, source }) => {
   $("src").textContent = source;
   renderChips();
   renderCards();
+  updateBoxUI();
 });
 </script>
 </body>
