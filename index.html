@@ -156,8 +156,8 @@ h1 {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 22px 18px;
+  grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+  gap: 14px 12px;
 }
 .card {
   position: relative;
@@ -167,14 +167,14 @@ h1 {
   background: var(--surface);
   border: 1.5px solid var(--line);
   border-radius: 16px;
-  padding: 38px 14px 14px;
+  padding: 30px 12px 12px;
   transition: transform .18s ease, border-color .18s ease;
 }
 .card:hover { transform: translateY(-3px); border-color: var(--accent); }
 .card::before { /* 吊牌上的洞 */
   content: "";
   position: absolute;
-  top: 12px;
+  top: 9px;
   left: 50%;
   width: 14px;
   height: 14px;
@@ -185,8 +185,8 @@ h1 {
 }
 .card .no {
   position: absolute;
-  top: 10px;
-  left: 14px;
+  top: 8px;
+  left: 12px;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--muted);
@@ -194,27 +194,28 @@ h1 {
 
 .thumb {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 2 / 1;
   border-radius: 10px;
   overflow: hidden;
   background: linear-gradient(135deg, hsl(var(--h) 50% var(--tl1)), hsl(calc(var(--h) + 40) 55% var(--tl2)));
   display: grid;
   place-items: center;
 }
-.thumb .ch { font-size: 56px; font-weight: 900; color: rgba(255,255,255,.9); line-height: 1; }
+.thumb .ch { font-size: 38px; font-weight: 900; color: rgba(255,255,255,.9); line-height: 1; }
 .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-.card h2 { margin: 14px 0 4px; font-size: 20px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
-.card p.desc { margin: 0; color: var(--muted); font-size: 14.5px; flex: 1; overflow-wrap: anywhere; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
-.tags li { font-size: 12.5px; padding: 1px 9px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--ink); }
-.foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1.5px dashed var(--line); }
+@media (max-width: 560px) { .thumb { aspect-ratio: 3 / 1; } }
+.card h2 { margin: 10px 0 2px; font-size: 17.5px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+.card p.desc { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; flex: 1; overflow-wrap: anywhere; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; padding: 0; list-style: none; }
+.tags li { font-size: 12px; padding: 0 8px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--ink); }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 8px; border-top: 1.5px dashed var(--line); }
 .author { font-size: 13px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .open {
   flex: none;
   font-size: 14px;
   font-weight: 700;
-  padding: 7px 16px;
+  padding: 5px 13px;
   border-radius: 10px;
   text-decoration: none;
   color: var(--accent-ink);
@@ -222,7 +223,7 @@ h1 {
 }
 .open:hover { filter: brightness(1.08); }
 .acts { display: flex; align-items: center; gap: 8px; flex: none; }
-.open.sub { padding: 5.5px 12px; background: transparent; color: var(--ink); border: 1.5px solid var(--line); font-weight: 500; }
+.open.sub { padding: 3.5px 11px; background: transparent; color: var(--ink); border: 1.5px solid var(--line); font-weight: 500; }
 .open.sub:hover { border-color: var(--accent); filter: none; }
 .open.off { background: transparent; color: var(--muted); border: 1.5px solid var(--line); font-weight: 500; }
 
@@ -240,13 +241,15 @@ footer code { font-family: var(--font-mono); background: var(--surface); border:
 .title-btn::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
 .title-btn:focus-visible { outline: none; }
 .title-btn:focus-visible::after { outline: 3px solid var(--accent); outline-offset: 2px; }
-.card p.desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card p.desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .acts { position: relative; z-index: 1; }
 
 .dot { --c: var(--plan); display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent); }
 .dot.ok { --c: var(--ok); }
 .dot.warn { --c: var(--yellow); }
-.legend { display: flex; gap: 16px; margin: -6px 0 14px; font-size: 13px; color: var(--muted); }
+.subbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -6px 0 12px; }
+.sortctl { display: flex; gap: 8px; }
+.legend { display: flex; gap: 16px; margin: 0; font-size: 13px; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
 
 /* 清單檢視 */
@@ -279,7 +282,7 @@ dialog#detail::backdrop { background: rgba(10, 14, 22, .55); }
 body:has(dialog[open]) { overflow: hidden; }
 .d-close { position: absolute; top: 10px; right: 10px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .55); color: #fff; font-size: 16px; cursor: pointer; }
 .d-close:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.d-thumb { border-radius: 0; }
+.d-thumb { border-radius: 0; aspect-ratio: 16 / 10; }
 .d-thumb .ch { font-size: 84px; }
 .d-body { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 12px; }
 .d-meta { display: flex; align-items: center; gap: 14px; font-size: 13.5px; color: var(--muted); }
@@ -288,6 +291,30 @@ body:has(dialog[open]) { overflow: hidden; }
 .d-desc { margin: 0; font-size: 15.5px; white-space: pre-line; overflow-wrap: anywhere; }
 .d-body .tags { margin: 0; }
 .d-body .acts { justify-content: flex-end; margin-top: 4px; }
+
+
+.mini { font: inherit; font-size: 13px; padding: 3px 12px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.mini[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mini:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.handle { display: none; position: absolute; top: 3px; right: 5px; z-index: 3; width: 36px; height: 26px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 20px; line-height: 1; cursor: grab; touch-action: none; }
+.handle:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.sorting .handle { display: block; }
+.sorting .title-btn { pointer-events: none; }
+.sorting .title-btn::after { display: none; }
+.sorting .card { border-style: dashed; }
+.card.dragging { border-style: solid; border-color: var(--accent); box-shadow: 0 8px 24px rgba(0, 0, 0, .28); opacity: .92; }
+.list .handle { top: 50%; transform: translateY(-50%); right: 6px; height: 36px; }
+.sorting.list .foot { display: none; }
+.sorting.list .card { padding-right: 46px; }
+.icons .handle { top: 6px; right: 6px; width: 28px; height: 28px; font-size: 16px; background: rgba(0, 0, 0, .55); color: #fff; }
+
+.d-commit { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; display: flex; flex-direction: column; gap: 3px; }
+.cm-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+.cm-title { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.cm-text { font-size: 13.5px; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.cm-meta { font-size: 12.5px; color: var(--muted); }
+.cm-meta a { color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
@@ -319,10 +346,16 @@ body:has(dialog[open]) { overflow: hidden; }
       <button type="button" data-v="icons" aria-pressed="false">圖示</button>
     </div>
   </div>
-  <p class="legend" aria-label="狀態說明">
-    <span><i class="dot ok"></i>可用</span>
-    <span><i class="dot warn"></i>測試維修中</span>
-  </p>
+  <div class="subbar">
+    <p class="legend" aria-label="狀態說明">
+      <span><i class="dot ok"></i>可用</span>
+      <span><i class="dot warn"></i>測試維修中</span>
+    </p>
+    <div class="sortctl">
+      <button type="button" class="mini" id="sortReset" hidden>重設排序</button>
+      <button type="button" class="mini" id="sortBtn" aria-pressed="false">排序</button>
+    </div>
+  </div>
   <ul class="grid" id="grid"></ul>
   <div class="empty" id="empty" hidden>
     <div>沒有符合的工具。</div>
@@ -343,6 +376,7 @@ body:has(dialog[open]) { overflow: hidden; }
    留空時，使用下面的範例資料。
    試算表第一列欄位名稱：名稱、說明、連結、專案頁面、圖片、標籤、作者、狀態
    標籤用頓號或逗號分隔，例如：音樂、離線
+   「倉庫」為選填，填 owner/repo；沒填時，會從專案頁面或工具網址（GitHub 網址）自動判斷，用來顯示最近一筆 commit
    狀態填「可用」顯示綠點、「測試維修中」顯示黃點，其他文字顯示灰點 */
 const CONFIG = {
   title: "工具櫃",
@@ -362,7 +396,7 @@ const SAMPLE = [
 
 /* ========= 讀資料 ========= */
 const FIELD = {
-  name: ["name", "名稱"], desc: ["desc", "說明"], url: ["url", "連結"], project: ["project", "專案頁面", "專案"],
+  name: ["name", "名稱"], desc: ["desc", "說明"], url: ["url", "連結"], project: ["project", "專案頁面", "專案"], repo: ["repo", "倉庫"],
   image: ["image", "圖片"], tags: ["tags", "標籤"], author: ["author", "作者"], status: ["status", "狀態"]
 };
 
@@ -392,7 +426,7 @@ function rowsToTools(rows) {
   const get = (r, k) => (col[k] >= 0 ? (r[col[k]] || "").trim() : "");
   return rows.slice(1)
     .map(r => ({
-      name: get(r, "name"), desc: get(r, "desc"), url: get(r, "url"), project: get(r, "project"), image: get(r, "image"),
+      name: get(r, "name"), desc: get(r, "desc"), url: get(r, "url"), project: get(r, "project"), repo: get(r, "repo"), image: get(r, "image"),
       tags: get(r, "tags").split(/[、,，]/).map(s => s.trim()).filter(Boolean),
       author: get(r, "author"), status: get(r, "status")
     }))
@@ -417,7 +451,7 @@ async function loadTools() {
 
 /* ========= 畫面 ========= */
 const $ = id => document.getElementById(id);
-const state = { tools: [], q: "", tag: "" };
+const state = { tools: [], q: "", tag: "", order: loadOrder(), sorting: false };
 
 /* GitHub 檔案頁面連結、雲端硬碟分享連結 → 可直接顯示的圖片網址；其他網址或路徑原樣使用 */
 function imageUrl(u) {
@@ -477,6 +511,48 @@ function makeActs(t) {
   return acts;
 }
 
+function repoOf(t) {
+  let m = (t.repo || "").match(/^([\w.-]+)\/([\w.-]+)$/);
+  if (m) return { owner: m[1], name: m[2] };
+  m = (t.project || "").match(/^https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+)/i)
+    || (t.url || "").match(/^https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+)/i);
+  if (m) return { owner: m[1], name: m[2].replace(/\.git$/, "") };
+  m = (t.project || "").match(/^https?:\/\/([\w-]+)\.github\.io\/([\w.-]+)/i)
+    || (t.url || "").match(/^https?:\/\/([\w-]+)\.github\.io\/([\w.-]+)/i);
+  return m ? { owner: m[1], name: m[2] } : null;
+}
+
+const commitCache = new Map();
+let detailSeq = 0;
+async function loadCommit(r) {
+  const key = r.owner + "/" + r.name;
+  if (commitCache.has(key)) return commitCache.get(key);
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const res = await fetch("https://api.github.com/repos/" + key + "/commits?per_page=1", { signal: ctrl.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const c = (await res.json())[0];
+    if (!c) throw new Error("no commits");
+    const out = { msg: c.commit.message || "", date: c.commit.author && c.commit.author.date, url: c.html_url };
+    commitCache.set(key, out);
+    return out;
+  } finally { clearTimeout(timer); }
+}
+
+function fillCommit(box, c) {
+  box.textContent = "";
+  const lines = c.msg.split("\n"), rest = lines.slice(1).join("\n").trim();
+  box.append(el("div", "cm-label", "最近更新"), el("div", "cm-title", lines[0]));
+  if (rest) box.append(el("div", "cm-text", rest));
+  const meta = el("div", "cm-meta");
+  if (c.date) meta.append(new Date(c.date).toLocaleDateString("zh-TW", { year: "numeric", month: "2-digit", day: "2-digit" }));
+  if (c.url) {
+    const a = el("a", "", "在 GitHub 查看 ↗"); a.href = c.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    meta.append(c.date ? " · " : "", a);
+  }
+  box.append(meta);
+}
+
 function openDetail(t) {
   const d = $("detail"); d.textContent = "";
   const close = el("button", "d-close", "✕"); close.type = "button"; close.setAttribute("aria-label", "關閉");
@@ -492,8 +568,17 @@ function openDetail(t) {
     t.tags.forEach(g => ul.append(el("li", "", g)));
     body.append(ul);
   }
+  const repo = repoOf(t);
+  let cm = null;
+  if (repo) {
+    cm = el("div", "d-commit");
+    cm.append(el("div", "cm-label", "最近更新"), el("div", "cm-text", "讀取中…"));
+    body.append(cm);
+  }
   body.append(makeActs(t));
   d.append(close, makeThumb(t, "d-thumb"), body);
+  const seq = ++detailSeq;
+  if (cm) loadCommit(repo).then(c => { if (seq === detailSeq) fillCommit(cm, c); }).catch(() => { if (seq === detailSeq) cm.remove(); });
   if (d.showModal) d.showModal(); else d.setAttribute("open", "");
   d.scrollTop = 0;
 }
@@ -519,21 +604,31 @@ function card(t, i) {
   const foot = el("div", "foot");
   foot.append(el("span", "author", t.author ? "by " + t.author : ""), makeActs(t));
 
+  li.dataset.name = t.name;
   li.append(makeThumb(t), main, foot);
+  const h = el("button", "handle", "≡"); h.type = "button";
+  h.setAttribute("aria-label", "調整「" + t.name + "」的順序，可拖曳或用方向鍵");
+  h.addEventListener("pointerdown", e => startDrag(e, li));
+  h.addEventListener("keydown", e => moveByKey(e, li));
+  li.append(h);
   return li;
 }
 
 function renderCards() {
   const q = state.q.trim().toLowerCase();
-  const list = state.tools.filter(t =>
+  const all = orderedTools();
+  const list = all.filter(t =>
     (!state.tag || t.tags.includes(state.tag)) &&
     (!q || [t.name, t.desc, t.author, ...t.tags].join(" ").toLowerCase().includes(q)));
   const grid = $("grid"); grid.textContent = "";
-  list.forEach(t => grid.append(card(t, state.tools.indexOf(t))));
+  list.forEach(t => grid.append(card(t, all.indexOf(t))));
   $("empty").hidden = list.length > 0;
-  $("count").textContent = (state.q || state.tag)
-    ? "符合 " + list.length + " 件，共 " + state.tools.length + " 件"
-    : "共 " + state.tools.length + " 件工具";
+  $("count").textContent = state.sorting
+    ? "拖曳卡片上的 ≡ 調整順序"
+    : (state.q || state.tag)
+      ? "符合 " + list.length + " 件，共 " + state.tools.length + " 件"
+      : "共 " + state.tools.length + " 件工具";
+  $("sortReset").hidden = !(state.sorting && state.order.length);
 }
 
 function reset() { state.q = ""; state.tag = ""; $("q").value = ""; renderChips(); renderCards(); }
@@ -547,13 +642,99 @@ function getView() {
 }
 function setView(v) {
   state.view = v;
-  $("grid").className = "grid" + (v === "cards" ? "" : " " + v);
+  applyGridClass();
   document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
   try { localStorage.setItem("toolHubView", v); } catch (e) {}
 }
 $("detail").addEventListener("click", e => { if (e.target === $("detail")) $("detail").close(); });
 document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
 setView(getView());
+
+/* ========= 自訂排序（只存在這個瀏覽器） ========= */
+function loadOrder() {
+  try { const v = JSON.parse(localStorage.getItem("toolHubOrder")); if (Array.isArray(v) && v.every(x => typeof x === "string")) return v; } catch (e) {}
+  return [];
+}
+function saveOrder() {
+  try { if (state.order.length) localStorage.setItem("toolHubOrder", JSON.stringify(state.order)); else localStorage.removeItem("toolHubOrder"); } catch (e) {}
+}
+function orderedTools() {
+  const rank = new Map(state.order.map((n, i) => [n, i]));
+  const pos = new Map(state.tools.map((t, i) => [t, i]));
+  const key = t => (rank.has(t.name) ? rank.get(t.name) : 1e6 + pos.get(t));
+  return [...state.tools].sort((a, b) => key(a) - key(b));
+}
+function applyGridClass() {
+  $("grid").className = "grid" + (state.view && state.view !== "cards" ? " " + state.view : "") + (state.sorting ? " sorting" : "");
+}
+/* 把畫面上（可能經過搜尋或標籤篩選）的新順序，放回完整排序中原本屬於這些項目的位置 */
+function commitFromDom() {
+  const shown = [...$("grid").children].map(c => c.dataset.name);
+  const set = new Set(shown); let k = 0;
+  state.order = orderedTools().map(t => t.name).map(n => (set.has(n) ? shown[k++] : n));
+  saveOrder();
+}
+
+let drag = null;
+function startDrag(e, li) {
+  if (e.button) return;
+  e.preventDefault();
+  drag = { li, pid: e.pointerId, y: e.clientY };
+  li.classList.add("dragging");
+  document.body.style.userSelect = "none";
+  window.addEventListener("pointermove", onDragMove);
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  requestAnimationFrame(autoScroll);
+}
+function onDragMove(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  drag.y = e.clientY;
+  const kids = [...$("grid").children];
+  const over = kids.find(c => {
+    if (c === drag.li) return false;
+    const r = c.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  });
+  if (!over) return;
+  if (kids.indexOf(drag.li) < kids.indexOf(over)) drag.li.before(over); else drag.li.after(over);
+}
+function autoScroll() {
+  if (!drag) return;
+  if (drag.y < 70) window.scrollBy(0, -12); else if (drag.y > window.innerHeight - 70) window.scrollBy(0, 12);
+  requestAnimationFrame(autoScroll);
+}
+function endDrag() {
+  if (!drag) return;
+  window.removeEventListener("pointermove", onDragMove);
+  window.removeEventListener("pointerup", endDrag);
+  window.removeEventListener("pointercancel", endDrag);
+  document.body.style.userSelect = "";
+  drag = null;
+  commitFromDom();
+  renderCards();
+}
+function moveByKey(e, li) {
+  const dir = (e.key === "ArrowUp" || e.key === "ArrowLeft") ? -1 : (e.key === "ArrowDown" || e.key === "ArrowRight") ? 1 : 0;
+  if (!dir) return;
+  e.preventDefault();
+  const sib = dir < 0 ? li.previousElementSibling : li.nextElementSibling;
+  if (!sib) return;
+  if (dir < 0) sib.before(li); else sib.after(li);
+  const name = li.dataset.name;
+  commitFromDom();
+  renderCards();
+  const h = [...$("grid").children].find(c => c.dataset.name === name);
+  if (h) h.querySelector(".handle").focus();
+}
+$("sortBtn").addEventListener("click", () => {
+  state.sorting = !state.sorting;
+  $("sortBtn").setAttribute("aria-pressed", String(state.sorting));
+  $("sortBtn").textContent = state.sorting ? "完成" : "排序";
+  applyGridClass();
+  renderCards();
+});
+$("sortReset").addEventListener("click", () => { state.order = []; saveOrder(); renderCards(); });
 
 document.title = CONFIG.title;
 $("siteTitle").textContent = CONFIG.title;
