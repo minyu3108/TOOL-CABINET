@@ -310,11 +310,31 @@ body:has(dialog[open]) { overflow: hidden; }
 .setpanel input { flex: 1; min-width: 0; accent-color: var(--accent); }
 .setpanel output { flex: none; min-width: 3.5em; text-align: right; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
 .mini { font: inherit; font-size: 13px; padding: 3px 12px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
-.mini.pinall { display: inline-grid; place-items: center; padding: 0 9px; }
+.mini.pinall { display: inline-grid; place-items: center; padding: 0 2px; border: 0; border-radius: 10px; background: transparent; }
 .mini.pinall[hidden] { display: none; }
-.pinall svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.pinall[aria-pressed="true"] .head { fill: currentColor; }
-.pinall:not(:disabled):hover { border-color: var(--accent); }
+.mini.pinall[aria-pressed="true"] { background: transparent; color: var(--ink); }
+.mini.pinall:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.pinall svg { width: 28px; height: 28px; display: block; overflow: visible; }
+.pinall .pg { transform-box: view-box; transform-origin: 12px 15px; transform: translate(0, -2px) rotate(-14deg); transition: transform .36s cubic-bezier(.3, 1.7, .5, 1); }
+.pinall .nd { stroke: #a7aebb; stroke-width: 1.7; stroke-linecap: round; transform-box: view-box; transform-origin: 12px 15px; transition: transform .2s ease; }
+.pinall .fl { fill: #e0464f; }
+.pinall .bd { fill: #f05a62; }
+.pinall .cp { fill: #ff7077; }
+.pinall .hl { fill: #fff; opacity: .8; }
+.pinall .bl { fill: #ffc2cb; }
+.pinall .eo { fill: #5b1d24; }
+.pinall .ec { display: none; fill: none; stroke: #5b1d24; stroke-width: .9; stroke-linecap: round; }
+.pinall .sh { fill: #000; opacity: .12; transform-box: view-box; transform-origin: 12px 21px; transform: translateX(2.5px) scale(.55); transition: transform .36s ease, opacity .36s ease; }
+.pinall[aria-pressed="true"] .pg { transform: translate(0, 3.5px); }
+.pinall[aria-pressed="true"] .nd { transform: scaleY(0); }
+.pinall[aria-pressed="true"] .sh { transform: none; opacity: .26; }
+.pinall[aria-pressed="true"] .eo { display: none; }
+.pinall[aria-pressed="true"] .ec { display: inline; }
+.pinall:not(:disabled):hover .pg { animation: pinwiggle .5s ease; }
+.pinall:not(:disabled):active .pg { animation: none; transform: translate(0, 3px) rotate(-5deg) scale(1.08, .92); }
+.pinall[aria-pressed="true"]:not(:disabled):active .pg { transform: translate(0, 4.5px) scale(1.1, .88); }
+@keyframes pinwiggle { 30% { rotate: -6deg; } 65% { rotate: 5deg; } }
+@media (prefers-reduced-motion: reduce) { .pinall .pg, .pinall .nd, .pinall .sh { transition: none; } .pinall:hover .pg { animation: none !important; } }
 .mini[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .mini:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
@@ -453,7 +473,7 @@ dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
     </p>
     <div class="sortctl">
       <button type="button" class="mini" id="sortReset" hidden>重設排序</button>
-      <button type="button" class="mini pinall" id="pinAll" hidden aria-label="全部釘上" title="全部釘上"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(40 12 12)"><path class="head" d="M8.5 3h7M9.5 3v5.2L7 11.5h10l-2.5-3.3V3"/><path d="M12 11.5V21"/></g></svg></button>
+      <button type="button" class="mini pinall" id="pinAll" hidden aria-label="全部釘上" title="全部釘上"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse class="sh" cx="12" cy="21" rx="6" ry="1.6"/><g class="pg"><path class="nd" d="M12 15v6"/><ellipse class="fl" cx="12" cy="15" rx="6.6" ry="2.3"/><path class="bd" d="M9 7.5h6l-.7 6.6q-2.3 1.1-4.6 0z"/><rect class="cp" x="6.2" y="1.8" width="11.6" height="7" rx="3.5"/><ellipse class="hl" cx="9.2" cy="3.7" rx="1.5" ry=".85"/><ellipse class="bl" cx="8.4" cy="6.7" rx="1" ry=".55"/><ellipse class="bl" cx="15.6" cy="6.7" rx="1" ry=".55"/><g class="eo"><circle cx="10.3" cy="5.5" r=".8"/><circle cx="13.7" cy="5.5" r=".8"/></g><path class="ec" d="M9.4 5.8q.9-1 1.8 0M12.8 5.8q.9-1 1.8 0"/></g></svg></button>
       <button type="button" class="mini" id="freeReset" hidden>重新散開</button>
       <button type="button" class="mini" id="setBtn" aria-expanded="false" aria-controls="setPanel">版面</button>
       <button type="button" class="mini" id="sortBtn" aria-pressed="false">排序</button>
