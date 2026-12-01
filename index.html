@@ -79,7 +79,7 @@ body {
   font-family: var(--font-body);
   line-height: 1.6;
 }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 40px 18px 56px; }
+.wrap { max-width: 1760px; margin: 0 auto; padding: 40px clamp(18px, 3.5vw, 56px) 56px; }
 
 /* 標題區 */
 .eyebrow {
@@ -208,6 +208,7 @@ h1 {
   place-items: center;
 }
 .thumb .ch { font-size: 38px; font-weight: 900; color: rgba(255,255,255,.9); line-height: 1; }
+.grid:not(.list):not(.icons) .thumb { max-height: 190px; }
 .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 560px) { .thumb { aspect-ratio: 3 / 1; } }
@@ -299,6 +300,11 @@ body:has(dialog[open]) { overflow: hidden; }
 .d-body .acts { justify-content: flex-end; margin-top: 4px; }
 
 
+.setpanel { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; font-size: 14px; }
+.setpanel[hidden] { display: none; }
+.setpanel label { flex: none; }
+.setpanel input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.setpanel output { flex: none; min-width: 3.5em; text-align: right; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
 .mini { font: inherit; font-size: 13px; padding: 3px 12px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 .mini[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .mini:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -363,8 +369,14 @@ body:has(dialog[open]) { overflow: hidden; }
     </p>
     <div class="sortctl">
       <button type="button" class="mini" id="sortReset" hidden>重設排序</button>
+      <button type="button" class="mini" id="setBtn" aria-expanded="false" aria-controls="setPanel">版面</button>
       <button type="button" class="mini" id="sortBtn" aria-pressed="false">排序</button>
     </div>
+  </div>
+  <div class="setpanel" id="setPanel" hidden>
+    <label for="cols">每行項目數</label>
+    <input type="range" id="cols" min="0" max="8" step="1" value="0">
+    <output id="colsOut" for="cols">自動</output>
   </div>
   <ul class="grid" id="grid"></ul>
   <div class="empty" id="empty" hidden>
@@ -462,7 +474,7 @@ async function loadTools() {
 
 /* ========= 畫面 ========= */
 const $ = id => document.getElementById(id);
-const state = { tools: [], q: "", tag: "", order: loadOrder(), sorting: false };
+const state = { tools: [], q: "", tag: "", order: loadOrder(), cols: loadCols(), sorting: false };
 
 /* GitHub 檔案頁面連結、雲端硬碟分享連結 → 可直接顯示的圖片網址；其他網址或路徑原樣使用 */
 function imageUrl(u) {
@@ -654,13 +666,12 @@ function getView() {
 function setView(v) {
   state.view = v;
   applyGridClass();
+  syncCols();
   document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
   try { localStorage.setItem("toolHubView", v); } catch (e) {}
 }
 $("detail").addEventListener("click", e => { if (e.target === $("detail")) $("detail").close(); });
 document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
-setView(getView());
-
 /* ========= 自訂排序（只存在這個瀏覽器） ========= */
 function loadOrder() {
   try { const v = JSON.parse(localStorage.getItem("toolHubOrder")); if (Array.isArray(v) && v.every(x => typeof x === "string")) return v; } catch (e) {}
@@ -676,8 +687,35 @@ function orderedTools() {
   return [...state.tools].sort((a, b) => key(a) - key(b));
 }
 function applyGridClass() {
-  $("grid").className = "grid" + (state.view && state.view !== "cards" ? " " + state.view : "") + (state.sorting ? " sorting" : "");
+  const v = state.view || "cards", n = Math.min(state.cols[v] || 0, MAXCOLS[v]);
+  const g = $("grid");
+  g.className = "grid" + (v !== "cards" ? " " + v : "") + (state.sorting ? " sorting" : "");
+  g.style.gridTemplateColumns = n ? "repeat(" + n + ", minmax(0, 1fr))" : "";
 }
+
+/* ========= 每行項目數（每種檢視各自記住；0 = 自動） ========= */
+const MAXCOLS = { cards: 8, list: 6, icons: 14 };
+function loadCols() {
+  try { const v = JSON.parse(localStorage.getItem("toolHubCols")); if (v && typeof v === "object") return { cards: +v.cards || 0, list: +v.list || 0, icons: +v.icons || 0 }; } catch (e) {}
+  return { cards: 0, list: 0, icons: 0 };
+}
+function saveCols() { try { localStorage.setItem("toolHubCols", JSON.stringify(state.cols)); } catch (e) {} }
+function syncCols() {
+  const v = state.view || "cards", inp = $("cols");
+  inp.max = MAXCOLS[v];
+  const n = Math.min(state.cols[v] || 0, MAXCOLS[v]);
+  inp.value = n;
+  $("colsOut").textContent = n ? n + " 個" : "自動";
+}
+$("cols").addEventListener("input", e => {
+  state.cols[state.view || "cards"] = +e.target.value;
+  saveCols(); syncCols(); applyGridClass();
+});
+$("setBtn").addEventListener("click", () => {
+  const open = $("setPanel").hidden;
+  $("setPanel").hidden = !open;
+  $("setBtn").setAttribute("aria-expanded", String(open));
+});
 /* 把畫面上（可能經過搜尋或標籤篩選）的新順序，放回完整排序中原本屬於這些項目的位置 */
 function commitNames(shown) {
   const set = new Set(shown); let k = 0;
@@ -785,6 +823,8 @@ $("sortBtn").addEventListener("click", () => {
   renderCards();
 });
 $("sortReset").addEventListener("click", () => { state.order = []; saveOrder(); renderCards(); });
+
+setView(getView());
 
 document.title = CONFIG.title;
 $("siteTitle").textContent = CONFIG.title;
