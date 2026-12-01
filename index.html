@@ -139,7 +139,13 @@ h1 {
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .chip[aria-pressed="true"] .n { color: inherit; opacity: .7; }
 
-.count { margin: 22px 0 14px; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.bar { margin: 22px 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.count { margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.seg { display: flex; flex: none; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.seg button { font: inherit; font-size: 13.5px; padding: 5px 14px; color: var(--ink); background: transparent; border: 0; cursor: pointer; }
+.seg button + button { border-left: 1.5px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 
 /* 吊牌卡片 */
 .grid {
@@ -237,6 +243,35 @@ footer { margin-top: 44px; font-size: 13px; color: var(--muted); }
 footer .src { font-family: var(--font-mono); }
 footer code { font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; }
 
+
+.main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.card h2 a { color: inherit; text-decoration: none; }
+.card h2 a:hover { text-decoration: underline; }
+
+/* 清單檢視 */
+.grid.list { grid-template-columns: 1fr; gap: 12px; }
+.list .card { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; padding: 12px 14px; }
+.list .card::before, .list .no { display: none; }
+.list .pill { position: static; align-self: flex-start; margin-bottom: 4px; font-size: 11.5px; }
+.list .card h2 { margin: 0 0 2px; font-size: 18px; }
+.list .tags { margin-top: 8px; }
+.list .foot { margin: 0; padding: 0; border-top: 0; flex-direction: column; align-items: flex-end; gap: 8px; }
+@media (max-width: 560px) {
+  .list .card { grid-template-columns: 84px minmax(0, 1fr); }
+  .list .foot { grid-column: 1 / -1; flex-direction: row; align-items: center; margin-top: 6px; padding-top: 10px; border-top: 1.5px dashed var(--line); }
+}
+
+/* 圖示檢視 */
+.grid.icons { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px 10px; }
+.icons .card { align-items: center; text-align: center; padding: 10px; }
+.icons .card::before, .icons .no, .icons .desc, .icons .tags, .icons .foot { display: none; }
+.icons .thumb { width: 100%; aspect-ratio: 1; border-radius: 12px; }
+.icons .thumb .ch { font-size: 40px; }
+.icons .main { align-items: center; flex: none; width: 100%; }
+.icons .card h2 { order: 1; margin: 8px 0 0; font-size: 14px; }
+.icons .pill { order: 2; position: static; margin-top: 4px; font-size: 11px; padding: 0 7px; }
+.icons .card h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
   .card:hover { transform: none; }
@@ -259,7 +294,14 @@ footer code { font-family: var(--font-mono); background: var(--surface); border:
     <div class="chips" id="chips" role="group" aria-label="依標籤篩選"></div>
   </section>
 
-  <p class="count" id="count" aria-live="polite"></p>
+  <div class="bar">
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="seg" id="views" role="group" aria-label="檢視方式">
+      <button type="button" data-v="cards" aria-pressed="true">卡片</button>
+      <button type="button" data-v="list" aria-pressed="false">清單</button>
+      <button type="button" data-v="icons" aria-pressed="false">圖示</button>
+    </div>
+  </div>
   <ul class="grid" id="grid"></ul>
   <div class="empty" id="empty" hidden>
     <div>沒有符合的工具。</div>
@@ -353,6 +395,11 @@ async function loadTools() {
 const $ = id => document.getElementById(id);
 const state = { tools: [], q: "", tag: "" };
 
+/* 雲端硬碟分享連結 → 可直接顯示的圖片網址；其他網址或路徑原樣使用 */
+function imageUrl(u) {
+  const m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/);
+  return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1000" : u;
+}
 function hue(s) { let h = 0; for (const c of s) h = (h * 37 + c.codePointAt(0)) % 360; return h; }
 function statusClass(s) { return s === "可用" ? "ok" : s === "測試中" ? "warn" : "plan"; }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -375,23 +422,30 @@ function renderChips() {
 function card(t, i) {
   const li = el("li", "card");
   li.append(el("span", "no", "No." + String(i + 1).padStart(2, "0")));
-  if (t.status) li.append(el("span", "pill " + statusClass(t.status), t.status));
 
   const thumb = el("div", "thumb"); thumb.style.setProperty("--h", hue(t.name));
   thumb.append(el("span", "ch", [...t.name][0]));
   if (t.image) {
     const img = document.createElement("img");
-    img.alt = ""; img.loading = "lazy"; img.src = t.image;
+    img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; img.src = imageUrl(t.image);
     img.addEventListener("error", () => img.remove());
     thumb.append(img);
   }
-  li.append(thumb, el("h2", "", t.name), el("p", "desc", t.desc));
 
+  const main = el("div", "main");
+  if (t.status) main.append(el("span", "pill " + statusClass(t.status), t.status));
+  const h2 = el("h2");
+  if (t.url) {
+    const a = el("a", "", t.name); a.href = t.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    h2.append(a);
+  } else h2.textContent = t.name;
+  main.append(h2, el("p", "desc", t.desc));
   if (t.tags.length) {
     const ul = el("ul", "tags");
     t.tags.forEach(g => ul.append(el("li", "", g)));
-    li.append(ul);
+    main.append(ul);
   }
+
   const foot = el("div", "foot");
   foot.append(el("span", "author", t.author ? "by " + t.author : ""));
   const acts = el("div", "acts");
@@ -401,12 +455,13 @@ function card(t, i) {
     acts.append(p);
   }
   if (t.url) {
-    const a = el("a", "open", "開啟 ↗"); a.href = t.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.setAttribute("aria-label", "開啟 " + t.name);
-    acts.append(a);
+    const o = el("a", "open", "開啟 ↗"); o.href = t.url; o.target = "_blank"; o.rel = "noopener noreferrer";
+    o.setAttribute("aria-label", "開啟 " + t.name);
+    acts.append(o);
   } else acts.append(el("span", "open off", "尚未開放"));
   foot.append(acts);
-  li.append(foot);
+
+  li.append(thumb, main, foot);
   return li;
 }
 
@@ -427,6 +482,19 @@ function reset() { state.q = ""; state.tag = ""; $("q").value = ""; renderChips(
 
 $("q").addEventListener("input", e => { state.q = e.target.value; renderCards(); });
 $("reset").addEventListener("click", reset);
+
+function getView() {
+  try { const v = localStorage.getItem("toolHubView"); if (["cards", "list", "icons"].includes(v)) return v; } catch (e) {}
+  return "cards";
+}
+function setView(v) {
+  state.view = v;
+  $("grid").className = "grid" + (v === "cards" ? "" : " " + v);
+  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  try { localStorage.setItem("toolHubView", v); } catch (e) {}
+}
+document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
+setView(getView());
 
 document.title = CONFIG.title;
 $("siteTitle").textContent = CONFIG.title;
