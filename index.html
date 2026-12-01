@@ -346,6 +346,8 @@ body:has(dialog[open]) { overflow: hidden; }
 .critter .sh { fill: #000; opacity: .14; transform-box: view-box; transform-origin: 12px 21px; transform: scale(.6); transition: transform .3s ease, opacity .3s ease; }
 .critter.held .sh { transform: translateY(5px) scale(.45); opacity: .08; }
 .critter.down svg { animation: plonk .55s ease; }
+.fp { position: absolute; left: 0; top: 0; z-index: 4999; width: 4px; height: 2.6px; margin: -1.3px 0 0 -2px; border-radius: 50%; background: #e5484d; pointer-events: none; opacity: .38; animation: fpin .3s ease-out; }
+@keyframes fpin { from { opacity: .6; transform: scale(1.6); } }
 @keyframes plonk { 0% { transform: translateY(-9px); } 45% { transform: translateY(0) scale(1.18, .82); } 70% { transform: scale(.94, 1.06); } 100% { transform: none; } }
 .free .card.critterheld::after { content: ""; position: absolute; inset: -5px; border-radius: 18px; pointer-events: none; opacity: .5;
   --a: #e5484d;
@@ -1238,6 +1240,16 @@ function finalSpot() {
   const p = { x: pick.c.x + rnd(-.25, .25) * pick.r.w, y: pick.c.y + rnd(-.3, .1) * pick.r.h };
   return { x: Math.min(B.r, Math.max(B.l, p.x)), y: Math.min(B.b, Math.max(40, p.y)) };   /* 卡片在標題區也能停上去 */
 }
+/* 每跳一下落地，留下一個小小的足跡；重新整理頁面才會消失（太多時才把最舊的拿掉，避免拖慢頁面） */
+function footprint() {
+  if (RM()) return;
+  const f = document.createElement("i"); f.className = "fp"; f.setAttribute("aria-hidden", "true");
+  CRIT.side = -(CRIT.side || 1);
+  f.style.left = CRIT.x + CRIT.side * 2.5 + "px"; f.style.top = CRIT.y + "px";
+  document.body.append(f);
+  const all = document.querySelectorAll(".fp");
+  if (all.length > 3000) all[0].remove();
+}
 function placeCritter() {
   const hop = CRIT.mode === "run" || CRIT.mode === "final" || CRIT.mode === "home" ? -Math.abs(Math.sin(CRIT.phase)) * 4.5 : 0;
   critter.style.transform = "translate(" + (CRIT.x - 14) + "px," + (CRIT.y - 24.5 + hop) + "px)";
@@ -1283,6 +1295,8 @@ function tick(now) {
       else setTarget(randomSpot(false));
     } else {
       CRIT.x += dx / d * step; CRIT.y += dy / d * step; CRIT.phase += step * 0.12;
+      const hopN = Math.floor(CRIT.phase / Math.PI);
+      if (hopN !== CRIT.hopN) { CRIT.hopN = hopN; footprint(); }
     }
   }
   placeCritter();
