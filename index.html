@@ -277,11 +277,10 @@ footer code { font-family: var(--font-mono); background: var(--surface); border:
 @keyframes inkin { from { opacity: 0; transform: translateY(-10px); } }
 .inkbar[hidden] { display: none; }
 .cpal { position: relative; flex: none; }
-.cpal-btn { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer;
-  background: conic-gradient(#e5484d 0 72deg, #2f6fed 0 144deg, #f0b429 0 216deg, #2fa36b 0 288deg, var(--ink) 0); transition: transform .15s ease; }
-.cpal-btn:hover { transform: rotate(20deg); }
+.cpal-btn { width: 52px; height: 38px; padding: 0 2px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; cursor: pointer; transition: transform .15s ease; }
+.cpal-btn svg { width: 48px; height: 20px; display: block; overflow: visible; }
+.cpal-btn:hover { transform: translateX(2px) rotate(-6deg); }
 .cpal-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.cpal-cur { width: 22px; height: 22px; border-radius: 50%; background: var(--cur, #e5484d); box-shadow: 0 0 0 3px var(--surface); }
 .cpal-pop { position: absolute; top: calc(100% + 10px); left: 50%; width: 124px; height: 124px; margin-left: -62px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); box-sizing: border-box; transform-origin: 50% 0; animation: cpalin .2s cubic-bezier(.3, 1.4, .5, 1); }
 .cpal-pop[hidden] { display: none; }
 @keyframes cpalin { from { opacity: 0; transform: scale(.4); } }
@@ -299,6 +298,11 @@ footer code { font-family: var(--font-mono); background: var(--surface); border:
 .toolsw { display: inline-flex; gap: 2px; padding-right: 6px; margin-right: 2px; border-right: 1.5px solid var(--line); }
 .toolbtn .tipfill { fill: currentColor; }
 .ibtn:disabled { opacity: .3; cursor: not-allowed; }
+@media (max-width: 560px) { .inkbar { gap: 0; padding: 4px 6px; flex-wrap: nowrap; } .ibtn { width: 33px; height: 33px; } .ibtn svg { width: 20px; height: 20px; } .cpal-btn { width: 44px; } .cpal-btn svg { width: 40px; } .toolsw { padding-right: 3px; margin-right: 1px; } }
+.inklayer .lasso { fill: color-mix(in srgb, #e5484d 10%, transparent); stroke: #e5484d; stroke-width: 1.6; stroke-dasharray: 6 5; animation: ants2 .6s linear infinite; }
+@keyframes ants2 { to { stroke-dashoffset: -11; } }
+body.inking.lassoing .inklayer { cursor: crosshair; }
+
 #inkUndo svg { transition: transform .2s ease; }
 #inkUndo.redo svg { transform: scaleX(-1); }
 .inkring { position: absolute; left: 0; top: 0; z-index: 6001; border: 1.5px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 1px var(--surface); pointer-events: none; opacity: .55; }
@@ -311,9 +315,8 @@ body.inking.erasing .inklayer { cursor: none; }
 .ibtn .wline { transition: stroke-width .15s ease; }
 .b-loose { width: 168px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; animation: tilein .35s both; transform: rotate(-1deg); transition: transform .2s ease; }
 .b-loose svg { width: 100%; height: auto; display: block; overflow: visible; }
-.b-loose.b-spray { width: 170px; transform: rotate(2deg); }
 .b-loose.b-erase { width: 86px; transform: rotate(-4deg); }
-@media (max-width: 560px) { .b-loose { width: 130px; } .b-loose.b-spray { width: 130px; } .b-loose.b-erase { width: 66px; } }
+@media (max-width: 560px) { .b-loose { width: 130px; } .b-loose.b-erase { width: 66px; } }
 .b-loose:hover { transform: rotate(-3deg) translateY(-4px); }
 .b-loose:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 10px; }
 .b-pen { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1.5px solid var(--line); background: color-mix(in srgb, var(--ink) 4%, var(--surface)); }
@@ -665,11 +668,11 @@ dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
 <div class="inkbar" id="inkBar" hidden role="toolbar" aria-label="蠟筆">
   <span class="toolsw" role="group" aria-label="畫具">
     <button type="button" class="ibtn toolbtn" data-tool="crayon" aria-label="蠟筆" title="蠟筆"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 19.5L4 20l.5-4.5L15 5a2.1 2.1 0 0 1 3 3z"/><path class="tipfill" d="M4 20l.5-4.5 4 4z"/><path d="M12.5 7.5l4 4"/></svg></button>
-    <button type="button" class="ibtn toolbtn" data-tool="spray" aria-label="噴漆" title="噴漆"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="9" width="9" height="12" rx="2"/><path d="M10 9V6.5h5V9"/><path d="M11.5 6.5V4h3"/><path class="tipfill" d="M4.2 4.2a.9.9 0 1 0 .01 0M5.5 7.3a.8.8 0 1 0 .01 0M3.6 9.6a.7.7 0 1 0 .01 0M6.8 2.6a.7.7 0 1 0 .01 0"/></svg></button>
     <button type="button" class="ibtn toolbtn" data-tool="erase" aria-label="橡皮擦" title="橡皮擦"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 20L3.8 15.3a1.5 1.5 0 0 1 0-2.1l9.4-9.4a1.5 1.5 0 0 1 2.1 0l4.9 4.9a1.5 1.5 0 0 1 0 2.1L12.5 18.5"/><path d="M8.5 9l6.5 6.5"/><path d="M8.5 20H20"/></svg></button>
+    <button type="button" class="ibtn toolbtn" data-tool="lasso" aria-label="圈選刪除：圈起來的範圍一次刪掉" title="圈選刪除"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c4.8 0 8 2.4 8 5.5S16.8 15 12 15s-8-2.4-8-5.5S7.2 4 12 4z" stroke-dasharray="2.6 2.4"/><path d="M7.5 14.2c-1 1.3-.8 3 .7 3.8 1.4.7 2.2 1.8 1.8 3"/><path d="M15 17.5l4 4M19 17.5l-4 4"/></svg></button>
   </span>
   <div class="cpal">
-    <button type="button" class="cpal-btn" id="cpalBtn" aria-label="選顏色" title="選顏色" aria-expanded="false" aria-controls="cpalPop"><span class="cpal-cur"></span></button>
+    <button type="button" class="cpal-btn" id="cpalBtn" aria-label="選顏色" title="選顏色" aria-expanded="false" aria-controls="cpalPop"><svg viewBox="0 0 48 20" aria-hidden="true"><rect x="2" y="4" width="32" height="12" rx="4" fill="var(--cur, #e5484d)"/><path d="M9 4h19v12H9l1.6-2-1.6-2 1.6-2-1.6-2 1.6-2z" fill="#fff" opacity=".85"/><rect x="13" y="9" width="11" height="2" rx="1" fill="var(--cur, #e5484d)" opacity=".6"/><path d="M34 5.5 L45 10 L34 14.5 z" fill="var(--cur, #e5484d)"/></svg></button>
     <div class="cpal-pop" id="cpalPop" role="group" aria-label="顏色" hidden>
       <button type="button" class="sw-c" data-c="#e5484d" style="--c:#e5484d;--a:-90deg" aria-label="紅色" title="紅色"></button>
       <button type="button" class="sw-c" data-c="#2f6fed" style="--c:#2f6fed;--a:-18deg" aria-label="藍色" title="藍色"></button>
@@ -678,8 +681,8 @@ dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
       <button type="button" class="sw-c" data-c="ink" style="--c:var(--ink);--a:198deg" aria-label="黑色（暗色模式為白色）" title="黑色"></button>
     </div>
   </div>
-  <button type="button" class="ibtn panbtn" id="panBtn" aria-pressed="false" aria-label="移動畫面" title="移動畫面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.6 7-6.5 7-2.6 0-4.2-1.2-5.6-3.3L3.4 15c-.6-.9-.4-2 .5-2.5.8-.5 1.8-.2 2.3.5L8 15"/></svg></button>
   <button type="button" class="ibtn" id="inkW" aria-label="切換粗細" title="粗細"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="wline" d="M4 15c3-6 5-6 7-2s4 4 9-4"/></svg></button>
+  <button type="button" class="ibtn panbtn" id="panBtn" aria-pressed="false" aria-label="移動畫面" title="移動畫面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.6 7-6.5 7-2.6 0-4.2-1.2-5.6-3.3L3.4 15c-.6-.9-.4-2 .5-2.5.8-.5 1.8-.2 2.3.5L8 15"/></svg></button>
   <button type="button" class="ibtn" id="inkUndo" aria-label="復原" title="復原（Ctrl+Z）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
   <button type="button" class="ibtn" id="inkClear" aria-label="全部清除" title="全部清除"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8c0-.4.4-.8.8-.8h3.4c.4 0 .8.4.8.8V7"/><path d="M6 7l1 12.2c.1 1 .9 1.8 2 1.8h6c1.1 0 1.9-.8 2-1.8L18 7"/><path d="M10 11v6M14 11v6"/></svg></button>
   <button type="button" class="ibtn pri" id="inkBack" aria-label="收回小盒子" title="收回小盒子（Esc）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v7M9 6.8l3 3 3-3"/><path d="M3.5 12.5l8.5 4 8.5-4M3.5 12.5v5.5l8.5 4 8.5-4v-5.5M12 16.5V22"/></svg></button>
@@ -1815,18 +1818,18 @@ $("pinAll").addEventListener("pointerdown", e => {
   btn.addEventListener("pointercancel", up);
 });
 
-/* ========= 畫具（自由擺放）：蠟筆、噴漆、橡皮擦。畫在卡片下面；存在這個瀏覽器，按「清除」才會消失 =========
+/* ========= 畫具（自由擺放）：蠟筆、橡皮擦。畫在卡片下面；存在這個瀏覽器，按「清除」才會消失 =========
    每一筆存成 { t: 工具, c: 顏色, w: 粗細, p: [[x, y], …] }，座標相對卡片區左上角，版面移動時畫也跟著對齊。
    橡皮擦會「當場改資料」：把碰到的點真的刪掉（一筆可能被切成好幾段）。
    所以資料不會越擦越大；代價是只能復原上一步（每次動作前先存一份）。 */
 const INK_NS = "http://www.w3.org/2000/svg";
-const TOOL_W = { crayon: [6, 12], spray: [28, 54], erase: [16, 34] };    /* 各工具的［細, 粗］ */
+const TOOL_W = { crayon: [6, 12], erase: [16, 34], lasso: [2, 2] };    /* 各工具的［細, 粗］ */
 const ink = { on: false, tool: "crayon", color: "#e5484d", thick: false, strokes: [], prev: null, redo: false };
 try {
   const v = JSON.parse(localStorage.getItem("toolHubInk"));
-  /* 只留蠟筆、噴漆；以前的水彩當作噴漆，其他舊工具的資料丟掉 */
-  if (Array.isArray(v)) ink.strokes = v.filter(x => x && Array.isArray(x.p) && x.p.length && (!x.t || x.t === "crayon" || x.t === "spray" || x.t === "water"))
-    .map(x => ({ t: x.t === "water" ? "spray" : (x.t || "crayon"), c: x.c, w: x.w, p: x.p }));
+  /* 只留蠟筆的線；以前其他畫具（水彩、噴漆、橡皮擦紀錄等）的資料丟掉 */
+  if (Array.isArray(v)) ink.strokes = v.filter(x => x && Array.isArray(x.p) && x.p.length && (!x.t || x.t === "crayon"))
+    .map(x => ({ t: "crayon", c: x.c, w: x.w, p: x.p }));
 } catch (e) {}
 const inkSvg = document.createElementNS(INK_NS, "svg"); inkSvg.classList.add("inklayer"); inkSvg.setAttribute("aria-hidden", "true");
 const inkDefs = document.createElementNS(INK_NS, "defs"), inkG = document.createElementNS(INK_NS, "g");
@@ -1840,21 +1843,12 @@ const FILTERS = {
     + '<feTurbulence type="fractalNoise" baseFrequency="0.7 0.5" numOctaves="2" seed="8" result="n2"/>'
     + '<feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 0 0 -1.6" result="grain"/>'
     + '<feComposite in="rough" in2="grain" operator="in"/>',
-  /* 噴漆：中間濃、往外漸稀的細點（用柔和的範圍乘上一層隨機小點） */
-  spray: '<feGaussianBlur in="SourceGraphic" stdDeviation="5" result="soft"/>'
-    + '<feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="11" result="n"/>'
-    + '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -4.1" result="dots"/>'
-    + '<feComposite in="soft" in2="dots" operator="in" result="spk"/>'
-    + '<feColorMatrix in="soft" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .55 0" result="mist"/>'
-    + '<feMerge result="sp"><feMergeNode in="mist"/><feMergeNode in="spk"/></feMerge>'
-    /* 再整體柔化一次，噴點不會太刺、邊緣霧霧的 */
-    + '<feGaussianBlur in="sp" stdDeviation="4.5"/><feComponentTransfer><feFuncA type="linear" slope="1.15"/></feComponentTransfer>'
 };
 function setRegion(f, x, y, w, h) { f.setAttribute("x", x); f.setAttribute("y", y); f.setAttribute("width", w); f.setAttribute("height", h); }
 function saveInk() { try { if (ink.strokes.length) localStorage.setItem("toolHubInk", JSON.stringify(ink.strokes)); else localStorage.removeItem("toolHubInk"); } catch (e) {} }
 function inkColor(c) { return c === "ink" ? "var(--ink)" : c; }
 function toolOf(st) { return st.t || "crayon"; }                                /* 舊資料沒有 t，當作蠟筆 */
-const isDrawn = st => { const t = toolOf(st); return t === "crayon" || t === "spray"; };
+const isDrawn = st => toolOf(st) === "crayon";
 function inkD(p) {
   if (p.length === 1) return "M" + p[0][0] + " " + p[0][1] + "l0.01 0";
   let d = "M" + p[0][0] + " " + p[0][1];
@@ -1949,7 +1943,7 @@ function setPen(on) {
   syncInk();
 }
 function curW() { return TOOL_W[ink.tool][ink.thick ? 1 : 0]; }
-const PAINTS = ["crayon", "spray"];
+const PAINTS = ["crayon"];
 function syncSwatches() {
   document.querySelectorAll(".sw-c").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === ink.color)));
   $("cpalBtn").style.setProperty("--cur", inkColor(ink.color)); $("cpalPop").style.setProperty("--cur", inkColor(ink.color));
@@ -1959,7 +1953,10 @@ function syncSwatches() {
   $("inkW").setAttribute("aria-label", ink.thick ? "目前粗，切換成細" : "目前細，切換成粗");
   document.querySelectorAll(".toolbtn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tool === ink.tool)));
   $("cpalBtn").disabled = !paint;                                                  /* 橡皮擦不用選顏色 */
-  document.body.classList.toggle("erasing", !paint);
+  document.body.classList.toggle("erasing", ink.tool === "erase");
+  document.body.classList.toggle("lassoing", ink.tool === "lasso");
+  $("inkW").disabled = ink.tool === "lasso";
+
   /* 上一步／下一步共用同一顆：按了「上一步」，它就變成「下一步」，可以來回切換 */
   const u = $("inkUndo"); u.disabled = !ink.prev; u.classList.toggle("redo", ink.redo);
   u.setAttribute("aria-label", ink.redo ? "下一步" : "上一步"); u.title = ink.redo ? "下一步（Ctrl+Z）" : "上一步（Ctrl+Z）";
@@ -1984,16 +1981,6 @@ function crayonSvg(color) {
     + '<rect x="78" y="27" width="62" height="4" rx="2" fill="var(--cr)" opacity=".55"/><rect x="88" y="34" width="42" height="3" rx="1.5" fill="var(--cr)" opacity=".35"/>'
     + '<rect x="50" y="22" width="120" height="3.5" rx="1.7" fill="#fff" opacity=".35"/></svg>';
 }
-/* 噴漆罐：橫躺著，罐身中間一圈是目前的顏色 */
-function sprayCanSvg(color) {
-  return '<svg viewBox="0 0 180 64" aria-hidden="true" style="--cr:' + color + '"><ellipse cx="96" cy="53" rx="72" ry="4" fill="#000" opacity=".12"/>'
-    + '<rect x="40" y="16" width="122" height="34" rx="8" fill="#c9ced6"/>'
-    + '<rect x="62" y="16" width="70" height="34" fill="var(--cr)"/>'
-    + '<rect x="78" y="24" width="38" height="18" rx="4" fill="#fff" opacity=".85"/><path d="M86 33h22" stroke="var(--cr)" stroke-width="3" stroke-linecap="round"/>'
-    + '<path d="M40 22 q-10 0-12 11 q2 11 12 11 z" fill="#aab1bc"/><rect x="18" y="28" width="12" height="10" rx="2" fill="#7d8592"/><rect x="12" y="31" width="7" height="4" rx="1" fill="#5c636e"/>'
-    + '<rect x="46" y="20" width="110" height="4" rx="2" fill="#fff" opacity=".45"/>'
-    + '<circle cx="6" cy="27" r="1.6" fill="var(--cr)" opacity=".6"/><circle cx="3" cy="34" r="1.3" fill="var(--cr)" opacity=".5"/><circle cx="7" cy="39" r="1.1" fill="var(--cr)" opacity=".45"/></svg>';
-}
 function eraserSvg() {
   return '<svg viewBox="0 0 120 64" aria-hidden="true"><ellipse cx="62" cy="52" rx="46" ry="4" fill="#000" opacity=".12"/>'
     + '<rect x="14" y="20" width="96" height="26" rx="6" fill="#ff9fb0"/>'
@@ -2003,13 +1990,12 @@ function eraserSvg() {
 }
 const TOOLS = [
   { t: "crayon", name: "蠟筆", svg: () => crayonSvg(inkColor(ink.color)) },
-  { t: "spray", name: "噴漆", svg: () => sprayCanSvg(inkColor(ink.color)) },
   { t: "erase", name: "橡皮擦", svg: eraserSvg }
 ];
 /* 盒子裡的畫具：沒有框，就是躺在卡片下面的幾樣東西 */
 function penTile() {
   const row = el("div", "b-tools"); row.dataset.name = PEN_KEY;
-  TOOLS.forEach(T => {
+  TOOLS.filter(T => T.t === "crayon").forEach(T => {     /* 盒子裡只放蠟筆；橡皮擦在工具列切換 */
     const b = el("button", "b-loose b-" + T.t); b.type = "button";
     b.setAttribute("aria-label", "拿出" + T.name); b.title = "拿出" + T.name;
     b.innerHTML = T.svg();
@@ -2057,7 +2043,7 @@ document.addEventListener("keydown", e => {
 });
 /* 橡皮擦的範圍圈：滑鼠移動時跟著游標，看得出會擦到哪裡 */
 inkSvg.addEventListener("pointermove", e => {
-  if (!ink.on || PAINTS.includes(ink.tool) || e.pointerType !== "mouse") { inkRing.hidden = true; return; }
+  if (!ink.on || ink.tool !== "erase" || e.pointerType !== "mouse") { inkRing.hidden = true; return; }
   const w = curW(); inkRing.hidden = false;
   inkRing.style.width = inkRing.style.height = w + "px";
   inkRing.style.transform = "translate(" + (e.clientX + scrollX - w / 2) + "px," + (e.clientY + scrollY - w / 2) + "px)";
@@ -2079,6 +2065,35 @@ inkSvg.addEventListener("pointerdown", e => {
       if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 1.5) return;
       st.p.push(p); live.path.setAttribute("d", inkD(st.p)); fitFilter(live.filter, st);
     };
+  } else if (ink.tool === "lasso") {
+    /* 圈選刪除：畫一圈虛線，放開時把圈裡面的線全部刪掉（只刪圈內的部分，圈外的留著） */
+    const loop = [pt(e)], el = document.createElementNS(INK_NS, "path"); el.classList.add("lasso"); inkG.append(el);
+    const shape = () => el.setAttribute("d", "M" + loop.map(q => q.join(" ")).join("L") + "Z");
+    shape();
+    move = ev => { const p = pt(ev), l = loop[loop.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 3) return; loop.push(p); shape(); };
+    const upLasso = () => {
+      el.remove();
+      if (loop.length < 3) return;
+      const inside = ([x, y]) => {                  /* 射線法：往右數穿過幾次邊，奇數次就在圈內 */
+        let c = false;
+        for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+          const [xi, yi] = loop[i], [xj, yj] = loop[j];
+          if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+        }
+        return c;
+      };
+      const lb = bboxOf(loop), next = []; let n = 0;
+      ink.strokes.forEach(st => {
+        const b = bboxOf(st.p);
+        if (b.x1 < lb.x0 || b.x0 > lb.x1 || b.y1 < lb.y0 || b.y0 > lb.y1) { next.push(st); return; }
+        const res = splitStroke(st, inside, "erase");
+        if (!res) { next.push(st); return; }
+        n++; next.push(...res);
+      });
+      if (n) { ink.strokes = next; changed = true; drawInk(); toast("刪掉了圈裡的 " + n + " 條線"); }
+    };
+    inkSvg.addEventListener("pointerup", upLasso, { once: true });
+    inkSvg.addEventListener("pointercancel", () => el.remove(), { once: true });
   } else {
     /* 橡皮擦：沿著移動路徑每隔幾 px 套用一次，當場改資料；重畫每個畫面最多一次 */
     const mode = ink.tool, r = curW() / 2;
