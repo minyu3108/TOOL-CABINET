@@ -424,6 +424,8 @@ body:has(dialog[open]) { overflow: hidden; }
 .critter .eo { transform-box: view-box; transform-origin: 12px 5.5px; transform: translate(var(--ex, 0px), var(--ey, 0px)); transition: transform .18s ease; }
 .critter.blink .eo { transform: translate(var(--ex, 0px), var(--ey, 0px)) scaleY(.12); transition-duration: .06s; }
 .critter svg { transition: transform .25s ease; }
+.qmark { position: absolute; left: 17px; top: -15px; font: 800 15px/1 var(--font-sans, system-ui), sans-serif; color: var(--ink); pointer-events: none; animation: qpop 1.6s ease forwards; }
+@keyframes qpop { 0% { opacity: 0; transform: translateY(6px) scale(.4) rotate(-20deg); } 15% { opacity: 1; transform: translateY(0) scale(1.15) rotate(8deg); } 25% { transform: scale(1) rotate(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
 .critter .mad-face { display: none; fill: none; stroke-linecap: round; }
 .critter .brow, .critter .frown { stroke: #5b1d24; stroke-width: .9; }
 .critter .vein { stroke: #d61f2c; stroke-width: .9; transform-box: fill-box; transform-origin: center; animation: vein .5s ease-in-out infinite alternate; }
@@ -1592,8 +1594,15 @@ function shakeCheck(x) {
   shake.flips = shake.flips.filter(t => now - t < 2600);
   if (shake.flips.length >= 10 && now > shake.nextTry && !critter.classList.contains("mad")) {
     shake.nextTry = now + 1500; shake.flips = [];
-    if (Math.random() < 0.45) getMad();
+    if (Math.random() < 0.45) getMad(); else puzzled();   /* 沒生氣的話，頭上冒個問號 */
   }
+}
+function puzzled() {
+  if (!critter) return;
+  const old = critter.querySelector(".qmark"); if (old) old.remove();
+  const q = document.createElement("span"); q.className = "qmark"; q.textContent = "?";
+  critter.append(q);
+  q.addEventListener("animationend", () => q.remove());
 }
 function getMad() {
   critter.classList.add("mad");
