@@ -330,6 +330,8 @@ body.inking .critter, body.inking .marq { pointer-events: none; }
 .resetmenu button:hover, .resetmenu button:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: none; }
 .legend { display: flex; gap: 16px; margin: 0; font-size: 13px; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend span, .sortctl .mini { white-space: nowrap; }
+@media (max-width: 560px) { .subbar { flex-wrap: wrap; row-gap: 8px; } .sortctl { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; } }
 
 /* 清單檢視 */
 .grid.list { grid-template-columns: 1fr; gap: 10px; }
@@ -500,6 +502,13 @@ body > .fp { z-index: 0; }
 
 /* 自由擺放 */
 .grid.free { display: block; position: relative; min-height: 480px; overflow: visible; overflow-x: clip; border-radius: 16px; }
+.mini.panbtn { display: inline-grid; place-items: center; padding: 0 7px; }
+.mini.panbtn[hidden] { display: none; }
+.panbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* 移動畫布模式：卡片暫時不接收觸控，手指滑到哪都是捲動頁面 */
+body.panning .grid.free > li, body.panning .critter { pointer-events: none; }
+/* 釘住的卡片不會被拖動，所以在上面滑手指直接捲動頁面 */
+.free .card.pinned { touch-action: pan-x pan-y; }
 .free .card { position: absolute; left: 0; top: 0; width: 240px; transform-origin: center; transition: border-color .18s ease; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); }
 .free .card::before { display: none; }
 .free .card.pinned { cursor: default; box-shadow: 0 2px 6px rgba(0, 0, 0, .16); }
@@ -610,6 +619,7 @@ dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
     </p>
     <div class="sortctl">
       <button type="button" class="mini" id="sortReset" hidden>重設排序</button>
+      <button type="button" class="mini panbtn" id="panBtn" hidden aria-pressed="false" aria-label="移動畫布" title="移動畫布"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 10.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.6 7-6.5 7-2.6 0-4.2-1.2-5.6-3.3L3.4 15c-.6-.9-.4-2 .5-2.5.8-.5 1.8-.2 2.3.5L8 15"/></svg></button>
       <button type="button" class="mini pinall" id="pinAll" hidden aria-label="全部釘上" title="全部釘上"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse class="sh" cx="12" cy="21" rx="6" ry="1.6"/><g class="pg"><path class="nd" d="M12 15v6"/><ellipse class="fl" cx="12" cy="15" rx="6.6" ry="2.3"/><path class="bd" d="M9 7.5h6l-.7 6.6q-2.3 1.1-4.6 0z"/><rect class="cp" x="6.2" y="1.8" width="11.6" height="7" rx="3.5"/><ellipse class="hl" cx="9.2" cy="3.7" rx="1.5" ry=".85"/><ellipse class="bl" cx="8.4" cy="6.7" rx="1" ry=".55"/><ellipse class="bl" cx="15.6" cy="6.7" rx="1" ry=".55"/><g class="eo"><circle cx="10.3" cy="5.5" r=".8"/><circle cx="13.7" cy="5.5" r=".8"/></g><path class="ec" d="M9.4 5.8q.9-1 1.8 0M12.8 5.8q.9-1 1.8 0"/></g></svg></button>
       <span class="resetwrap"><button type="button" class="mini" id="freeReset" hidden aria-haspopup="menu" aria-expanded="false">重新擺放 ▾</button>
         <span class="resetmenu" id="resetMenu" role="menu" hidden>
@@ -1166,6 +1176,8 @@ function showFreeUI() {
   $("freeReset").hidden = !state.free;
   if (!state.free) toggleResetMenu(false);
   $("pinAll").hidden = !state.free;
+  $("panBtn").hidden = !state.free || !matchMedia("(hover: none)").matches;   /* 只有觸控裝置需要 */
+  if (!state.free) setPan(false);
   if (typeof ink !== "undefined") { if (!state.free) setPen(false); syncInk(); }
   syncPinAll();
   $("freeHint").hidden = !state.free;
@@ -1418,6 +1430,17 @@ document.addEventListener("pointerdown", e => {
 document.addEventListener("keydown", e => { if (e.key === "Escape" && freeSel.size) clearSel(); });
 /* 左鍵點版面空白處清掉選取 */
 document.addEventListener("pointerdown", e => { if (e.button === 0 && freeSel.size && !e.target.closest(".grid.free > li, dialog, .critter, button, a, input")) clearSel(); });
+
+/* 移動畫布（手機）：打開後卡片暫時不能拖，整個畫面都能用手指捲動；再按一次關掉 */
+function setPan(on) {
+  document.body.classList.toggle("panning", on);
+  $("panBtn").setAttribute("aria-pressed", String(on));
+}
+$("panBtn").addEventListener("click", () => {
+  const on = !document.body.classList.contains("panning");
+  setPan(on);
+  toast(on ? "移動畫布：現在可以自由捲動，卡片暫時不會被拖到；再按一次手掌就能拖卡片" : "可以拖曳卡片了");
+});
 
 /* 一鍵釘上／取消釘上：只處理目前畫面上（篩選後、不在盒子裡）的卡片 */
 function freeCards() { return [...$("grid").children].filter(li => li.dataset.name); }
