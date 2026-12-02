@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 告訴瀏覽器這頁自己有亮、暗兩種配色，手機瀏覽器就不會再自作主張把頁面強制變暗 -->
+<meta name="color-scheme" content="light dark">
 <title>工具櫃</title>
 <link rel="icon" href="icon/box-icon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="icon/box-icon.png" type="image/png" sizes="150x150">
 <link rel="apple-touch-icon" href="icon/box-icon-180.png">
-<script>try { var t = localStorage.getItem("toolHubTheme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+<script>/* 電腦（有滑鼠的裝置）不提供自動模式，沒選過就用亮色；手機沒選過就跟著系統 */
+try { var t = localStorage.getItem("toolHubTheme"); if (t !== "light" && t !== "dark" && matchMedia("(hover: hover) and (pointer: fine)").matches) t = "light"; if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -2058,8 +2061,9 @@ $("siteTitle").textContent = CONFIG.title;
 $("eyebrow").textContent = CONFIG.eyebrow;
 $("lede").textContent = CONFIG.lede;
 /* ========= 外觀：自動（跟隨系統）／亮色／深色 ========= */
-const THEMES = [["auto", "◐ 自動"], ["light", "☀ 亮色"], ["dark", "☾ 深色"]];
-let theme = (() => { try { const t = localStorage.getItem("toolHubTheme"); if (t === "light" || t === "dark") return t; } catch (e) {} return "auto"; })();
+const DESKTOP = matchMedia("(hover: hover) and (pointer: fine)").matches;
+const THEMES = DESKTOP ? [["light", "☀ 亮色"], ["dark", "☾ 深色"]] : [["auto", "◐ 自動"], ["light", "☀ 亮色"], ["dark", "☾ 深色"]];
+let theme = (() => { try { const t = localStorage.getItem("toolHubTheme"); if (t === "light" || t === "dark") return t; } catch (e) {} return DESKTOP ? "light" : "auto"; })();
 function showTheme() {
   const lab = THEMES.find(x => x[0] === theme)[1];
   $("themeBtn").textContent = lab;
