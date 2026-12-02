@@ -269,12 +269,30 @@ footer code { font-family: var(--font-mono); background: var(--surface); border:
 .mini.penbtn[hidden] { display: none; }
 .penbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .penbtn .tip { fill: currentColor; }
-.inkbar { position: fixed; top: 12px; left: 12px; right: 12px; width: fit-content; margin: 0 auto; z-index: 6002; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); animation: inkin .25s ease; }
+.inkbar { position: fixed; top: 12px; left: 12px; right: 12px; width: fit-content; margin: 0 auto; z-index: 6002; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; padding: 5px 10px 5px 8px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); animation: inkin .25s ease; }
 @keyframes inkin { from { opacity: 0; transform: translateY(-10px); } }
 .inkbar[hidden] { display: none; }
-.sw-c { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid var(--surface); background: var(--c); box-shadow: 0 0 0 1.5px var(--line); cursor: pointer; }
-.sw-c[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
-.ink-sep { width: 1px; height: 18px; background: var(--line); }
+.cpal { position: relative; flex: none; }
+.cpal-btn { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer;
+  background: conic-gradient(#e5484d 0 72deg, #2f6fed 0 144deg, #f0b429 0 216deg, #2fa36b 0 288deg, var(--ink) 0); transition: transform .15s ease; }
+.cpal-btn:hover { transform: rotate(20deg); }
+.cpal-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cpal-cur { width: 22px; height: 22px; border-radius: 50%; background: var(--cur, #e5484d); box-shadow: 0 0 0 3px var(--surface); }
+.cpal-pop { position: absolute; top: calc(100% + 10px); left: 50%; width: 124px; height: 124px; margin-left: -62px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); box-sizing: border-box; transform-origin: 50% 0; animation: cpalin .2s cubic-bezier(.3, 1.4, .5, 1); }
+.cpal-pop[hidden] { display: none; }
+@keyframes cpalin { from { opacity: 0; transform: scale(.4); } }
+.sw-c { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 0; border-radius: 50%; background: var(--c); cursor: pointer;
+  transform: rotate(var(--a)) translate(40px) rotate(calc(-1 * var(--a))); transition: transform .15s ease; }
+.sw-c:hover { transform: rotate(var(--a)) translate(40px) rotate(calc(-1 * var(--a))) scale(1.15); }
+.sw-c[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--ink); }
+.sw-c:focus-visible { outline: 3px solid var(--accent); }
+.ibtn { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.ibtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ibtn:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.ibtn:active { transform: scale(.9); }
+.ibtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.ibtn.pri { background: var(--accent); color: var(--accent-ink); }
+.ibtn .wline { transition: stroke-width .15s ease; }
 .b-loose { grid-column: 1 / -1; justify-self: start; width: 230px; margin: 2px 0 0 6px; padding: 0; border: 0; background: transparent; cursor: pointer; animation: tilein .35s both; transform: rotate(-1deg); transition: transform .2s ease; }
 .b-loose svg { width: 100%; height: auto; display: block; overflow: visible; }
 .b-loose:hover { transform: rotate(-3deg) translateY(-4px); }
@@ -292,7 +310,8 @@ footer code { font-family: var(--font-mono); background: var(--surface); border:
 .b-pen .mini { white-space: nowrap; }
 @media (max-width: 560px) { .b-penbtn, .b-slot { width: 130px; } .b-pen { gap: 8px; padding: 10px 12px; } }
 .b-pen .mini { margin-left: auto; }
-#inkClear.confirm { background: #e5484d; border-color: #e5484d; color: #fff; }
+#inkClear.confirm { background: #e5484d; color: #fff; animation: shake .35s ease; }
+@keyframes shake { 25% { transform: rotate(-12deg); } 75% { transform: rotate(10deg); } }
 .inklayer { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
 .inklayer[hidden] { display: none; }
 .inklayer path { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: .92; }
@@ -402,6 +421,18 @@ body:has(dialog[open]) { overflow: hidden; }
 .critter .sh { fill: #000; opacity: .14; transform-box: view-box; transform-origin: 12px 21px; transform: scale(.6); transition: transform .3s ease, opacity .3s ease; }
 .critter.held .sh { transform: translateY(5px) scale(.45); opacity: .08; }
 .critter.down svg { animation: plonk .55s ease; }
+.critter .eo { transform-box: view-box; transform-origin: 12px 5.5px; transform: translate(var(--ex, 0px), var(--ey, 0px)); transition: transform .18s ease; }
+.critter.blink .eo { transform: translate(var(--ex, 0px), var(--ey, 0px)) scaleY(.12); transition-duration: .06s; }
+.critter svg { transition: transform .25s ease; }
+.critter .mad-face { display: none; fill: none; stroke-linecap: round; }
+.critter .brow, .critter .frown { stroke: #5b1d24; stroke-width: .9; }
+.critter .vein { stroke: #d61f2c; stroke-width: .9; transform-box: fill-box; transform-origin: center; animation: vein .5s ease-in-out infinite alternate; }
+.critter.mad .mad-face { display: inline; }
+.critter.mad .cp { fill: #ff4f58; }
+.critter.mad .bl { fill: #ff8f9b; }
+.critter.mad.held svg { animation: madshake .12s linear infinite; }
+@keyframes vein { to { transform: scale(1.35); } }
+@keyframes madshake { 50% { translate: 1px 0; } }
 .grid:not(.free) .fp { display: none; }
 .card .fp { z-index: 6; animation: none; }
 body > .fp { z-index: 0; }
@@ -590,17 +621,21 @@ dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
 
 <label class="sw multisw" id="multiRow" hidden title="打開後可用滑鼠中鍵框選或點選多張卡片"><input type="checkbox" id="multiSel" role="switch"><span class="sw-k" aria-hidden="true"></span>中鍵多選</label>
 
-<div class="inkbar" id="inkBar" hidden role="toolbar" aria-label="畫筆">
-          <button type="button" class="sw-c" data-c="#e5484d" style="--c:#e5484d" aria-label="紅色"></button>
-          <button type="button" class="sw-c" data-c="#2f6fed" style="--c:#2f6fed" aria-label="藍色"></button>
-          <button type="button" class="sw-c" data-c="#f0b429" style="--c:#f0b429" aria-label="黃色"></button>
-          <button type="button" class="sw-c" data-c="#2fa36b" style="--c:#2fa36b" aria-label="綠色"></button>
-          <button type="button" class="sw-c" data-c="ink" style="--c:var(--ink)" aria-label="黑色（暗色模式為白色）"></button>
-          <span class="ink-sep"></span>
-          <button type="button" class="mini" id="inkW" title="切換粗細">細</button>
-          <button type="button" class="mini" id="inkUndo" title="復原（Ctrl+Z）">復原</button>
-          <button type="button" class="mini" id="inkClear">清除</button>
-          <button type="button" class="mini pri" id="inkBack" title="把畫筆收回小盒子（Esc）">收回盒子</button>
+<div class="inkbar" id="inkBar" hidden role="toolbar" aria-label="蠟筆">
+  <div class="cpal">
+    <button type="button" class="cpal-btn" id="cpalBtn" aria-label="選顏色" title="選顏色" aria-expanded="false" aria-controls="cpalPop"><span class="cpal-cur"></span></button>
+    <div class="cpal-pop" id="cpalPop" role="group" aria-label="顏色" hidden>
+      <button type="button" class="sw-c" data-c="#e5484d" style="--c:#e5484d;--a:-90deg" aria-label="紅色" title="紅色"></button>
+      <button type="button" class="sw-c" data-c="#2f6fed" style="--c:#2f6fed;--a:-18deg" aria-label="藍色" title="藍色"></button>
+      <button type="button" class="sw-c" data-c="#f0b429" style="--c:#f0b429;--a:54deg" aria-label="黃色" title="黃色"></button>
+      <button type="button" class="sw-c" data-c="#2fa36b" style="--c:#2fa36b;--a:126deg" aria-label="綠色" title="綠色"></button>
+      <button type="button" class="sw-c" data-c="ink" style="--c:var(--ink);--a:198deg" aria-label="黑色（暗色模式為白色）" title="黑色"></button>
+    </div>
+  </div>
+  <button type="button" class="ibtn" id="inkW" aria-label="切換粗細" title="粗細"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="wline" d="M4 15c3-6 5-6 7-2s4 4 9-4"/></svg></button>
+  <button type="button" class="ibtn" id="inkUndo" aria-label="復原" title="復原（Ctrl+Z）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button type="button" class="ibtn" id="inkClear" aria-label="全部清除" title="全部清除"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.8c0-.4.4-.8.8-.8h3.4c.4 0 .8.4.8.8V7"/><path d="M6 7l1 12.2c.1 1 .9 1.8 2 1.8h6c1.1 0 1.9-.8 2-1.8L18 7"/><path d="M10 11v6M14 11v6"/></svg></button>
+  <button type="button" class="ibtn pri" id="inkBack" aria-label="收回小盒子" title="收回小盒子（Esc）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v7M9 6.8l3 3 3-3"/><path d="M3.5 12.5l8.5 4 8.5-4M3.5 12.5v5.5l8.5 4 8.5-4v-5.5M12 16.5V22"/></svg></button>
 </div>
 
 <div class="dropbox" id="dropBox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg><span>放進小盒子</span></div>
@@ -1464,13 +1499,15 @@ function restoreCardPrints() {
 function placeCritter() {
   const hop = CRIT.mode === "run" || CRIT.mode === "final" || CRIT.mode === "home" ? -Math.abs(Math.sin(CRIT.phase)) * 4.5 : 0;
   critter.style.transform = "translate(" + (CRIT.x - 14) + "px," + (CRIT.y - 24.5 + hop) + "px)";
-  const lean = CRIT.mode === "pause" || CRIT.mode === "" ? 0 : 7;
+  const lean = CRIT.mode === "pause" ? (CRIT.tilt || 0) : CRIT.mode === "" ? 0 : 7;
   critter.firstChild.style.transform = critter.classList.contains("down") ? "" : "scaleX(" + CRIT.face + ") rotate(" + lean + "deg)";
 }
 function makeCritter(x, y) {
   critter = document.createElement("div");
   critter.className = "critter held"; critter.setAttribute("aria-hidden", "true");
   critter.append($("pinAll").querySelector("svg").cloneNode(true));
+  /* 生氣的表情：倒八字眉、嘴巴往下、頭上冒青筋（平常藏著） */
+  critter.querySelector(".pg").insertAdjacentHTML("beforeend", '<g class="mad-face"><path class="brow" d="M8.8 3.7l2.4 1.1M15.2 3.7l-2.4 1.1"/><path class="frown" d="M11 7.6q1-.8 2 0"/><path class="vein" d="M16.3 .9l1.7 1.7M18 .9l-1.7 1.7"/></g>');
   document.body.append(critter);
   CRIT.x = x; CRIT.y = y; CRIT.face = 1; CRIT.mode = ""; placeCritter();
   $("pinAll").classList.add("away");
@@ -1478,9 +1515,35 @@ function makeCritter(x, y) {
   critterGrab();
 }
 function stopLoop() { cancelAnimationFrame(CRIT.raf); CRIT.raf = 0; }
-function setTarget(p) { CRIT.tx = p.x; CRIT.ty = p.y; }
+function setTarget(p) { CRIT.tx = p.x; CRIT.ty = p.y; CRIT.lookAt = p.look == null ? null : p.look; }
+/* 下一個要去的地方：有時走到某張卡片旁邊去「看」它，有時隨便晃 */
+function nextSpot() {
+  const lis = freeCards();
+  if (lis.length && Math.random() < 0.4) {
+    const r = pageRect(lis[Math.floor(Math.random() * lis.length)]), B = mapBounds();
+    const left = Math.random() < 0.5, x = left ? r.l - 16 : r.r + 16, y = r.t + r.h * rnd(.45, .85);
+    if (x > B.l && x < B.r) return { x, y: Math.min(B.b, Math.max(B.t, y)), look: r.l + r.w / 2 };
+  }
+  return randomSpot(false);
+}
+/* 眼睛看的方向（以圖釘自己的面向為準）：x 正值是往前看 */
+function look(ex, ey) { if (!critter) return; critter.style.setProperty("--ex", ex + "px"); critter.style.setProperty("--ey", ey + "px"); }
+function blink() { if (!critter) return; critter.classList.add("blink"); setTimeout(() => critter && critter.classList.remove("blink"), 130); }
+/* 停下來時每隔一下換個地方看：看卡片時大多盯著前面、身體往前傾；隨便停時左右張望、歪頭 */
+function glance(now) {
+  CRIT.glanceAt = now + rnd(350, 900);
+  if (CRIT.watch) {
+    if (Math.random() < 0.18) { look(-.7, rnd(-.3, .2)); CRIT.tilt = -3; }
+    else { look(rnd(.4, 1), rnd(-.45, .35)); CRIT.tilt = rnd(3, 9); }
+  } else {
+    const r = Math.random();
+    if (r < 0.3) { CRIT.face *= -1; look(.8, 0); CRIT.tilt = 0; }
+    else { look(rnd(-1, 1), rnd(-.4, .3)); CRIT.tilt = rnd(-7, 7); }
+  }
+  if (Math.random() < 0.2) blink();
+}
 function startWander() {
-  critter.classList.remove("held", "down");
+  critter.classList.remove("held", "down"); look(.6, 0);
   if (RM()) { const p = randomSpot(true); CRIT.x = p.x; CRIT.y = p.y; settle(); return; }
   CRIT.mode = "run"; CRIT.endAt = performance.now() + rnd(5000, 8000);
   /* 放在版面外面的話，先跑進版面 */
@@ -1491,19 +1554,22 @@ function tick(now) {
   if (!critter) return;
   const dt = Math.min(0.05, (now - CRIT.last) / 1000); CRIT.last = now;
   if (CRIT.mode === "pause") {
-    if (now > CRIT.until) { CRIT.mode = "run"; setTarget(randomSpot(false)); }
-    else if (Math.random() < dt * 1.6) CRIT.face *= -1;           /* 左右張望 */
+    if (now > CRIT.until) { CRIT.mode = "run"; CRIT.lookAt = null; CRIT.tilt = 0; look(.6, 0); setTarget(nextSpot()); }
+    else if (now > CRIT.glanceAt) glance(now);
   } else {
-    const speed = CRIT.mode === "home" ? 300 : CRIT.mode === "final" ? 140 : 145;
+    const speed = (CRIT.mode === "home" ? 300 : CRIT.mode === "final" ? 140 : 145) * (critter.classList.contains("mad") ? 1.8 : 1);   /* 生氣時跑比較快 */
     const dx = CRIT.tx - CRIT.x, dy = CRIT.ty - CRIT.y, d = Math.hypot(dx, dy), step = speed * dt;
     if (Math.abs(dx) > 2) CRIT.face = dx < 0 ? -1 : 1;
     if (d <= step) {
       CRIT.x = CRIT.tx; CRIT.y = CRIT.ty; CRIT.phase = 0;
       if (CRIT.mode === "final") { settle(); return; }
       if (CRIT.mode === "home") { arriveHome(); return; }
-      if (now > CRIT.endAt) { CRIT.mode = "final"; setTarget(finalSpot()); }
-      else if (Math.random() < 0.4) { CRIT.mode = "pause"; CRIT.until = now + rnd(350, 1200); }
-      else setTarget(randomSpot(false));
+      if (now > CRIT.endAt && CRIT.lookAt == null) { CRIT.mode = "final"; setTarget(finalSpot()); }
+      else if (CRIT.lookAt != null) {                 /* 走到卡片旁邊：轉向卡片，停下來仔細看一陣子 */
+        CRIT.mode = "pause"; CRIT.watch = true; CRIT.face = CRIT.lookAt > CRIT.x ? 1 : -1;
+        CRIT.until = now + rnd(1400, 2600); CRIT.glanceAt = now; 
+      } else if (Math.random() < 0.5) { CRIT.mode = "pause"; CRIT.watch = false; CRIT.until = now + rnd(700, 1600); CRIT.glanceAt = now; }
+      else setTarget(nextSpot());
     } else {
       CRIT.x += dx / d * step; CRIT.y += dy / d * step; CRIT.phase += step * 0.12;
       const hopN = Math.floor(CRIT.phase / Math.PI);
@@ -1513,8 +1579,30 @@ function tick(now) {
   placeCritter();
   CRIT.raf = requestAnimationFrame(tick);
 }
+/* 拿著小圖釘左右用力晃：要連續晃兩秒多（來回十次以上）才有機率讓它生氣；生氣時表情會變、跑得比較快，過幾秒或停下來就消氣 */
+const shake = { x: 0, dir: 0, flips: [], nextTry: 0 };
+let madT = 0;
+function shakeCheck(x) {
+  if (!critter) return;
+  const now = performance.now(), dx = x - shake.x;
+  if (Math.abs(dx) < 8) return;
+  const d = Math.sign(dx);
+  if (shake.dir && d !== shake.dir) shake.flips.push(now);
+  shake.dir = d; shake.x = x;
+  shake.flips = shake.flips.filter(t => now - t < 2600);
+  if (shake.flips.length >= 10 && now > shake.nextTry && !critter.classList.contains("mad")) {
+    shake.nextTry = now + 1500; shake.flips = [];
+    if (Math.random() < 0.45) getMad();
+  }
+}
+function getMad() {
+  critter.classList.add("mad");
+  clearTimeout(madT); madT = setTimeout(calmDown, 6000);
+}
+function calmDown() { clearTimeout(madT); if (critter) critter.classList.remove("mad"); }
 function settle() {
-  stopLoop(); CRIT.mode = ""; placeCritter();
+  stopLoop(); CRIT.mode = ""; CRIT.tilt = 0; look(0, 0); placeCritter();
+  calmDown();
   critter.classList.add("down"); placeCritter();
   const under = document.elementsFromPoint(CRIT.x - scrollX, CRIT.y - scrollY - 5).find(n => n.closest && n.closest(".grid.free > li"));
   const li = under && under.closest(".grid.free > li");
@@ -1567,7 +1655,7 @@ function critterGrab() {
     const move = ev => {
       if (!lifted && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
       if (!lifted) { lifted = true; releaseHold(); stopLoop(); CRIT.mode = ""; critter.classList.remove("down"); critter.classList.add("held"); }
-      CRIT.x = ev.clientX + scrollX + ox; CRIT.y = ev.clientY + scrollY + oy; placeCritter();
+      CRIT.x = ev.clientX + scrollX + ox; CRIT.y = ev.clientY + scrollY + oy; placeCritter(); shakeCheck(ev.clientX);
     };
     const up = ev => {
       critter.removeEventListener("pointermove", move);
@@ -1592,7 +1680,7 @@ $("pinAll").addEventListener("pointerdown", e => {
       if (sy - ev.clientY < 16 || Math.abs(ev.clientX - sx) > (sy - ev.clientY) * 1.5) return;
       out = true; makeCritter(ev.clientX + scrollX, ev.clientY + scrollY + 18);
     }
-    CRIT.x = ev.clientX + scrollX; CRIT.y = ev.clientY + scrollY + 18; placeCritter();
+    CRIT.x = ev.clientX + scrollX; CRIT.y = ev.clientY + scrollY + 18; placeCritter(); shakeCheck(ev.clientX);
   };
   const up = () => {
     btn.removeEventListener("pointermove", move);
@@ -1658,15 +1746,24 @@ function setPen(on) {
   ink.on = on && state.free;
   document.body.classList.toggle("inking", ink.on);
   $("inkBar").hidden = !ink.on;
+  cpal(false);
   if (typeof refreshBox === "function") refreshBox();
   inkClearArm(false);
   syncInk();
 }
-function syncSwatches() { document.querySelectorAll(".sw-c").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === ink.color))); $("inkW").textContent = ink.w > 8 ? "粗" : "細"; }
+function syncSwatches() {
+  document.querySelectorAll(".sw-c").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === ink.color)));
+  $("cpalBtn").style.setProperty("--cur", inkColor(ink.color)); $("cpalPop").style.setProperty("--cur", inkColor(ink.color));
+  const w = $("inkW").querySelector(".wline");          /* 粗細圖示用目前的顏色和粗細畫出來 */
+  w.style.stroke = inkColor(ink.color); w.style.strokeWidth = ink.w > 8 ? 4.6 : 2.2;
+  $("inkW").setAttribute("aria-label", ink.w > 8 ? "目前粗，切換成細" : "目前細，切換成粗");
+}
 let clearT = 0;
 function inkClearArm(on) {
   const b = $("inkClear"); clearTimeout(clearT);
-  b.classList.toggle("confirm", on); b.textContent = on ? "確定清除？" : "清除";
+  b.classList.toggle("confirm", on);
+  b.setAttribute("aria-label", on ? "再按一次確定全部清除" : "全部清除"); b.title = on ? "再按一次確定清除" : "全部清除";
+  if (on) toast("再按一次垃圾桶，就會清掉全部畫的東西");
   if (on) clearT = setTimeout(() => inkClearArm(false), 3000);
 }
 /* 畫筆平常橫放在小盒子裡：拿出來才能畫，收回去就結束 */
@@ -1699,7 +1796,14 @@ function takePen() {
 }
 function returnPen() { if (!ink.on) return; setPen(false); bump(); toast("蠟筆收回小盒子了"); }
 $("inkBack").addEventListener("click", returnPen);
-document.querySelectorAll(".sw-c").forEach(b => b.addEventListener("click", () => { ink.color = b.dataset.c; syncSwatches(); }));
+/* 圓形調色盤：平常只是一個圓鈕（中間是目前的顏色），點開後顏料圍成一圈 */
+function cpal(open) {
+  const pop = $("cpalPop"); open = open === undefined ? pop.hidden : open;
+  pop.hidden = !open; $("cpalBtn").setAttribute("aria-expanded", String(open));
+}
+$("cpalBtn").addEventListener("click", e => { e.stopPropagation(); cpal(); });
+document.addEventListener("pointerdown", e => { if (!$("cpalPop").hidden && !e.target.closest(".cpal")) cpal(false); });
+document.querySelectorAll(".sw-c").forEach(b => b.addEventListener("click", () => { ink.color = b.dataset.c; syncSwatches(); cpal(false); }));
 $("inkW").addEventListener("click", () => { ink.w = ink.w > 8 ? 6 : 12; syncSwatches(); });
 $("inkUndo").addEventListener("click", () => { if (ink.strokes.pop()) { saveInk(); drawInk(); } });
 $("inkClear").addEventListener("click", () => {
@@ -1709,7 +1813,7 @@ $("inkClear").addEventListener("click", () => {
 });
 document.addEventListener("keydown", e => {
   if (!ink.on) return;
-  if (e.key === "Escape") returnPen();
+  if (e.key === "Escape") { if (!$("cpalPop").hidden) cpal(false); else returnPen(); }
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("inkUndo").click(); }
 });
 inkSvg.addEventListener("pointerdown", e => {
