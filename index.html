@@ -264,6 +264,41 @@ footer code { font-family: var(--font-mono); background: var(--surface); border:
 .subbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -6px 0 12px; }
 .sortctl { display: flex; gap: 8px; }
 .resetwrap { position: relative; display: inline-flex; }
+.penwrap { position: relative; z-index: 6001; display: inline-flex; }
+.mini.penbtn { display: inline-grid; place-items: center; padding: 0 7px; }
+.mini.penbtn[hidden] { display: none; }
+.penbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.penbtn .tip { fill: currentColor; }
+.inkbar { position: fixed; top: 12px; left: 12px; right: 12px; width: fit-content; margin: 0 auto; z-index: 6002; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); animation: inkin .25s ease; }
+@keyframes inkin { from { opacity: 0; transform: translateY(-10px); } }
+.inkbar[hidden] { display: none; }
+.sw-c { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid var(--surface); background: var(--c); box-shadow: 0 0 0 1.5px var(--line); cursor: pointer; }
+.sw-c[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.ink-sep { width: 1px; height: 18px; background: var(--line); }
+.b-loose { grid-column: 1 / -1; justify-self: start; width: 230px; margin: 2px 0 0 6px; padding: 0; border: 0; background: transparent; cursor: pointer; animation: tilein .35s both; transform: rotate(-1deg); transition: transform .2s ease; }
+.b-loose svg { width: 100%; height: auto; display: block; overflow: visible; }
+.b-loose:hover { transform: rotate(-3deg) translateY(-4px); }
+.b-loose:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 10px; }
+.b-crayon { display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 5%, var(--surface)); cursor: pointer; }
+.b-crayon svg { width: 88%; height: auto; overflow: visible; transition: transform .2s ease; }
+.b-crayon:hover svg { transform: translateY(-3px) rotate(-2deg); }
+.b-pen { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1.5px solid var(--line); background: color-mix(in srgb, var(--ink) 4%, var(--surface)); }
+.b-penbtn { flex: none; width: 190px; height: 34px; padding: 0; border: 0; background: transparent; cursor: pointer; transition: transform .2s ease; }
+.b-penbtn svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.b-penbtn:hover { transform: translateY(-3px) rotate(-2deg); }
+.b-penbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.b-slot { flex: none; width: 190px; height: 24px; border: 1.5px dashed var(--line); border-radius: 12px; }
+.b-pentext { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.b-pen .mini { white-space: nowrap; }
+@media (max-width: 560px) { .b-penbtn, .b-slot { width: 130px; } .b-pen { gap: 8px; padding: 10px 12px; } }
+.b-pen .mini { margin-left: auto; }
+#inkClear.confirm { background: #e5484d; border-color: #e5484d; color: #fff; }
+.inklayer { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
+.inklayer[hidden] { display: none; }
+.inklayer path { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: .92; }
+body.inking .inklayer { pointer-events: auto; z-index: 6000; cursor: crosshair; touch-action: none; }
+body.inking .grid.free > li { opacity: .35; pointer-events: none; }
+body.inking .critter, body.inking .marq { pointer-events: none; }
 .free .card.sel { outline: 2px solid var(--accent); outline-offset: 5px; }
 .marq { position: absolute; left: 0; top: 0; z-index: 5500; border: 1.5px dashed var(--accent); border-radius: 6px; background: color-mix(in srgb, var(--accent) 10%, transparent); pointer-events: none; }
 .resetmenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 6000; display: flex; flex-direction: column; min-width: 120px; padding: 4px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
@@ -554,6 +589,19 @@ dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <label class="sw multisw" id="multiRow" hidden title="打開後可用滑鼠中鍵框選或點選多張卡片"><input type="checkbox" id="multiSel" role="switch"><span class="sw-k" aria-hidden="true"></span>中鍵多選</label>
+
+<div class="inkbar" id="inkBar" hidden role="toolbar" aria-label="畫筆">
+          <button type="button" class="sw-c" data-c="#e5484d" style="--c:#e5484d" aria-label="紅色"></button>
+          <button type="button" class="sw-c" data-c="#2f6fed" style="--c:#2f6fed" aria-label="藍色"></button>
+          <button type="button" class="sw-c" data-c="#f0b429" style="--c:#f0b429" aria-label="黃色"></button>
+          <button type="button" class="sw-c" data-c="#2fa36b" style="--c:#2fa36b" aria-label="綠色"></button>
+          <button type="button" class="sw-c" data-c="ink" style="--c:var(--ink)" aria-label="黑色（暗色模式為白色）"></button>
+          <span class="ink-sep"></span>
+          <button type="button" class="mini" id="inkW" title="切換粗細">細</button>
+          <button type="button" class="mini" id="inkUndo" title="復原（Ctrl+Z）">復原</button>
+          <button type="button" class="mini" id="inkClear">清除</button>
+          <button type="button" class="mini pri" id="inkBack" title="把畫筆收回小盒子（Esc）">收回盒子</button>
+</div>
 
 <div class="dropbox" id="dropBox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg><span>放進小盒子</span></div>
 
@@ -1062,6 +1110,7 @@ function showFreeUI() {
   $("freeReset").hidden = !state.free;
   if (!state.free) toggleResetMenu(false);
   $("pinAll").hidden = !state.free;
+  if (typeof ink !== "undefined") { if (!state.free) setPen(false); syncInk(); }
   syncPinAll();
   $("freeHint").hidden = !state.free;
   $("multiRow").hidden = !state.free;
@@ -1081,6 +1130,7 @@ function updateCanvas() {
     bottom = Math.max(bottom, L.y + h / 2 + Math.hypot(FREE_W, h) * L.s / 2);
   });
   $("grid").style.height = Math.max(bottom + 30, 480) + "px";
+  if (typeof ink !== "undefined") syncInk();
 }
 function layoutFree(from) {
   const grid = $("grid"), cards = [...grid.children], W = grid.clientWidth;
@@ -1555,6 +1605,139 @@ $("pinAll").addEventListener("pointerdown", e => {
   btn.addEventListener("pointercancel", up);
 });
 
+/* ========= 畫筆（自由擺放）：在桌面上畫畫，畫在卡片下面；存在這個瀏覽器，按「清除」才會消失 =========
+   座標存成「相對卡片區左上角」，所以版面高度變了也會跟卡片對齊。畫畫時卡片會變淡，方便看到畫在哪裡。 */
+const INK_NS = "http://www.w3.org/2000/svg";
+const ink = { on: false, color: "#e5484d", w: 6, strokes: [], cur: null, curEl: null };
+try { const v = JSON.parse(localStorage.getItem("toolHubInk")); if (Array.isArray(v)) ink.strokes = v.filter(x => x && Array.isArray(x.p)); } catch (e) {}
+const inkSvg = document.createElementNS(INK_NS, "svg"); inkSvg.classList.add("inklayer"); inkSvg.setAttribute("aria-hidden", "true");
+/* 蠟筆質感：邊緣稍微抖動＋顆粒狀的缺口。紋理固定在卡片區座標上，所以每條線的紋理都一致。
+   畫的當下那一筆放在另一個只涵蓋它附近範圍的濾鏡裡，避免每移動一下就重算整頁。 */
+inkSvg.innerHTML = '<defs>'
+  + ['crayon', 'crayonLive'].map(id => '<filter id="' + id + '" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">'
+    + '<feTurbulence type="fractalNoise" baseFrequency="0.32" numOctaves="2" seed="3" result="n1"/>'
+    + '<feDisplacementMap in="SourceGraphic" in2="n1" scale="3" xChannelSelector="R" yChannelSelector="G" result="rough"/>'
+    + '<feTurbulence type="fractalNoise" baseFrequency="0.7 0.5" numOctaves="2" seed="8" result="n2"/>'
+    + '<feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 0 0 -1.6" result="grain"/>'
+    + '<feComposite in="rough" in2="grain" operator="in"/></filter>').join("") + '</defs>';
+const inkG = document.createElementNS(INK_NS, "g"); inkSvg.append(inkG); document.body.append(inkSvg);
+const inkDone = document.createElementNS(INK_NS, "g"), inkLive = document.createElementNS(INK_NS, "g");
+inkDone.setAttribute("filter", "url(#crayon)"); inkLive.setAttribute("filter", "url(#crayonLive)");
+inkG.append(inkDone, inkLive);
+function setRegion(f, x, y, w, h) { f.setAttribute("x", x); f.setAttribute("y", y); f.setAttribute("width", w); f.setAttribute("height", h); }
+function saveInk() { try { if (ink.strokes.length) localStorage.setItem("toolHubInk", JSON.stringify(ink.strokes)); else localStorage.removeItem("toolHubInk"); } catch (e) {} }
+function inkColor(c) { return c === "ink" ? "var(--ink)" : c; }
+function inkD(p) {
+  if (p.length === 1) return "M" + p[0][0] + " " + p[0][1] + "l0.01 0";
+  let d = "M" + p[0][0] + " " + p[0][1];
+  for (let i = 1; i < p.length - 1; i++) {        /* 用中點做平滑曲線，線條比較順 */
+    const mx = (p[i][0] + p[i + 1][0]) / 2, my = (p[i][1] + p[i + 1][1]) / 2;
+    d += "Q" + p[i][0] + " " + p[i][1] + " " + mx.toFixed(1) + " " + my.toFixed(1);
+  }
+  const l = p[p.length - 1]; return d + "L" + l[0] + " " + l[1];
+}
+function inkPath(st) {
+  const el = document.createElementNS(INK_NS, "path");
+  el.setAttribute("d", inkD(st.p)); el.style.stroke = inkColor(st.c); el.style.strokeWidth = st.w;
+  return el;
+}
+function drawInk() { inkDone.textContent = ""; inkLive.textContent = ""; ink.strokes.forEach(st => inkDone.append(inkPath(st))); }
+function syncInk() {
+  inkSvg.hidden = !state.free;
+  if (!state.free) return;
+  const g = pageRect($("grid"));
+  /* 寬度用可視寬度，避免畫布本身把頁面撐出橫向捲軸 */
+  const W = document.documentElement.clientWidth;
+  inkSvg.setAttribute("height", 0);
+  const H = Math.max(document.documentElement.scrollHeight, innerHeight);
+  inkSvg.setAttribute("width", W); inkSvg.setAttribute("height", H);
+  inkG.setAttribute("transform", "translate(" + g.l + " " + g.t + ")");
+  setRegion(inkSvg.querySelector("#crayon"), -g.l - 40, -g.t - 40, W + 80, H + 80);
+}
+function setPen(on) {
+  ink.on = on && state.free;
+  document.body.classList.toggle("inking", ink.on);
+  $("inkBar").hidden = !ink.on;
+  if (typeof refreshBox === "function") refreshBox();
+  inkClearArm(false);
+  syncInk();
+}
+function syncSwatches() { document.querySelectorAll(".sw-c").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === ink.color))); $("inkW").textContent = ink.w > 8 ? "粗" : "細"; }
+let clearT = 0;
+function inkClearArm(on) {
+  const b = $("inkClear"); clearTimeout(clearT);
+  b.classList.toggle("confirm", on); b.textContent = on ? "確定清除？" : "清除";
+  if (on) clearT = setTimeout(() => inkClearArm(false), 3000);
+}
+/* 畫筆平常橫放在小盒子裡：拿出來才能畫，收回去就結束 */
+const PEN_KEY = "__pen__";
+function boxKeys() { return boxItems().map(t => t.name); }
+/* 橫躺的蠟筆：顏色跟著目前選的顏色 */
+function crayonSvg(color) {
+  return '<svg viewBox="0 0 200 64" aria-hidden="true" style="--cr:' + color + '"><ellipse cx="104" cy="52" rx="80" ry="4" fill="#000" opacity=".12"/>'
+    + '<g>'
+    + '<path d="M44 20 L16 30 Q12 32 16 34 L44 44 z" fill="var(--cr)"/>'
+    + '<rect x="44" y="18" width="140" height="28" rx="9" fill="var(--cr)"/>'
+    + '<path d="M64 18h96v28H64l4-4.7-4-4.6 4-4.7-4-4.6 4-4.7z" fill="#fff" opacity=".82"/>'
+    + '<rect x="78" y="27" width="62" height="4" rx="2" fill="var(--cr)" opacity=".55"/><rect x="88" y="34" width="42" height="3" rx="1.5" fill="var(--cr)" opacity=".35"/>'
+    + '<rect x="50" y="22" width="120" height="3.5" rx="1.7" fill="#fff" opacity=".35"/>'
+    + '</g></svg>';
+}
+/* 盒子裡的蠟筆：沒有框，就是一支躺在卡片旁邊的筆，點一下拿出來 */
+function penTile() {
+  const pen = el("button", "b-loose"); pen.type = "button"; pen.dataset.name = PEN_KEY;
+  pen.setAttribute("aria-label", "拿出蠟筆來畫畫"); pen.title = "拿出來畫畫";
+  pen.innerHTML = crayonSvg(inkColor(ink.color));
+  pen.addEventListener("click", takePen);
+  return pen;
+}
+function takePen() {
+  $("boxDlg").close();
+  if (!state.free) enterFree();
+  setPen(true);
+  toast("拿出蠟筆了：在桌面上畫畫（畫在卡片下面），按「收回盒子」或 Esc 收回去");
+}
+function returnPen() { if (!ink.on) return; setPen(false); bump(); toast("蠟筆收回小盒子了"); }
+$("inkBack").addEventListener("click", returnPen);
+document.querySelectorAll(".sw-c").forEach(b => b.addEventListener("click", () => { ink.color = b.dataset.c; syncSwatches(); }));
+$("inkW").addEventListener("click", () => { ink.w = ink.w > 8 ? 6 : 12; syncSwatches(); });
+$("inkUndo").addEventListener("click", () => { if (ink.strokes.pop()) { saveInk(); drawInk(); } });
+$("inkClear").addEventListener("click", () => {
+  if (!ink.strokes.length) return;
+  if (!$("inkClear").classList.contains("confirm")) { inkClearArm(true); return; }
+  inkClearArm(false); ink.strokes = []; saveInk(); drawInk(); toast("畫的東西已全部清除");
+});
+document.addEventListener("keydown", e => {
+  if (!ink.on) return;
+  if (e.key === "Escape") returnPen();
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("inkUndo").click(); }
+});
+inkSvg.addEventListener("pointerdown", e => {
+  if (!ink.on || (e.button && e.pointerType === "mouse")) return;
+  e.preventDefault(); inkSvg.setPointerCapture(e.pointerId);
+  const g = pageRect($("grid"));
+  const pt = ev => [+(ev.clientX + scrollX - g.l).toFixed(1), +(ev.clientY + scrollY - g.t).toFixed(1)];
+  ink.cur = { c: ink.color, w: ink.w, p: [pt(e)] };
+  ink.curEl = inkPath(ink.cur); inkLive.append(ink.curEl);
+  const bb = { x0: ink.cur.p[0][0], y0: ink.cur.p[0][1], x1: ink.cur.p[0][0], y1: ink.cur.p[0][1] }, pad = 30;
+  const fit = () => setRegion(inkSvg.querySelector("#crayonLive"), bb.x0 - pad, bb.y0 - pad, bb.x1 - bb.x0 + pad * 2, bb.y1 - bb.y0 + pad * 2);
+  fit();
+  const move = ev => {
+    const p = pt(ev), l = ink.cur.p[ink.cur.p.length - 1];
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 1.5) return;
+    ink.cur.p.push(p); ink.curEl.setAttribute("d", inkD(ink.cur.p));
+    bb.x0 = Math.min(bb.x0, p[0]); bb.y0 = Math.min(bb.y0, p[1]); bb.x1 = Math.max(bb.x1, p[0]); bb.y1 = Math.max(bb.y1, p[1]); fit();
+  };
+  const up = () => {
+    inkSvg.removeEventListener("pointermove", move); inkSvg.removeEventListener("pointerup", up); inkSvg.removeEventListener("pointercancel", up);
+    ink.strokes.push(ink.cur); inkDone.append(ink.curEl); ink.cur = null; ink.curEl = null; saveInk();
+  };
+  inkSvg.addEventListener("pointermove", move); inkSvg.addEventListener("pointerup", up); inkSvg.addEventListener("pointercancel", up);
+});
+addEventListener("resize", () => syncInk());
+if (window.ResizeObserver) new ResizeObserver(() => syncInk()).observe(document.body);   /* 上方面板開關、標籤換行等讓卡片區移動時，畫也跟著對齊 */
+drawInk(); syncSwatches();
+
 /* ========= 小盒子：把暫時不用的卡片收起來（各種檢視都一樣；只存在這個瀏覽器） ========= */
 const BOX_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg>';
 const boxSel = new Set();
@@ -1621,8 +1804,8 @@ function openBox() {
 }
 function refreshBox() { if ($("boxDlg").open) buildBox(); }
 function buildBox() {
-  const d = $("boxDlg"), items = boxItems();
-  [...boxSel].forEach(n => { if (!items.some(t => t.name === n)) boxSel.delete(n); });
+  const d = $("boxDlg"), items = boxItems(), keys = boxKeys();
+  [...boxSel].forEach(n => { if (!keys.includes(n)) boxSel.delete(n); });
   d.textContent = "";
 
   const head = el("div", "b-head");
@@ -1635,16 +1818,20 @@ function buildBox() {
   const all = el("button", "mini"); all.type = "button"; all.id = "bAll";
   const out = el("button", "mini pri"); out.type = "button"; out.id = "bOut";
   all.addEventListener("click", () => {
-    if (boxSel.size === items.length) boxSel.clear(); else items.forEach(t => boxSel.add(t.name));
+    if (boxSel.size === keys.length) boxSel.clear(); else keys.forEach(k => boxSel.add(k));
     syncBox();
   });
-  out.addEventListener("click", () => { const names = [...boxSel]; boxSel.clear(); boxRemove(names); });
+  out.addEventListener("click", () => {
+    const cards = [...boxSel];
+    boxSel.clear();
+    if (cards.length) boxRemove(cards); else syncBox();
+  });
   bar.append(all, out, el("span", "b-hint"));
 
   const tray = el("div", "b-tray");
-  if (!items.length) tray.append(el("p", "b-empty", "盒子是空的。在自由擺放模式把卡片拖到右下角的盒子，或在卡片的詳細資訊按「收進小盒子」。"));
+  if (!keys.length && ink.on) tray.append(el("p", "b-empty", "還沒有收進卡片。在自由擺放模式把卡片拖到右下角的盒子，或在卡片的詳細資訊按「收進小盒子」。"));
   items.forEach((t, i) => {
-    const tile = el("label", "b-tile"); tile.style.setProperty("--i", i); tile.dataset.name = t.name;
+    const tile = el("label", "b-tile"); tile.style.setProperty("--i", i + (ink.on ? 0 : 1)); tile.dataset.name = t.name;
     const cb = document.createElement("input"); cb.type = "checkbox";
     cb.setAttribute("aria-label", "選取「" + t.name + "」");
     cb.addEventListener("change", () => { if (cb.checked) boxSel.add(t.name); else boxSel.delete(t.name); syncBox(); });
@@ -1656,19 +1843,20 @@ function buildBox() {
     tile.append(top, makeThumb(t, "b-thumb"), el("span", "b-name", t.name));
     tray.append(tile);
   });
+  if (!ink.on) tray.append(penTile());   /* 蠟筆躺在卡片下面 */
   d.append(head, bar, tray);
   syncBox();
 }
 function syncBox() {
-  const d = $("boxDlg"), items = boxItems();
-  d.querySelectorAll(".b-tile").forEach(tile => {
+  const d = $("boxDlg"), keys = boxKeys();
+  d.querySelectorAll(".b-tile[data-name]").forEach(tile => {
     const on = boxSel.has(tile.dataset.name);
     tile.classList.toggle("on", on);
     tile.querySelector("input").checked = on;
   });
   const all = $("bAll"), out = $("bOut");
-  all.textContent = items.length && boxSel.size === items.length ? "取消全選" : "全選";
-  all.disabled = !items.length;
+  all.textContent = keys.length && boxSel.size === keys.length ? "取消全選" : "全選";
+  all.disabled = !keys.length;
   out.textContent = "放回外面" + (boxSel.size ? "（" + boxSel.size + "）" : "");
   out.disabled = !boxSel.size;
   d.querySelector(".b-hint").textContent = boxSel.size ? "已選 " + boxSel.size + " 張" : "";
