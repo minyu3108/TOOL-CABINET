@@ -310,6 +310,118 @@ body.inking.lassoing .inklayer { cursor: crosshair; }
 #inkRedo svg { transform: scaleX(-1); }
 /* 電腦用鍵盤（Ctrl+Z／Ctrl+Y）就好，不放上一步、下一步按鈕 */
 @media (hover: hover) and (pointer: fine) { #inkUndo, #inkRedo { display: none; } }
+.stklayer, .stkui, .stkdrag { display: none !important; }
+.stklayer { position: absolute; left: 0; top: 0; z-index: 4500; width: 0; height: 0; pointer-events: none; }
+.stklayer[hidden] { display: none; }
+.stkdrag { position: fixed; left: 0; top: 0; z-index: 7000; width: 0; height: 0; pointer-events: none; }
+.stk { position: absolute; left: 0; top: 0; width: 56px; height: 56px; pointer-events: auto; cursor: grab; touch-action: none; transform-origin: 28px 28px; }
+.stk svg, .stk-pick svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .22)); }
+.stk.lifted { cursor: grabbing; }
+.stk.lifted svg { filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .25)); }
+.grid .stk { z-index: 5; }
+body.inking .stk { pointer-events: none; }
+.stkui { position: fixed; left: 0; top: 0; z-index: 7100; width: 0; height: 0; pointer-events: none; --h: 29px; }
+.stkui[hidden] { display: none; }
+.stkui .ring { position: absolute; left: calc(var(--h) * -1); top: calc(var(--h) * -1); width: calc(var(--h) * 2); height: calc(var(--h) * 2); border: 2px dashed var(--accent); border-radius: 8px; box-sizing: border-box; }
+.stkui .hd { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; border: 2px solid #fff; border-radius: 50%; display: grid; place-items: center; cursor: pointer; pointer-events: auto; touch-action: none; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); color: #fff; }
+.stkui .hd svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.stkui .del { left: calc(var(--h) * -1); top: calc(var(--h) * -1); background: #e5484d; }
+.stkui .size { left: var(--h); top: var(--h); background: var(--accent); cursor: nwse-resize; }
+body.inking .stkui { display: none; }
+:root { --lk: 1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lk: 1.9; } }
+:root[data-theme="dark"] { --lk: 1.9; }
+.ltlayer { contain: layout style; position: absolute; left: 0; top: 0; z-index: 4400; pointer-events: none; --g: 10; }
+.ltlayer[hidden] { display: none; }
+.ltwire { position: absolute; left: 0; top: 0; overflow: visible; }
+.ltwire .wire { fill: none; stroke: color-mix(in srgb, var(--ink) 62%, transparent); stroke-width: 2; stroke-linecap: round; }
+.ltwire .nail { fill: color-mix(in srgb, var(--ink) 55%, var(--surface)); stroke: var(--surface); stroke-width: 1.5; }
+.lb { position: absolute; width: 0; height: 0; }
+.lbs { will-change: transform; position: absolute; left: 0; top: -2px; width: 0; transform-origin: 0 0; }
+.ltlayer.sway .lbs { animation: ltsway var(--sw) ease-in-out infinite alternate; animation-delay: var(--swd); }
+.lbs svg { position: absolute; left: calc(var(--bw) / -2); top: 0; width: var(--bw); height: calc(var(--bw) * 1.6); overflow: visible; pointer-events: none; }
+.lb-lit { pointer-events: none !important; will-change: opacity; }
+.m-twinkle .lb-lit { animation: lttw var(--T) linear infinite; animation-delay: var(--dl); }
+.m-chase .lb-lit { animation: ltchase var(--T) linear infinite; animation-delay: var(--dl); }
+.m-breathe .lb-lit { animation: ltbr var(--T) ease-in-out infinite; }
+.m-random .lb-lit { animation: ltrn var(--T) ease-in-out infinite; animation-delay: var(--dl); }
+@keyframes ltsway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes lttw { 0%, 62%, 100% { opacity: 1; } 76% { opacity: .1; } 88% { opacity: .85; } }
+@keyframes ltchase { 0% { opacity: 1; } 14% { opacity: 1; } 34% { opacity: .1; } 100% { opacity: .1; } }
+@keyframes ltbr { 0%, 100% { opacity: .22; } 50% { opacity: 1; } }
+@keyframes ltrn { 0%, 100% { opacity: 1; } 50% { opacity: .18; } }
+@media (prefers-reduced-motion: reduce) { .ltlayer .lbs, .ltlayer .lb-lit { animation: none !important; } }
+.lted { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4450; }
+.lted[hidden] { display: none; }
+.lted .hd { position: absolute; padding: 0; border-radius: 50%; display: grid; place-items: center; touch-action: none; cursor: grab; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+.lted .nail { width: 30px; height: 30px; margin: -15px 0 0 -15px; background: #fff; border: 3px solid var(--accent); }
+.lted .sagh { width: 28px; height: 28px; margin: -14px 0 0 -14px; background: var(--accent); border: 2px solid #fff; color: #fff; cursor: ns-resize; }
+.lted .sagh svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.lted .hd:active { cursor: grabbing; }
+.lt-tip { margin: 0; font-size: .82rem; line-height: 1.5; color: var(--muted); }
+.lt-sh { width: 11px; height: 17px; display: block; }
+.lt-row.lt-st { flex-direction: row; align-items: center; justify-content: space-between; }
+.lt-stctl { display: flex; align-items: center; gap: 4px; }
+.lt-stb { width: 40px; height: 36px; border: 1.5px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: 1.1rem; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.lt-stb:active { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.lt-num { width: 3.6em; height: 36px; padding: 0 4px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; text-align: center; }
+.lt-num:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+.lt-unit { min-width: 1.6em; font-size: .85rem; color: var(--muted); }
+@keyframes lthue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+@keyframes ltsp { 0%, 100% { transform: scale(.2) rotate(0deg); opacity: 0; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
+.lb.dz { --c: #ff4d6d; animation: lthue 4.5s linear infinite; animation-delay: var(--hd); }
+.lb-lit .sp { transform-box: fill-box; transform-origin: center; animation: ltsp 1.4s ease-in-out infinite; }
+.lb-lit .sp2 { animation-delay: -.7s; }
+@media (prefers-reduced-motion: reduce) { .lb.dz, .lb-lit .sp { animation: none !important; } .lb-lit .sp { transform: none; } }
+.lt-chip { white-space: nowrap; }
+.lt-chip.wide { flex-basis: 100%; justify-content: center; font-weight: 700; }
+.lb-halo { will-change: opacity; position: absolute; left: calc(var(--bw) * var(--hs) / -2); top: calc(var(--bw) * .8 - var(--bw) * var(--hs) / 2); width: calc(var(--bw) * var(--hs)); height: calc(var(--bw) * var(--hs)); border-radius: 50%; pointer-events: none; background: radial-gradient(circle, color-mix(in srgb, var(--c) calc(var(--ho) * 100%), transparent) 0%, color-mix(in srgb, var(--c) calc(var(--ho) * 38%), transparent) 38%, transparent 70%); }
+.m-twinkle .lb-halo { animation: lttw var(--T) linear infinite; animation-delay: var(--dl); }
+.m-chase .lb-halo { animation: ltchase var(--T) linear infinite; animation-delay: var(--dl); }
+.m-breathe .lb-halo { animation: ltbr var(--T) ease-in-out infinite; }
+.m-random .lb-halo { animation: ltrn var(--T) ease-in-out infinite; animation-delay: var(--dl); }
+@media (prefers-reduced-motion: reduce) { .lb-halo { animation: none !important; } }
+.b-loose.b-lights { width: 112px; transform: rotate(2deg); }
+@media (max-width: 560px) { .b-loose.b-lights { width: 90px; } }
+dialog#ltDlg { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; margin: 0 auto; width: min(340px, calc(100% - 24px)); max-height: 46vh; overflow: auto; padding: 0; border: 2px solid var(--ink); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 12px 40px rgba(0, 0, 0, .3); z-index: 7200; }
+@media (min-width: 700px) { dialog#ltDlg { left: auto; right: 16px; margin: 0; } }
+dialog#ltDlg[open] { animation: boxin .3s cubic-bezier(.2, 1.2, .3, 1); }
+dialog#ltDlg .b-head { cursor: grab; touch-action: none; }
+dialog#ltDlg { transition: opacity .15s ease; }
+dialog#ltDlg.dim { opacity: .18; pointer-events: none; }
+.lt-sec[hidden] { display: none; }
+.lt-sec { display: flex; flex-direction: column; gap: 10px; }
+.lt-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.lt-tab { flex: 1; padding: 6px 0; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: .88rem; cursor: pointer; }
+.lt-tab[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+dialog#ltDlg.folded .lt-body { display: none; }
+dialog#ltDlg.folded { overflow: hidden; }
+.lt-fold { margin-left: auto; }
+#ltDlg .b-close:not(.lt-fold) { margin-left: 0; }
+.lt-body { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; }
+.lt-main { align-self: stretch; padding: 10px; border: 2px solid var(--accent); border-radius: 12px; background: transparent; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+.lt-main.on { background: var(--accent); color: var(--accent-ink); }
+.lt-row { display: flex; flex-direction: column; gap: 6px; }
+.lt-l { font-size: .85rem; color: var(--muted); }
+.lt-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lt-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: .88rem; cursor: pointer; }
+.lt-chip[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-weight: 700; }
+.lt-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.lt-color { width: 36px; height: 30px; padding: 0; border: 1.5px solid var(--line); border-radius: 8px; background: transparent; cursor: pointer; }
+.lt-sl { display: grid; grid-template-columns: 5.5em 1fr 4em; align-items: center; gap: 10px; flex-direction: row; }
+.lt-sl input { width: 100%; accent-color: var(--accent); }
+.lt-v { text-align: right; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lt-ck { flex-direction: row; align-items: center; gap: 8px; }
+.lt-reset { align-self: flex-start; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; }
+dialog#stkDlg { width: min(460px, calc(100% - 32px)); padding: 0; border: 2px solid var(--ink); border-radius: 18px; background: var(--surface); color: var(--ink); overflow: hidden; }
+dialog#stkDlg::backdrop { background: rgba(10, 14, 22, .45); }
+dialog#stkDlg[open] { animation: boxin .3s cubic-bezier(.2, 1.2, .3, 1); }
+.stk-page { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px; padding: 16px; background: repeating-linear-gradient(0deg, transparent 0 21px, color-mix(in srgb, var(--ink) 6%, transparent) 21px 22px), var(--surface); }
+.stk-pick { aspect-ratio: 1; padding: 6px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; animation: tilein .3s both; animation-delay: calc(var(--i) * 25ms); transition: transform .15s ease; }
+.stk-pick:hover { transform: scale(1.12) rotate(-6deg); }
+.stk-pick:focus-visible { outline: 3px solid var(--accent); }
+.b-loose.b-book { width: 104px; transform: rotate(-3deg); }
+@media (max-width: 560px) { .b-loose.b-book { width: 82px; } }
 .rolling { position: fixed; left: 0; top: 0; z-index: 7000; width: 64px; pointer-events: none; }
 .rolling svg { width: 100%; height: auto; display: block; overflow: visible; }
 .inkring { position: absolute; left: 0; top: 0; z-index: 6001; border: 1.5px solid var(--ink); border-radius: 50%; box-shadow: 0 0 0 1px var(--surface); pointer-events: none; opacity: .55; }
@@ -697,6 +809,8 @@ dialog#boxDlg::backdrop { background: rgba(10, 14, 22, .55); }
 <div class="dropbox" id="dropBox" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg><span>放進小盒子</span></div>
 
 <dialog id="boxDlg" aria-label="小盒子"></dialog>
+<dialog id="stkDlg" aria-label="貼紙本"></dialog>
+<dialog id="ltDlg" aria-label="燈條"></dialog>
 
 <dialog id="detail" aria-label="工具詳細資訊"></dialog>
 
@@ -982,6 +1096,8 @@ function renderCards(from) {
   $("sortReset").hidden = !(state.sorting && state.order.length);
   if (state.free) layoutFree(from || null); else grid.style.height = "";
   if (typeof fpOnCard !== "undefined") restoreCardPrints();
+  if (typeof renderStickers === "function" && typeof stickers !== "undefined") renderStickers();
+  if (typeof ltRender === "function") ltRender();
   if (typeof freeSel !== "undefined") { if (!state.free) freeSel.clear(); else { const live = new Set(freeCards().map(x => x.dataset.name)); [...freeSel].forEach(n => { if (!live.has(n)) freeSel.delete(n); }); markSel(); } }
   if (typeof CRIT !== "undefined" && CRIT.hold) { const h = [...grid.children].find(x => x.dataset.name === CRIT.hold); if (h && state.free) h.classList.add("critterheld"); else releaseHold(); }
   syncPinAll();
@@ -2154,6 +2270,10 @@ function penTile() {
     b.addEventListener("click", () => takePen(T.t));
     row.append(b);
   });
+  const lights = el("button", "b-loose b-lights"); lights.type = "button";
+  lights.setAttribute("aria-label", "燈條"); lights.title = "燈條";
+  lights.innerHTML = lightsIconSvg(); lights.addEventListener("click", openLights);
+  row.append(lights);
   return row;
 }
 function takePen(tool) {
@@ -2301,6 +2421,509 @@ inkSvg.addEventListener("pointerdown", e => {
 addEventListener("resize", () => syncInk());
 if (window.ResizeObserver) new ResizeObserver(() => syncInk()).observe(document.body);   /* 上方面板開關、標籤換行等讓卡片區移動時，畫也跟著對齊 */
 drawInk(); syncSwatches();
+
+/* ========= 貼紙本（自由擺放）：從小盒子拿出貼紙本，選一張貼到桌面上 =========
+   貼紙可以拖動、滾輪縮放（Shift＋滾輪旋轉）；放在卡片上會黏在那張卡片上，跟著卡片移動；拖到右下角的盒子就收掉。
+   每張存成 { id, k: 種類, x, y: 中心位置, r: 角度, s: 大小, card: 黏在哪張卡片（沒有就是貼在桌面） }，
+   桌面上的座標相對卡片區左上角，卡片上的座標是「卡片沒轉動前」的座標。只存在這個瀏覽器。 */
+const STK_SIZE = 56;
+/* 每張貼紙由幾個圖形組成；畫的時候先用同樣的形狀描一圈粗白邊，看起來就像貼紙 */
+const STK = {
+  star: [["path", { d: "M32 6l7.6 16.4 17.9 2-13.3 12.2 3.7 17.7L32 45.5 16.1 54.3l3.7-17.7L6.5 24.4l17.9-2z", fill: "#ffc83d" }], ["path", { d: "M27 18l3-6", stroke: "#fff3c4", "stroke-width": 3, "stroke-linecap": "round", fill: "none" }]],
+  heart: [["path", { d: "M32 55C14 42 6 32 6 21.5 6 13.5 12.3 8 19.5 8c5.2 0 9.6 3 12.5 7.3C34.9 11 39.3 8 44.5 8 51.7 8 58 13.5 58 21.5 58 32 50 42 32 55z", fill: "#ff6b8b" }], ["ellipse", { cx: 18, cy: 19, rx: 5, ry: 3.2, fill: "#ffc2cf", transform: "rotate(-30 18 19)" }]],
+  flower: [...[0, 72, 144, 216, 288].map(a => ["circle", { cx: 32 + 15 * Math.cos((a - 90) * Math.PI / 180), cy: 32 + 15 * Math.sin((a - 90) * Math.PI / 180), r: 12, fill: "#ff9fc0" }]), ["circle", { cx: 32, cy: 32, r: 9, fill: "#ffd25a" }]],
+  sparkle: [["path", { d: "M28 6C30 22 36 28 52 30 36 32 30 38 28 54 26 38 20 32 4 30 20 28 26 22 28 6z", fill: "#ffd84a" }], ["path", { d: "M50 38C51 45 53 47 60 48 53 49 51 51 50 58 49 51 47 49 40 48 47 47 49 45 50 38z", fill: "#ffd84a" }]],
+  crown: [["path", { d: "M8 44L12 16l12 14 8-20 8 20 12-14 4 28z", fill: "#ffc83d" }], ["rect", { x: 8, y: 44, width: 48, height: 9, rx: 2, fill: "#f5a524" }], ["circle", { cx: 32, cy: 34, r: 3.5, fill: "#e5484d" }], ["circle", { cx: 20, cy: 37, r: 2.6, fill: "#2f6fed" }], ["circle", { cx: 44, cy: 37, r: 2.6, fill: "#2fa36b" }]],
+  check: [["circle", { cx: 32, cy: 32, r: 24, fill: "#2fa36b" }], ["path", { d: "M21 33l8 8 15-17", stroke: "#fff", "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round", fill: "none" }]],
+  arrow: [["path", { d: "M10 48C16 26 32 16 48 20", stroke: "#2f6fed", "stroke-width": 7, "stroke-linecap": "round", fill: "none" }], ["path", { d: "M40 10l16 11-14 12z", fill: "#2f6fed" }]],
+  new: [["path", { d: "M32 4l5.6 7.6 9-3.2.6 9.5 9.2 2.6-4.2 8.5 6.4 7-8.4 4.5 1.3 9.4-9.4-.5-3.4 8.9L32 52l-7.3 6.3-3.4-8.9-9.4.5 1.3-9.4-8.4-4.5 6.4-7-4.2-8.5 9.2-2.6.6-9.5 9 3.2z", fill: "#e5484d" }], ["text", { x: 32, y: 37.5, "text-anchor": "middle", "font-size": 14, "font-weight": 800, fill: "#fff", "font-family": "system-ui, sans-serif", t: "NEW" }]],
+  note: [["path", { d: "M26 14l24-6v32", stroke: "#7c5cff", "stroke-width": 5, "stroke-linejoin": "round", fill: "none" }], ["path", { d: "M26 14v32", stroke: "#7c5cff", "stroke-width": 5, fill: "none" }], ["ellipse", { cx: 19, cy: 47, rx: 9, ry: 7, fill: "#7c5cff" }], ["ellipse", { cx: 43, cy: 41, rx: 9, ry: 7, fill: "#7c5cff" }]],
+  cloud: [["path", { d: "M18 48a11 11 0 0 1-1-22 14 14 0 0 1 27-4 10 10 0 0 1 4 26z", fill: "#dff1ff", stroke: "#9cc9f0", "stroke-width": 2.5 }], ["circle", { cx: 27, cy: 37, r: 1.8, fill: "#4a6a8a" }], ["circle", { cx: 37, cy: 37, r: 1.8, fill: "#4a6a8a" }], ["path", { d: "M29.5 41q2.5 2 5 0", stroke: "#4a6a8a", "stroke-width": 1.6, "stroke-linecap": "round", fill: "none" }]],
+  paw: [["ellipse", { cx: 32, cy: 41, rx: 14, ry: 12, fill: "#ff9fb0" }], ["ellipse", { cx: 15, cy: 27, rx: 5.5, ry: 7, fill: "#ff9fb0" }], ["ellipse", { cx: 25, cy: 17, rx: 5.5, ry: 7, fill: "#ff9fb0" }], ["ellipse", { cx: 39, cy: 17, rx: 5.5, ry: 7, fill: "#ff9fb0" }], ["ellipse", { cx: 49, cy: 27, rx: 5.5, ry: 7, fill: "#ff9fb0" }]],
+  good: [["path", { d: "M10 12h44a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H30l-11 10 2-10H10a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5z", fill: "#fff6c7", stroke: "#1b2230", "stroke-width": 2 }], ["text", { x: 32, y: 34.5, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "#e5484d", "font-family": "system-ui, sans-serif", t: "讚！" }]],
+  pin: [["ellipse", { cx: 32, cy: 58, rx: 10, ry: 2.5, fill: "#000", opacity: .15 }], ["path", { d: "M32 44v12", stroke: "#a7aebb", "stroke-width": 3.5, "stroke-linecap": "round", fill: "none" }], ["ellipse", { cx: 32, cy: 44, rx: 16, ry: 5.5, fill: "#e0464f" }], ["path", { d: "M25 24h14l-1.6 16q-5.4 2.6-10.8 0z", fill: "#f05a62" }], ["rect", { x: 18, y: 8, width: 28, height: 18, rx: 9, fill: "#ff7077" }], ["circle", { cx: 28, cy: 16, r: 1.9, fill: "#5b1d24" }], ["circle", { cx: 36, cy: 16, r: 1.9, fill: "#5b1d24" }], ["ellipse", { cx: 23.5, cy: 20, rx: 2.4, ry: 1.3, fill: "#ffc2cb" }], ["ellipse", { cx: 40.5, cy: 20, rx: 2.4, ry: 1.3, fill: "#ffc2cb" }]]
+};
+const STK_NAMES = { star: "星星", heart: "愛心", flower: "小花", sparkle: "閃亮", crown: "皇冠", check: "打勾", arrow: "箭頭", new: "NEW", note: "音符", cloud: "雲朵", paw: "貓掌", good: "讚", pin: "小圖釘" };
+function stkSvg(k) {
+  const attrs = (o, extra) => Object.entries({ ...o, ...extra }).filter(([a]) => a !== "t").map(([a, v]) => a + '="' + v + '"').join(" ");
+  let outline = "", fill = "";
+  STK[k].forEach(([tag, o]) => {
+    if (o.opacity) { fill += "<" + tag + " " + attrs(o) + "/>"; return; }
+    if (tag !== "text") outline += "<" + tag + " " + attrs(o, { fill: o.fill === "none" ? "none" : "#fff", stroke: "#fff", "stroke-width": (+o["stroke-width"] || 0) + 8, "stroke-linejoin": "round", "stroke-linecap": "round" }) + "/>";
+    fill += tag === "text" ? "<text " + attrs(o) + ">" + o.t + "</text>" : "<" + tag + " " + attrs(o) + "/>";
+  });
+  return '<svg viewBox="-4 -4 72 72" aria-hidden="true">' + outline + fill + "</svg>";
+}
+let stickers = [];
+/* 這個版本先不放貼紙：不讀、不寫，瀏覽器裡原本存的貼紙不會被動到 */
+function saveStickers() { return; }
+function _saveStickersOld() { try { if (stickers.length) localStorage.setItem("toolHubStickers", JSON.stringify(stickers)); else localStorage.removeItem("toolHubStickers"); } catch (e) {} }
+const stkLayer = document.createElement("div"); stkLayer.className = "stklayer"; document.body.append(stkLayer);
+const stkDrag = document.createElement("div"); stkDrag.className = "stkdrag"; document.body.append(stkDrag);
+function stkTransform(st) { return "translate(" + (st.x - STK_SIZE / 2) + "px," + (st.y - STK_SIZE / 2) + "px) rotate(" + st.r + "deg) scale(" + st.s + ")"; }
+let selId = null;
+const stkEl = id => document.querySelector('.stk[data-id="' + id + '"]');
+const stkUi = document.createElement("div"); stkUi.className = "stkui"; stkUi.hidden = true;
+stkUi.innerHTML = '<div class="ring"></div>'
+  + '<button type="button" class="hd del" aria-label="刪除這張貼紙" title="刪除"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>'
+  + '<button type="button" class="hd size" aria-label="拖曳來縮放、旋轉" title="拖曳來縮放、旋轉"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>';
+document.body.append(stkUi);
+function syncStickerLayer() {
+  const g = pageRect($("grid"));
+  stkLayer.style.transform = "translate(" + g.l + "px," + g.t + "px)";
+}
+/* 卡片目前的樣子：中心（頁面座標）、旋轉、縮放。自由模式看 layout，其他檢視就是原樣 */
+function cardFrame(li) {
+  const w = li.offsetWidth, h = li.offsetHeight;
+  if (state.free) { const L = Lof(li.dataset.name), g = pageRect($("grid")); return { cx: g.l + L.x + w / 2, cy: g.t + L.y + h / 2, r: L.r, s: L.s, w, h }; }
+  const p = pageRect(li); return { cx: p.l + p.w / 2, cy: p.t + p.h / 2, r: 0, s: 1, w, h };
+}
+function toCardLocal(li, px, py) {
+  const F = cardFrame(li), vx = px - F.cx, vy = py - F.cy, a = -F.r * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+  return { x: (vx * c - vy * sn) / F.s + F.w / 2, y: (vx * sn + vy * c) / F.s + F.h / 2, r: F.r, s: F.s };
+}
+function stkVis(st) {
+  let r = st.r, s = st.s;
+  if (st.card) { const li = freeCards().find(x => x.dataset.name === st.card); if (li) { const F = cardFrame(li); r += F.r; s *= F.s; } }
+  return { r, s };
+}
+function renderStickers() {
+  stkLayer.textContent = ""; document.querySelectorAll(".grid .stk").forEach(e => e.remove());
+  syncStickerLayer();
+  const cards = new Map(freeCards().map(li => [li.dataset.name, li]));
+  stickers.forEach(st => {
+    const host = st.card ? cards.get(st.card) : stkLayer;
+    if (!host) return;                                 /* 卡片被篩掉或收進盒子：貼紙也先藏起來 */
+    const e = document.createElement("div"); e.className = "stk"; e.dataset.id = st.id;
+    e.innerHTML = stkSvg(st.k); e.style.transform = stkTransform(st);
+    bindSticker(e, st); host.append(e);
+  });
+  updateStkUi();
+}
+/* 選到的貼紙：外框＋右下角縮放旋轉把手＋左上角刪除 */
+function updateStkUi() {
+  const st = stickers.find(s => s.id === selId), e = st && stkEl(st.id);
+  if (!e || document.body.classList.contains("inking")) { stkUi.hidden = true; return; }
+  const r = e.getBoundingClientRect(), v = stkVis(st), half = Math.max(16, 29 * v.s);
+  stkUi.hidden = false;
+  stkUi.style.transform = "translate(" + (r.left + r.width / 2) + "px," + (r.top + r.height / 2) + "px) rotate(" + v.r + "deg)";
+  stkUi.style.setProperty("--h", half + "px");
+}
+function selectSticker(id) { selId = id; updateStkUi(); }
+addEventListener("scroll", () => { if (selId) updateStkUi(); }, { passive: true });
+addEventListener("resize", () => { syncStickerLayer(); updateStkUi(); });
+document.addEventListener("pointerdown", ev => {
+  if (selId && !(ev.target.closest && ev.target.closest(".stk, .stkui"))) selectSticker(null);
+}, true);
+document.addEventListener("keydown", ev => {
+  if (!selId) return;
+  if (ev.key === "Escape") { selectSticker(null); return; }
+  if ((ev.key === "Delete" || ev.key === "Backspace") && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) && !document.querySelector("dialog[open]:not(#ltDlg)")) removeSticker(selId);
+});
+function removeSticker(id) {
+  stickers = stickers.filter(x => x.id !== id); if (selId === id) selId = null;
+  saveStickers(); renderStickers(); bump();
+}
+stkUi.querySelector(".del").addEventListener("click", () => { if (selId) { removeSticker(selId); toast("貼紙拿掉了"); } });
+/* 把手：往外拉變大、繞著中心轉就是旋轉 */
+(function () {
+  const h = stkUi.querySelector(".size");
+  h.addEventListener("pointerdown", ev => {
+    const st = stickers.find(s => s.id === selId), e = st && stkEl(st.id);
+    if (!e || ev.button) return;
+    ev.preventDefault(); ev.stopPropagation(); h.setPointerCapture(ev.pointerId);
+    const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const a0 = Math.atan2(ev.clientY - cy, ev.clientX - cx), d0 = Math.max(12, Math.hypot(ev.clientX - cx, ev.clientY - cy)), s0 = st.s, r0 = st.r;
+    const move = m => {
+      const a = Math.atan2(m.clientY - cy, m.clientX - cx), d = Math.hypot(m.clientX - cx, m.clientY - cy);
+      st.s = clamp(s0 * d / d0, 0.1, 15); st.r = r0 + (a - a0) * 180 / Math.PI;
+      e.style.transform = stkTransform(st); updateStkUi();
+    };
+    const up = () => { h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); saveStickers(); };
+    h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+  });
+})();
+function bindSticker(e, st) {
+  const ptrs = new Map();
+  let mode = null, drag = null, pinch = null, lastTap = 0, saveT = 0;
+  const lift = m => {
+    drag.moving = true; e.style.visibility = "hidden"; stkUi.hidden = true;
+    drag.ghost = document.createElement("div"); drag.ghost.className = "stk lifted"; drag.ghost.innerHTML = stkSvg(st.k); stkDrag.append(drag.ghost);
+  };
+  const cancelDrag = () => { if (drag && drag.ghost) drag.ghost.remove(); e.style.visibility = ""; hideDrop(); drag = null; };
+  e.addEventListener("pointerdown", ev => {
+    if (ev.button) return;
+    ev.preventDefault(); ev.stopPropagation();           /* 不要讓底下的卡片跟著被拖 */
+    e.setPointerCapture(ev.pointerId); ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    selectSticker(st.id);
+    if (ptrs.size === 2) {                                /* 兩指：縮放＋旋轉 */
+      cancelDrag(); mode = "pinch";
+      const [p, q] = [...ptrs.values()];
+      pinch = { d0: Math.max(10, Math.hypot(q.x - p.x, q.y - p.y)), a0: Math.atan2(q.y - p.y, q.x - p.x), s0: st.s, r0: st.r };
+      return;
+    }
+    if (ptrs.size > 2 || mode === "pinch") return;
+    mode = "drag";
+    const r0 = e.getBoundingClientRect(), v = stkVis(st);
+    drag = { sx: ev.clientX, sy: ev.clientY, ox: ev.clientX - (r0.left + r0.width / 2), oy: ev.clientY - (r0.top + r0.height / 2), vis: v, moving: false, ghost: null, over: false };
+  });
+  e.addEventListener("pointermove", m => {
+    if (!ptrs.has(m.pointerId)) return;
+    ptrs.set(m.pointerId, { x: m.clientX, y: m.clientY });
+    if (mode === "pinch" && pinch && ptrs.size >= 2) {
+      const [p, q] = [...ptrs.values()];
+      st.s = clamp(pinch.s0 * Math.hypot(q.x - p.x, q.y - p.y) / pinch.d0, 0.1, 15);
+      st.r = pinch.r0 + (Math.atan2(q.y - p.y, q.x - p.x) - pinch.a0) * 180 / Math.PI;
+      e.style.transform = stkTransform(st); updateStkUi(); return;
+    }
+    if (mode !== "drag" || !drag) return;
+    if (!drag.moving && Math.hypot(m.clientX - drag.sx, m.clientY - drag.sy) < 4) return;
+    if (!drag.moving) lift(m);
+    const cx = m.clientX - drag.ox, cy = m.clientY - drag.oy;
+    drag.ghost.style.transform = "translate(" + (cx - STK_SIZE / 2) + "px," + (cy - STK_SIZE / 2) + "px) rotate(" + drag.vis.r + "deg) scale(" + drag.vis.s * 1.08 + ")";
+    drag.over = dropHot(m.clientX, m.clientY);
+  });
+  const end = m => {
+    if (!ptrs.has(m.pointerId)) return;
+    ptrs.delete(m.pointerId);
+    if (mode === "pinch") { if (ptrs.size < 2) { saveStickers(); } if (ptrs.size === 0) { mode = null; pinch = null; } return; }
+    if (mode !== "drag" || !drag) { if (!ptrs.size) mode = null; return; }
+    const d = drag; drag = null; mode = null;
+    if (!d.moving) {                                      /* 只是點一下：選取；快點兩下：回正、還原大小 */
+      const now = Date.now();
+      if (now - lastTap < 350) { st.s = 1; st.r = -(stkVis({ ...st, r: 0 }).r); e.style.transform = stkTransform(st); updateStkUi(); saveStickers(); lastTap = 0; }
+      else lastTap = now;
+      return;
+    }
+    hideDrop(); d.ghost.remove(); e.style.visibility = "";
+    if (d.over && m.type === "pointerup") { removeSticker(st.id); toast("貼紙收回小盒子了"); return; }
+    /* 放下的地方有卡片就黏在卡片上，不然貼在桌面 */
+    const px = m.clientX - d.ox + scrollX, py = m.clientY - d.oy + scrollY;
+    const hit = document.elementsFromPoint(m.clientX - d.ox, m.clientY - d.oy).find(n => n.closest && n.closest(".grid > li") && !n.closest(".stk"));
+    const li = hit && hit.closest(".grid > li");
+    if (li) { const c = toCardLocal(li, px, py); st.card = li.dataset.name; st.x = c.x; st.y = c.y; st.r = d.vis.r - c.r; st.s = d.vis.s / c.s; }
+    else { const g = pageRect($("grid")); st.card = null; st.x = px - g.l; st.y = py - g.t; st.r = d.vis.r; st.s = d.vis.s; }
+    stickers = stickers.filter(x => x !== st).concat([st]);          /* 剛放的貼紙疊在最上面 */
+    saveStickers(); renderStickers();
+  };
+  e.addEventListener("pointerup", end); e.addEventListener("pointercancel", end);
+  /* 滾輪縮放、Shift＋滾輪旋轉 */
+  e.addEventListener("wheel", ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    selectSticker(st.id);
+    const d = ev.deltaY || ev.deltaX;
+    if (ev.shiftKey || ev.altKey) st.r += d * 0.12; else st.s = clamp(st.s * Math.exp(-d * 0.0015), 0.1, 15);
+    e.style.transform = stkTransform(st); updateStkUi();
+    clearTimeout(saveT); saveT = setTimeout(saveStickers, 300);
+  }, { passive: false });
+}
+function addSticker(k) {
+  $("stkDlg").close(); if ($("boxDlg").open) $("boxDlg").close();
+  const g = pageRect($("grid"));
+  const st = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), k, x: scrollX + innerWidth / 2 - g.l + rnd(-40, 40), y: scrollY + innerHeight / 2 - g.t + rnd(-30, 30), r: rnd(-12, 12), s: 1.3, card: null };
+  stickers.push(st); saveStickers(); selId = st.id; renderStickers();
+  const e = stkLayer.querySelector('[data-id="' + st.id + '"]');
+  if (e && !RM()) e.animate([{ transform: stkTransform({ ...st, s: .2 }) }, { transform: stkTransform({ ...st, s: st.s * 1.25 }), offset: .6 }, { transform: stkTransform(st) }], { duration: 420, easing: "ease-out" });
+  toast("貼上了！點貼紙會出現把手；雙擊回正");
+}
+/* 貼紙本：盒子裡的一本小書，打開是一頁貼紙 */
+function stickerBookSvg() {
+  return '<svg viewBox="0 0 120 64" aria-hidden="true"><ellipse cx="62" cy="54" rx="48" ry="4" fill="#000" opacity=".12"/>'
+    + '<rect x="18" y="12" width="86" height="40" rx="5" fill="#fff" stroke="#d5d9e0" stroke-width="1.5"/>'
+    + '<rect x="14" y="9" width="86" height="40" rx="5" fill="#7c5cff"/><rect x="14" y="9" width="9" height="40" rx="3" fill="#6447e6"/>'
+    + '<path d="M58 16l3.4 7.4 8 .9-6 5.5 1.7 8L58 33.9l-7.1 3.9 1.7-8-6-5.5 8-.9z" fill="#ffc83d" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>'
+    + '<path d="M84 40c-6-4.4-9-8-9-11.6 0-2.8 2.2-4.6 4.6-4.6 1.8 0 3.3 1 4.4 2.5 1-1.5 2.6-2.5 4.4-2.5 2.4 0 4.6 1.8 4.6 4.6 0 3.6-3 7.2-9 11.6z" fill="#ff6b8b" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+}
+function openStickerBook() {
+  const d = $("stkDlg"); d.textContent = "";
+  const head = el("div", "b-head"); head.append(el("h3", "", "貼紙本"));
+  const close = el("button", "b-close", "✕"); close.type = "button"; close.setAttribute("aria-label", "關閉"); close.addEventListener("click", () => d.close());
+  head.append(close);
+  const grid = el("div", "stk-page");
+  Object.keys(STK).forEach((k, i) => {
+    const b = el("button", "stk-pick"); b.type = "button"; b.style.setProperty("--i", i);
+    b.setAttribute("aria-label", "貼上「" + STK_NAMES[k] + "」"); b.title = STK_NAMES[k];
+    b.innerHTML = stkSvg(k); b.addEventListener("click", () => addSticker(k));
+    grid.append(b);
+  });
+  d.append(head, grid);
+  if (!d.open) d.showModal();
+}
+$("stkDlg").addEventListener("click", e => { if (e.target === $("stkDlg")) $("stkDlg").close(); });
+if (window.ResizeObserver) new ResizeObserver(() => { syncStickerLayer(); updateStkUi(); }).observe(document.body);
+
+/* ========= 垂掛燈條：想掛哪就掛哪（拖曳釘子與下垂點來調整），所有檢視都看得到；設定存在這個瀏覽器 ========= */
+const LT_BULB = "M6.2 8V11.4C4.2 13.4 1.6 16.2 1.6 20.8c0 5 3.6 9 8.4 9s8.4-4 8.4-9c0-4.6-2.6-7.4-4.6-9.4V8z";
+const LT_STAR = (() => { let d = ""; for (let i = 0; i < 10; i++) { const a = (-90 + 36 * i) * Math.PI / 180, r = i % 2 ? 4.5 : 10.4; d += (i ? "L" : "M") + (10 + r * Math.cos(a)).toFixed(2) + " " + (18.6 + r * Math.sin(a)).toFixed(2); } return d + "z"; })();
+const LT_SHAPES = {
+  bulb: { name: "燈泡", d: LT_BULB, shine: 1 },
+  globe: { name: "圓球", d: "M10 9.6a8.8 8.8 0 1 1 0 17.6a8.8 8.8 0 1 1 0-17.6z", shine: 1 },
+  flame: { name: "尖頭", d: "M6.2 8V11C4 13.2 3 16 3 19.6c0 4.4 4 7.4 7 12 3-4.6 7-7.6 7-12 0-3.6-1-6.4-3.2-8.6V8z", shine: 1 },
+  star: { name: "星星", d: LT_STAR },
+  heart: { name: "愛心", d: "M10 28.5C3.2 22.6 1.6 19 1.6 15.4 1.6 11.8 4.2 9.6 6.8 9.6c1.5 0 2.7.7 3.2 1.9.5-1.2 1.7-1.9 3.2-1.9 2.6 0 5.2 2.2 5.2 5.8 0 3.6-1.6 7.2-8.4 13.1z" },
+  dazzle: { name: "✦ 超炫倒裝燈泡（由 Claude 供應）", d: "M10 8.5a8 8 0 1 1 0 16a8 8 0 1 1 0-16z", wide: 1 }
+};
+const LT_DEF = { on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, sway: true, pts: null, sags: null };
+const LT_THEMES = {
+  warm: { name: "暖黃", c: ["#ffc95a", "#ffb347", "#ffd98a"] },
+  rainbow: { name: "彩色", c: ["#ff5d6c", "#ffb13b", "#ffe14d", "#46d18a", "#4aa8ff", "#9b7bff"] },
+  pink: { name: "粉紫", c: ["#ff8fb8", "#c9a0ff", "#ffb7d5", "#9fa8ff"] },
+  cool: { name: "冷白", c: ["#e8f4ff", "#bfe3ff", "#ffffff"] },
+  xmas: { name: "紅綠金", c: ["#ff4d57", "#3ccf7a", "#ffd24a"] },
+  custom: { name: "自訂", c: [] }
+};
+const LT_MODES = { steady: "恆亮", twinkle: "輪流閃", chase: "跑馬燈", breathe: "呼吸", random: "隨機" };
+let lt = { ...LT_DEF };
+try { const v = JSON.parse(localStorage.getItem("toolHubLights")); if (v && typeof v === "object") lt = { ...LT_DEF, ...v }; } catch (e) {}
+if (!LT_SHAPES[lt.shape]) lt.shape = "bulb";
+function saveLights() { try { localStorage.setItem("toolHubLights", JSON.stringify(lt)); } catch (e) {} }
+const ltLayer = document.createElement("div"); ltLayer.className = "ltlayer"; ltLayer.hidden = true; document.body.append(ltLayer);
+const ltEd = document.createElement("div"); ltEd.className = "lted"; ltEd.hidden = true; document.body.append(ltEd);
+let ltKey = "";
+const ltW = () => Math.max(200, document.documentElement.clientWidth);
+function ltColors() { return lt.theme === "custom" ? [lt.custom] : LT_THEMES[lt.theme].c; }
+/* 釘子的位置（x 用整頁寬度的比例、y 用頁面上的高度）與每一段線的下垂量；第一次先掛在卡片區上緣 */
+function ltEnsure() {
+  if (!Array.isArray(lt.pts) || lt.pts.length < 2) { const gt = Math.round(pageRect($("grid")).t); lt.pts = [[.03, gt], [.5, gt], [.97, gt]]; lt.sags = [56, 56]; }
+  if (!Array.isArray(lt.sags)) lt.sags = [];
+  while (lt.sags.length < lt.pts.length - 1) lt.sags.push(56);
+  lt.sags.length = lt.pts.length - 1;
+}
+const ltPx = W => lt.pts.map(([fx, y]) => [fx * W, y]);
+function ltBulbSvg(cls) {
+  if (lt.shape === "dazzle") {                         /* 倒裝：玻璃球在上、燈座在下，用小吊環掛著 */
+    const hook = '<circle cx="10" cy="2.6" r="2" fill="none" stroke="#8a919d" stroke-width="1.1"/><path d="M10 4.6V8.6" stroke="#8a919d" stroke-width="1.1"/>';
+    if (cls === "lb-dim") return '<svg class="lb-dim" viewBox="0 0 20 32" aria-hidden="true">' + hook + '<circle cx="10" cy="16.5" r="8" fill="var(--c)" fill-opacity=".25" stroke="var(--c)" stroke-opacity=".75" stroke-width="1.1"/><rect x="6.4" y="24" width="7.2" height="6.6" rx="1.5" fill="#59606b"/><path d="M6.6 26.2h6.8M6.6 28.4h6.8" stroke="#2c323b" stroke-width=".9"/></svg>';
+    return '<svg class="lb-lit" viewBox="0 0 20 32" aria-hidden="true"><circle cx="10" cy="16.5" r="8" fill="var(--c)"/><circle cx="10" cy="16.5" r="5.2" fill="#fff" fill-opacity=".7"/>'
+      + '<path d="M7.6 24V19.6l2.4-3 2.4 3V24M7.6 19.6l2.4-1.6 2.4 1.6" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<ellipse cx="6.4" cy="13" rx="1.5" ry="2.8" fill="#fff" opacity=".85" transform="rotate(24 6.4 13)"/>'
+      + '<path class="sp" d="M16.2 4l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="#fff"/><path class="sp sp2" d="M2.6 8.6l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="#fff"/></svg>';
+  }
+  const S = LT_SHAPES[lt.shape];
+  const cap = cls === "lb-dim" ? '<rect x="6.2" y="0.5" width="7.6" height="7.5" rx="1.6" fill="#59606b"/><path d="M6.4 3.2h7.2M6.4 5.6h7.2" stroke="#2c323b" stroke-width=".9"/>' : "";
+  const body = cls === "lb-dim" ? '<path d="' + S.d + '" fill="var(--c)" fill-opacity=".28" stroke="var(--c)" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>'
+    : '<path d="' + S.d + '" fill="var(--c)" stroke="var(--c)" stroke-width="1" stroke-linejoin="round"/>' + (S.shine ? '<ellipse cx="6.6" cy="21" rx="1.7" ry="3.2" fill="#fff" opacity=".7" transform="rotate(14 6.6 21)"/>' : "");
+  return '<svg class="' + cls + '" viewBox="0 0 20 32" aria-hidden="true">' + cap + body + "</svg>";
+}
+const ltRand = (j, k) => { const x = Math.sin(j * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+function ltRender(force) {
+  ltLayer.hidden = !lt.on;
+  if (!lt.on) { ltKey = ""; ltEdSync(); return; }
+  ltEnsure();
+  const W = ltW(), key = W + "|" + JSON.stringify(lt);
+  if (!force && key === ltKey) { ltEdSync(); return; }
+  ltKey = key;
+  const A = ltPx(W), size = lt.size, bh = size * 1.6, N = clamp(Math.round(lt.n), 1, 150);
+  const H = Math.ceil(Math.max(...A.map(p => p[1])) + Math.max(...lt.sags) + bh + 14);
+  ltLayer.style.left = "0px"; ltLayer.style.top = "0px"; ltLayer.style.width = W + "px"; ltLayer.style.height = H + "px";
+  ltLayer.style.setProperty("--g", (10 * lt.glow).toFixed(1));
+  ltLayer.style.setProperty("--hs", Math.min(6, 2 + lt.glow * 0.8).toFixed(2));
+  ltLayer.style.setProperty("--ho", Math.min(1, lt.glow * 0.5).toFixed(2));
+  ltLayer.className = "ltlayer m-" + lt.mode + (lt.sway && N <= 60 ? " sway" : "");   /* 燈很多時不搖晃，省力氣 */
+  /* 電線：每一段都是兩顆釘子之間垂下來的彎線；量一下總長，燈泡就能平均掛在線上 */
+  const pts = []; let d = "", total = 0, nails = "";
+  for (let k = 0; k < A.length - 1; k++) {
+    const [x0, y0] = A[k], [x1, y1] = A[k + 1], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + 2 * lt.sags[k];
+    d += "M" + x0.toFixed(1) + " " + y0.toFixed(1) + "Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + x1.toFixed(1) + " " + y1.toFixed(1);
+    let prev = [x0, y0];
+    for (let i = 1; i <= 80; i++) {
+      const t = i / 80, u = 1 - t, x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+      total += Math.hypot(x - prev[0], y - prev[1]); pts.push([x, y, total]); prev = [x, y];
+    }
+  }
+  A.forEach(([x, y]) => { nails += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.4" class="nail"/>'; });
+  let html = '<svg class="ltwire" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><path d="' + d + '" class="wire"/>' + nails + "</svg>";
+  const cols = ltColors(), T0 = { steady: 1, twinkle: 2.6, chase: 3.2, breathe: 3.4, random: 2.4 }[lt.mode] / Math.max(0.05, lt.speed);
+  let pi = 0;
+  for (let j = 0; j < N; j++) {
+    const target = (j + 0.5) * total / N;
+    while (pi < pts.length - 1 && pts[pi][2] < target) pi++;
+    const [x, y] = pts[pi], c = cols[j % cols.length];
+    let T = T0, dl = 0;
+    if (lt.mode === "twinkle") dl = -(j * 0.43);
+    else if (lt.mode === "chase") dl = -(T0 * (1 - j / N));
+    else if (lt.mode === "random") { T = T0 * (0.6 + ltRand(j, 1) * 0.9); dl = -ltRand(j, 2) * 3; }
+    const sw = (3.2 + (j % 3) * 0.6) / Math.max(0.05, lt.speed);
+    html += '<div class="lb' + (lt.shape === "dazzle" ? " dz" : "") + '" style="left:' + x.toFixed(1) + "px;top:" + y.toFixed(1) + 'px;' + (lt.shape === "dazzle" ? "" : "--c:" + c + ";") + "--T:" + T.toFixed(2) + "s;--dl:" + dl.toFixed(2) + "s;--sw:" + sw.toFixed(2) + "s;--swd:-" + (j * 0.7).toFixed(1) + "s;--hd:-" + (j * 0.55).toFixed(2) + 's;--bw:' + size + 'px">'
+      + '<div class="lbs"><i class="lb-halo"></i>' + ltBulbSvg("lb-dim") + ltBulbSvg("lb-lit") + "</div></div>";
+  }
+  ltLayer.innerHTML = html;
+  ltEdSync();
+}
+let ltRaf = 0;
+function ltRenderSoon() { if (ltRaf) return; ltRaf = requestAnimationFrame(() => { ltRaf = 0; ltRender(); }); }
+function setLt(patch) { Object.assign(lt, patch, { on: true }); saveLights(); ltRender(); syncLtPanel(); }
+
+/* 直接用手調整：圓點＝釘子（拖曳移動、快點兩下拿掉）、藍色小點＝這一段線的下垂（上下拖） */
+let ltTap = { t: 0, i: -1 };
+function ltEdSync() {
+  const open = lt.on && $("ltDlg").open;
+  ltEd.hidden = !open; if (!open) return;
+  ltEnsure();
+  const W = ltW(), A = ltPx(W), need = A.length * 2 - 1;
+  if (ltEd.children.length !== need) { ltEd.textContent = ""; A.forEach((_, i) => ltEd.append(ltHandle("nail", i))); for (let i = 0; i < A.length - 1; i++) ltEd.append(ltHandle("sagh", i)); }
+  const kids = ltEd.children;
+  A.forEach(([x, y], i) => { kids[i].style.left = x + "px"; kids[i].style.top = y + "px"; });
+  for (let i = 0; i < A.length - 1; i++) {
+    const h = kids[A.length + i], my = (A[i][1] + A[i + 1][1]) / 2;
+    h.style.left = (A[i][0] + A[i + 1][0]) / 2 + "px"; h.style.top = my + lt.sags[i] + "px";
+  }
+}
+function ltHandle(kind, i) {
+  const h = el("button", "hd " + kind); h.type = "button"; h.dataset.i = i;
+  h.setAttribute("aria-label", kind === "nail" ? "拖曳移動釘子，快點兩下拿掉" : "上下拖曳調整下垂");
+  h.title = kind === "nail" ? "拖曳移動釘子；快點兩下拿掉" : "上下拖曳調整下垂";
+  if (kind === "sagh") h.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>';
+  h.addEventListener("pointerdown", ev => {
+    if (ev.button) return;
+    ev.preventDefault(); ev.stopPropagation(); h.setPointerCapture(ev.pointerId);
+    const sx = ev.clientX, sy = ev.clientY; let moved = false; $("ltDlg").classList.add("dim");
+    const mv = m => {
+      if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) < 4) return;
+      moved = true;
+      const W = ltW(), px = m.clientX + scrollX, py = m.clientY + scrollY;
+      if (kind === "nail") lt.pts[i] = [clamp(px / W, 0, 1), clamp(py, 0, Math.max(200, document.documentElement.scrollHeight - 80))];
+      else lt.sags[i] = clamp(Math.round(py - (lt.pts[i][1] + lt.pts[i + 1][1]) / 2), 0, 2000);
+      ltRenderSoon();
+    };
+    const up = () => {
+      h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+      $("ltDlg").classList.remove("dim");
+      if (moved) { saveLights(); return; }
+      if (kind !== "nail") return;
+      const now = Date.now();
+      if (ltTap.i === i && now - ltTap.t < 350 && lt.pts.length > 2) { ltRemoveNail(i); ltTap = { t: 0, i: -1 }; toast("釘子拿掉了"); }
+      else ltTap = { t: now, i };
+    };
+    h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+  });
+  return h;
+}
+function ltRemoveNail(i) {
+  lt.pts.splice(i, 1);
+  if (i === 0) lt.sags.splice(0, 1); else if (i >= lt.sags.length) lt.sags.splice(lt.sags.length - 1, 1);
+  else lt.sags.splice(i - 1, 2, Math.min(2000, Math.max(lt.sags[i - 1], lt.sags[i]) * 1.5));
+  saveLights(); ltRender(true); syncLtPanel();
+}
+function ltAddNail() {
+  ltEnsure();
+  const W = ltW(), A = ltPx(W); let bi = 0, bl = -1;
+  for (let i = 0; i < A.length - 1; i++) { const l = Math.hypot(A[i + 1][0] - A[i][0], A[i + 1][1] - A[i][1]) + lt.sags[i]; if (l > bl) { bl = l; bi = i; } }
+  const s = lt.sags[bi], nx = (A[bi][0] + A[bi + 1][0]) / 2, ny = (A[bi][1] + A[bi + 1][1]) / 2 + s;
+  lt.pts.splice(bi + 1, 0, [nx / W, ny]); lt.sags.splice(bi, 1, s * 0.25, s * 0.25);
+  lt.on = true; saveLights(); ltRender(true); syncLtPanel();
+}
+
+/* 調整面板：小小一塊，分成四個分頁一次只看一組；拖曳畫面上的釘子時會自動變淡讓開；數值可直接輸入 */
+let ltSteps = [], ltTab = "pos";
+function buildLtPanel() {
+  const d = $("ltDlg"); d.textContent = "";
+  const head = el("div", "b-head"); head.append(el("h3", "", "燈條"));
+  const close = el("button", "b-close", "✕"); close.type = "button"; close.setAttribute("aria-label", "關閉"); close.addEventListener("click", () => d.close());
+  const fold = el("button", "b-close lt-fold", "▾"); fold.type = "button"; fold.setAttribute("aria-label", "收合面板"); fold.title = "收合／展開";
+  fold.addEventListener("click", () => { const c = d.classList.toggle("folded"); fold.textContent = c ? "▴" : "▾"; });
+  head.append(fold, close);
+  head.title = "按住這裡可以拖曳面板";
+  head.addEventListener("pointerdown", ev => {
+    if (ev.button || ev.target.closest("button")) return;
+    ev.preventDefault(); head.setPointerCapture(ev.pointerId);
+    const r = d.getBoundingClientRect(), ox = ev.clientX - r.left, oy = ev.clientY - r.top;
+    const mv = m => { d.style.left = clamp(m.clientX - ox, 0, innerWidth - 80) + "px"; d.style.top = clamp(m.clientY - oy, 0, innerHeight - 50) + "px"; d.style.right = "auto"; d.style.bottom = "auto"; d.style.margin = "0"; };
+    const up = () => { head.removeEventListener("pointermove", mv); head.removeEventListener("pointerup", up); head.removeEventListener("pointercancel", up); };
+    head.addEventListener("pointermove", mv); head.addEventListener("pointerup", up); head.addEventListener("pointercancel", up);
+  });
+  const body = el("div", "lt-body");
+  const tabs = el("div", "lt-tabs"), secs = {};
+  [["pos", "位置"], ["look", "樣式"], ["blink", "閃爍"], ["num", "數量"]].forEach(([k, name]) => {
+    const t = el("button", "lt-tab", name); t.type = "button"; t.dataset.tab = k;
+    t.addEventListener("click", () => { ltTab = k; syncLtPanel(); });
+    tabs.append(t); secs[k] = el("div", "lt-sec"); secs[k].dataset.sec = k;
+  });
+  body.append(tabs, secs.pos, secs.look, secs.blink, secs.num);
+  let cur = secs.pos;
+  const main = el("button", "lt-main"); main.type = "button"; main.id = "ltMain";
+  main.addEventListener("click", () => { lt.on = !lt.on; saveLights(); ltRender(true); syncLtPanel(); if (lt.on) bump(); });
+  cur.append(main);
+  cur.append(el("p", "lt-tip", "直接在畫面上調：拖曳圓點移動釘子、拖曳線中間的藍點調整下垂、快點兩下圓點拿掉釘子。"));
+  const add = el("button", "lt-chip", "＋ 再加一顆釘子"); add.type = "button"; add.addEventListener("click", ltAddNail); cur.append(add);
+  const rs = el("button", "lt-reset", "恢復預設（位置也回到上緣）"); rs.type = "button";
+  rs.addEventListener("click", () => { lt = { ...LT_DEF, on: true }; saveLights(); ltRender(true); syncLtPanel(); });
+  cur.append(rs);
+  const chips = (label, key, map) => {
+    const row = el("div", "lt-row"); row.append(el("div", "lt-l", label));
+    const box = el("div", "lt-chips");
+    Object.keys(map).forEach(k => {
+      const b = el("button", "lt-chip" + (map[k].wide ? " wide" : ""), map[k].name || map[k]); b.type = "button"; b.dataset.k = k; b.dataset.key = key;
+      if (key === "theme" && k !== "custom") b.prepend(Object.assign(el("i", "lt-dot"), { style: "background:" + map[k].c[0] }));
+      if (key === "shape") b.insertAdjacentHTML("afterbegin", '<svg class="lt-sh" viewBox="0 0 20 32" aria-hidden="true"><path d="' + map[k].d + '" fill="currentColor"/></svg>');
+      b.addEventListener("click", () => setLt({ [key]: k }));
+      box.append(b);
+    });
+    if (key === "theme") {
+      const ci = el("input", "lt-color"); ci.type = "color"; ci.id = "ltColor"; ci.setAttribute("aria-label", "自訂顏色"); ci.value = lt.custom;
+      ci.addEventListener("input", () => setLt({ theme: "custom", custom: ci.value }));
+      box.append(ci);
+    }
+    row.append(box); cur.append(row);
+  };
+  const stepper = (label, key, min, max, step, unit) => {
+    const row = el("div", "lt-row lt-st"); row.append(el("span", "lt-l", label));
+    const ctl = el("div", "lt-stctl"), v = el("input", "lt-num"), u = el("span", "lt-unit", unit || "");
+    v.type = "text"; v.inputMode = "decimal"; v.setAttribute("aria-label", label); v.autocomplete = "off";
+    v.addEventListener("focus", () => v.select());
+    const commit = () => { const n = parseFloat(String(v.value).replace(/[^\d.\-]/g, "")); if (isNaN(n)) { v.value = lt[key]; return; } setLt({ [key]: clamp(Math.round(n * 100) / 100, min, max) }); v.value = lt[key]; };
+    v.addEventListener("change", commit);
+    v.addEventListener("keydown", ev => {
+      if (ev.key === "Enter") { ev.preventDefault(); commit(); v.blur(); }
+      else if (ev.key === "ArrowUp" || ev.key === "ArrowDown") { ev.preventDefault(); setLt({ [key]: clamp(Math.round((lt[key] + (ev.key === "ArrowUp" ? step : -step)) * 100) / 100, min, max) }); v.value = lt[key]; v.select(); }
+    });
+    const mk = (txt, dir, lab) => {
+      const b = el("button", "lt-stb", txt); b.type = "button"; b.setAttribute("aria-label", lab + label);
+      let t1 = 0, t2 = 0;
+      const act = () => { setLt({ [key]: clamp(Math.round((lt[key] + dir * step) * 100) / 100, min, max) }); };
+      const stop = () => { clearTimeout(t1); clearInterval(t2); };
+      b.addEventListener("pointerdown", ev => { if (ev.button) return; ev.preventDefault(); act(); t1 = setTimeout(() => { t2 = setInterval(act, 110); }, 380); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(n => b.addEventListener(n, stop));
+      b.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); act(); } });
+      return b;
+    };
+    ctl.append(mk("−", -1, "減少"), v, u, mk("＋", 1, "增加")); row.append(ctl); cur.append(row);
+    ltSteps.push({ key, v });
+  };
+  ltSteps = [];
+  cur = secs.look; chips("形狀", "shape", LT_SHAPES); chips("顏色", "theme", LT_THEMES);
+  cur = secs.blink; chips("閃爍方式", "mode", LT_MODES); stepper("速度", "speed", 0.05, 50, 0.1, "倍"); stepper("光暈亮度", "glow", 0, 10, 0.1, "");
+  const sw = el("label", "lt-row lt-ck"); const ck = el("input"); ck.type = "checkbox"; ck.id = "ltSway";
+  ck.addEventListener("change", () => setLt({ sway: ck.checked }));
+  sw.append(ck, el("span", "", "燈泡輕輕搖晃")); cur.append(sw);
+  cur = secs.num; stepper("燈泡數量", "n", 1, 150, 1, "顆"); stepper("燈泡大小", "size", 4, 400, 1, "px");
+  d.append(head, body);
+}
+function syncLtPanel() {
+  const d = $("ltDlg"); if (!d.open) return;
+  $("ltMain").textContent = lt.on ? "收起來" : "掛上去"; $("ltMain").classList.toggle("on", lt.on);
+  d.querySelectorAll(".lt-chip[data-key]").forEach(b => b.setAttribute("aria-pressed", String(lt[b.dataset.key] === b.dataset.k)));
+  $("ltColor").value = lt.custom; $("ltSway").checked = !!lt.sway;
+  d.querySelectorAll(".lt-tab").forEach(t => t.setAttribute("aria-pressed", String(t.dataset.tab === ltTab)));
+  d.querySelectorAll(".lt-sec").forEach(x => { x.hidden = x.dataset.sec !== ltTab; });
+  ltSteps.forEach(s => { if (document.activeElement !== s.v) s.v.value = +(+lt[s.key]).toFixed(2); });
+}
+function openLights() {
+  const d = $("ltDlg"); if ($("boxDlg").open) $("boxDlg").close();
+  if (!lt.on) { lt.on = true; saveLights(); ltRender(true); bump(); }
+  if (!d.childElementCount) buildLtPanel();
+  if (!d.open) d.show();
+  syncLtPanel(); ltEdSync();
+}
+$("ltDlg").addEventListener("close", ltEdSync);
+function lightsIconSvg() {
+  const bulbs = [[20, 26, "#ff6b7a"], [42, 36, "#ffc95a"], [64, 38, "#5ad08b"], [86, 34, "#58a8ff"], [104, 24, "#b394ff"]];
+  return '<svg viewBox="0 0 124 70" aria-hidden="true"><path d="M4 8Q62 58 120 8" fill="none" stroke="#59606b" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="8" r="3.4" fill="#8a919d"/><circle cx="120" cy="8" r="3.4" fill="#8a919d"/>'
+    + bulbs.map(([x, y, c]) => '<g transform="translate(' + (x - 7) + " " + (y - 2) + ') scale(.7)"><rect x="6.2" y="0" width="7.6" height="7" rx="1.6" fill="#59606b"/><path d="' + LT_BULB + '" fill="' + c + '" stroke="#fff" stroke-width="1.4"/></g>').join("") + "</svg>";
+}
+addEventListener("resize", () => ltRender());
+if (window.ResizeObserver) new ResizeObserver(() => ltRender()).observe(document.body);
+ltRender();
 
 /* ========= 小盒子：把暫時不用的卡片收起來（各種檢視都一樣；只存在這個瀏覽器） ========= */
 const BOX_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg>';
