@@ -333,6 +333,9 @@ body.inking .stkui { display: none; }
 :root[data-theme="dark"] { --lk: 1.9; }
 .ltlayer { contain: layout style; position: absolute; left: 0; top: 0; z-index: 4400; pointer-events: none; --g: 10; }
 .ltlayer[hidden] { display: none; }
+/* 燈預設在最上層；選「後面」就是把那一類東西抬到燈的上面 */
+body.ltcardback .grid { position: relative; z-index: 4500; }
+body.ltuiback :is(header, .controls, .bar, .subbar, .setpanel) { position: relative; z-index: 4500; }
 .ltwire { position: absolute; left: 0; top: 0; overflow: visible; }
 .ltwire .wire { fill: none; stroke: color-mix(in srgb, var(--ink) 62%, transparent); stroke-width: 2; stroke-linecap: round; }
 .ltwire .nail { fill: color-mix(in srgb, var(--ink) 55%, var(--surface)); stroke: var(--surface); stroke-width: 1.5; }
@@ -2681,7 +2684,7 @@ const LT_SHAPES = {
   mine: { name: "✎ 我自己畫！", d: LT_BULB, mine: 1 },
   dazzle: { name: "✦ 超炫倒裝燈泡（由 Claude 供應）", d: "M10 8.5a8 8 0 1 1 0 16a8 8 0 1 1 0-16z", wide: 1 }
 };
-const LT_DEF = { draw: null, on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, sway: true, swayAmp: 5, still: false, core: false, hot: false, pts: null, sags: null };
+const LT_DEF = { draw: null, on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, sway: true, swayAmp: 5, layerCard: "front", layerUi: "front", still: false, core: false, hot: false, pts: null, sags: null };
 const LT_THEMES = {
   warm: { name: "暖黃", c: ["#ffc95a", "#ffb347", "#ffd98a"] },
   rainbow: { name: "彩色", c: ["#ff5d6c", "#ffb13b", "#ffe14d", "#46d18a", "#4aa8ff", "#9b7bff"] },
@@ -2692,7 +2695,7 @@ const LT_THEMES = {
 };
 const LT_MODES = { steady: "恆亮", twinkle: "輪流閃", chase: "跑馬燈", breathe: "呼吸", random: "隨機" };
 let lt = { ...LT_DEF };
-try { const v = JSON.parse(localStorage.getItem("toolHubLights")); if (v && typeof v === "object") lt = { ...LT_DEF, ...v }; } catch (e) {}
+try { const v = JSON.parse(localStorage.getItem("toolHubLights")); if (v && typeof v === "object") lt = { ...LT_DEF, ...v }; if (v.layer === "back") { lt.layerCard = lt.layerUi = "back"; } delete lt.layer; } catch (e) {}
 if (!LT_SHAPES[lt.shape]) lt.shape = "bulb";
 function saveLights() { try { localStorage.setItem("toolHubLights", JSON.stringify(lt)); } catch (e) {} }
 const ltLayer = document.createElement("div"); ltLayer.className = "ltlayer"; ltLayer.hidden = true; document.body.append(ltLayer);
@@ -2757,6 +2760,7 @@ function ltRender(force) {
   ltLayer.style.left = "0px"; ltLayer.style.top = "0px"; ltLayer.style.width = W + "px"; ltLayer.style.height = H + "px";
   ltLayer.style.setProperty("--g", (10 * lt.glow).toFixed(1));
   ltLayer.style.setProperty("--sa", String(lt.swayAmp));
+  document.body.classList.toggle("ltcardback", lt.layerCard === "back"); document.body.classList.toggle("ltuiback", lt.layerUi === "back");
   ltLayer.style.setProperty("--hs", Math.min(6, 2 + lt.glow * 0.8).toFixed(2));
   ltLayer.style.setProperty("--ho", Math.min(1, lt.glow * 0.5).toFixed(2));
   ltLayer.className = "ltlayer m-" + lt.mode + (lt.sway ? " sway" : "") + (lt.still ? " still" : "") + (lt.hot ? " hot" : "");   /* 燈很多時不搖晃，省力氣 */
@@ -2927,21 +2931,13 @@ function buildLtPanel() {
   });
   const body = el("div", "lt-body");
   const tabs = el("div", "lt-tabs"), secs = {};
-  [["pos", "位置"], ["look", "樣式"], ["blink", "閃爍"], ["num", "數量"]].forEach(([k, name]) => {
+  [["pos", "位置"], ["look", "外觀"], ["blink", "動態"]].forEach(([k, name]) => {
     const t = el("button", "lt-tab", name); t.type = "button"; t.dataset.tab = k;
     t.addEventListener("click", () => { ltTab = k; syncLtPanel(); });
     tabs.append(t); secs[k] = el("div", "lt-sec"); secs[k].dataset.sec = k;
   });
-  body.append(tabs, secs.pos, secs.look, secs.blink, secs.num);
+  body.append(tabs, secs.pos, secs.look, secs.blink);
   let cur = secs.pos;
-  const main = el("button", "lt-main"); main.type = "button"; main.id = "ltMain";
-  main.addEventListener("click", () => { lt.on = !lt.on; saveLights(); ltRender(true); syncLtPanel(); if (lt.on) bump(); else $("ltDlg").close(); });
-  cur.append(main);
-  cur.append(el("p", "lt-tip", "直接在畫面上調：拖曳圓點移動釘子、拖曳線中間的藍點調整下垂、快點兩下圓點拿掉釘子。"));
-  const add = el("button", "lt-chip", "＋ 再加一顆釘子"); add.type = "button"; add.addEventListener("click", ltAddNail); cur.append(add);
-  const rs = el("button", "lt-reset", "恢復預設（位置也回到上緣）"); rs.type = "button";
-  rs.addEventListener("click", () => { lt = { ...LT_DEF, on: true }; saveLights(); ltRender(true); syncLtPanel(); });
-  cur.append(rs);
   const chips = (label, key, map) => {
     const row = el("div", "lt-row"); row.append(el("div", "lt-l", label));
     const box = el("div", "lt-chips");
@@ -2980,25 +2976,36 @@ function buildLtPanel() {
     ltSteps.push({ key, v });
   };
   ltSteps = [];
+  cur = secs.pos;
+  const main = el("button", "lt-main"); main.type = "button"; main.id = "ltMain";
+  main.addEventListener("click", () => { lt.on = !lt.on; saveLights(); ltRender(true); syncLtPanel(); if (lt.on) bump(); else $("ltDlg").close(); });
+  cur.append(main);
+  const add = el("button", "lt-chip", "＋ 加釘子"); add.type = "button"; add.addEventListener("click", ltAddNail); cur.append(add);
+  chips("卡片", "layerCard", { front: "燈在前", back: "燈在後" });
+  chips("按鈕與搜尋", "layerUi", { front: "燈在前", back: "燈在後" });
+  cur.append(el("p", "lt-tip", "白點是釘子：拖動、點兩下拿掉。藍點上下拖，調下垂。"));
+  const rs = el("button", "lt-reset", "恢復預設"); rs.type = "button";
+  rs.addEventListener("click", () => { lt = { ...LT_DEF, on: true }; saveLights(); ltRender(true); syncLtPanel(); });
+  cur.append(rs);
   cur = secs.look; chips("形狀", "shape", LT_SHAPES); chips("顏色", "theme", LT_THEMES);
-  const cust = el("div", "lt-row"); cust.id = "ltCustRow"; cust.append(el("div", "lt-l", "自訂顏色（可以放很多個，燈泡會輪流用）"));
+  const cust = el("div", "lt-row"); cust.id = "ltCustRow"; cust.append(el("div", "lt-l", "自訂顏色（可多個）"));
   const cbox = el("div", "lt-chips"); cbox.id = "ltCust"; cust.append(cbox); cur.append(cust);
+  stepper("燈泡數量", "n", 1, 150, 1, "顆"); stepper("燈泡大小", "size", 4, 400, 1, "px"); stepper("光暈亮度", "glow", 0, 10, 0.1, "");
   cur.append(Object.assign(el("div", "lt-l"), { textContent: "效果" }));
   const core = el("label", "lt-row lt-ck"); const ck3 = el("input"); ck3.type = "checkbox"; ck3.id = "ltCore";
   ck3.addEventListener("change", () => setLt({ core: ck3.checked }));
-  core.append(ck3, el("span", "", "燈泡亮芯（燈泡裡面一塊偏白）")); cur.append(core);
+  core.append(ck3, el("span", "", "亮芯")); cur.append(core);
   const hot = el("label", "lt-row lt-ck"); const ck4 = el("input"); ck4.type = "checkbox"; ck4.id = "ltHot";
   ck4.addEventListener("change", () => setLt({ hot: ck4.checked }));
-  hot.append(ck4, el("span", "", "強力發光（很耗效能，燈多會卡）")); cur.append(hot);
-  cur = secs.blink; chips("閃爍方式", "mode", LT_MODES); stepper("速度", "speed", 0.05, 50, 0.1, "倍"); stepper("光暈亮度", "glow", 0, 10, 0.1, "");
+  hot.append(ck4, el("span", "", "強力發光（耗效能）")); cur.append(hot);
+  cur = secs.blink; chips("閃爍方式", "mode", LT_MODES); stepper("速度", "speed", 0.05, 50, 0.1, "倍");
   const sw = el("label", "lt-row lt-ck"); const ck = el("input"); ck.type = "checkbox"; ck.id = "ltSway";
   ck.addEventListener("change", () => setLt({ sway: ck.checked }));
-  sw.append(ck, el("span", "", "燈泡輕輕搖晃（燈很多時若卡，可以關掉這個）")); cur.append(sw);
+  sw.append(ck, el("span", "", "搖晃")); cur.append(sw);
   stepper("搖晃幅度", "swayAmp", 0, 60, 1, "度");
   const st = el("label", "lt-row lt-ck"); const ck2 = el("input"); ck2.type = "checkbox"; ck2.id = "ltStill";
   ck2.addEventListener("change", () => setLt({ still: ck2.checked }));
-  st.append(ck2, el("span", "", "暫停所有動畫（燈不閃、不搖）")); cur.append(st);
-  cur = secs.num; stepper("燈泡數量", "n", 1, 150, 1, "顆"); stepper("燈泡大小", "size", 4, 400, 1, "px");
+  st.append(ck2, el("span", "", "暫停動畫")); cur.append(st);
   d.append(head, body);
 }
 function ltCustSync() {
