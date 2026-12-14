@@ -345,7 +345,7 @@ body.inking .stkui { display: none; }
 .m-chase .lb-lit { animation: ltchase var(--T) linear infinite; animation-delay: var(--dl); }
 .m-breathe .lb-lit { animation: ltbr var(--T) ease-in-out infinite; }
 .m-random .lb-lit { animation: ltrn var(--T) ease-in-out infinite; animation-delay: var(--dl); }
-@keyframes ltsway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes ltsway { from { transform: rotate(calc(var(--sa, 5) * -1deg)); } to { transform: rotate(calc(var(--sa, 5) * 1deg)); } }
 @keyframes lttw { 0%, 62%, 100% { opacity: 1; } 76% { opacity: .1; } 88% { opacity: .85; } }
 @keyframes ltchase { 0% { opacity: 1; } 14% { opacity: 1; } 34% { opacity: .1; } 100% { opacity: .1; } }
 @keyframes ltbr { 0%, 100% { opacity: .22; } 50% { opacity: 1; } }
@@ -2681,7 +2681,7 @@ const LT_SHAPES = {
   mine: { name: "✎ 我自己畫！", d: LT_BULB, mine: 1 },
   dazzle: { name: "✦ 超炫倒裝燈泡（由 Claude 供應）", d: "M10 8.5a8 8 0 1 1 0 16a8 8 0 1 1 0-16z", wide: 1 }
 };
-const LT_DEF = { draw: null, on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, sway: true, still: false, core: false, hot: false, pts: null, sags: null };
+const LT_DEF = { draw: null, on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, sway: true, swayAmp: 5, still: false, core: false, hot: false, pts: null, sags: null };
 const LT_THEMES = {
   warm: { name: "暖黃", c: ["#ffc95a", "#ffb347", "#ffd98a"] },
   rainbow: { name: "彩色", c: ["#ff5d6c", "#ffb13b", "#ffe14d", "#46d18a", "#4aa8ff", "#9b7bff"] },
@@ -2756,9 +2756,10 @@ function ltRender(force) {
   const H = Math.ceil(Math.max(...A.map(p => p[1])) + Math.max(...lt.sags) + bh + 14);
   ltLayer.style.left = "0px"; ltLayer.style.top = "0px"; ltLayer.style.width = W + "px"; ltLayer.style.height = H + "px";
   ltLayer.style.setProperty("--g", (10 * lt.glow).toFixed(1));
+  ltLayer.style.setProperty("--sa", String(lt.swayAmp));
   ltLayer.style.setProperty("--hs", Math.min(6, 2 + lt.glow * 0.8).toFixed(2));
   ltLayer.style.setProperty("--ho", Math.min(1, lt.glow * 0.5).toFixed(2));
-  ltLayer.className = "ltlayer m-" + lt.mode + (lt.sway && N <= 60 ? " sway" : "") + (lt.still ? " still" : "") + (lt.hot ? " hot" : "");   /* 燈很多時不搖晃，省力氣 */
+  ltLayer.className = "ltlayer m-" + lt.mode + (lt.sway ? " sway" : "") + (lt.still ? " still" : "") + (lt.hot ? " hot" : "");   /* 燈很多時不搖晃，省力氣 */
   /* 電線：每一段都是兩顆釘子之間垂下來的彎線；量一下總長，燈泡就能平均掛在線上 */
   const pts = []; let d = "", total = 0, nails = "";
   for (let k = 0; k < A.length - 1; k++) {
@@ -2992,7 +2993,8 @@ function buildLtPanel() {
   cur = secs.blink; chips("閃爍方式", "mode", LT_MODES); stepper("速度", "speed", 0.05, 50, 0.1, "倍"); stepper("光暈亮度", "glow", 0, 10, 0.1, "");
   const sw = el("label", "lt-row lt-ck"); const ck = el("input"); ck.type = "checkbox"; ck.id = "ltSway";
   ck.addEventListener("change", () => setLt({ sway: ck.checked }));
-  sw.append(ck, el("span", "", "燈泡輕輕搖晃")); cur.append(sw);
+  sw.append(ck, el("span", "", "燈泡輕輕搖晃（燈很多時若卡，可以關掉這個）")); cur.append(sw);
+  stepper("搖晃幅度", "swayAmp", 0, 60, 1, "度");
   const st = el("label", "lt-row lt-ck"); const ck2 = el("input"); ck2.type = "checkbox"; ck2.id = "ltStill";
   ck2.addEventListener("change", () => setLt({ still: ck2.checked }));
   st.append(ck2, el("span", "", "暫停所有動畫（燈不閃、不搖）")); cur.append(st);
