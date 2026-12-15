@@ -2730,7 +2730,7 @@ const LT_SHAPES = {
   mine: { name: "✎ 我自己畫！", d: LT_BULB, mine: 1 },
   dazzle: { name: "✦ 超炫倒裝燈泡（由 Claude 供應）", d: "M10 8.5a8 8 0 1 1 0 16a8 8 0 1 1 0-16z", wide: 1 }
 };
-const LT_DEF = { draw: null, on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, kind: "bulb", vtheme: "green", leaf: "oval", sway: true, swayAmp: 5, swaySpeed: 1, wind: .7, windSpd: .4, veins: "on", deco: "none", decoN: 6, lq: {}, layerCard: "front", layerUi: "front", windDir: 1, still: false, core: false, hot: false, pts: null, sags: null, br: null, cl: [], an: [], sn: {}, ls: {}, stiff: 4, snowR: 28, snowRate: 5, trimR: 14, regrowR: 20, nid: 1, thick: 3 };
+const LT_DEF = { draw: null, on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, kind: "bulb", vtheme: "green", leaf: "oval", sway: true, swayAmp: 5, swaySpeed: 1, wind: .7, windSpd: .4, veins: "on", deco: "none", decoN: 6, lq: {}, layerCard: "front", layerUi: "front", windDir: 1, still: false, core: false, hot: false, pts: null, sags: null, br: null, cl: [], an: [], sn: {}, ls: {}, stiff: 4, stem: "auto", leafCols: ["#4fae5a"], snowR: 28, snowRate: 5, trimR: 14, regrowR: 20, nid: 1, thick: 3 };
 const LT_THEMES = {
   warm: { name: "暖黃", c: ["#ffc95a", "#ffb347", "#ffd98a"] },
   rainbow: { name: "彩色", c: ["#ff5d6c", "#ffb13b", "#ffe14d", "#46d18a", "#4aa8ff", "#9b7bff"] },
@@ -2745,8 +2745,23 @@ const LT_VTHEMES = {
   fresh: { name: "嫩綠", c: ["#9be08a", "#7fd47c", "#b9ea8e", "#63c08a"], s: "#5b7a45" },
   dry: { name: "枯葉", c: ["#a98a52", "#8c6e3e", "#c1a46a", "#7a5f36"], s: "#5a4630" },
   sakura: { name: "粉櫻", c: ["#ffb7c8", "#ff9fb6", "#ffd1dc", "#f58aa6"], s: "#6b4a44" },
-  wisteria: { name: "紫藤", c: ["#b79af0", "#9f7fe0", "#cdb8f7", "#8a6bd4"], s: "#5a4a40" }
+  wisteria: { name: "紫藤", c: ["#b79af0", "#9f7fe0", "#cdb8f7", "#8a6bd4"], s: "#5a4a40" },
+  custom: { name: "自選", c: ["#4fae5a"], s: "#4a5a34" }
 };
+/* 自選葉色：由你選的顏色，自動配出深淺不同的幾種，葉子才不會全部一個色 */
+function ltCustomTheme(V) {
+  const T = LT_VTHEMES.custom, cols = (Array.isArray(V.leafCols) && V.leafCols.length ? V.leafCols : ["#4fae5a"]).filter(h => /^#[0-9a-f]{6}$/i.test(h)), all = [];
+  const out = (hh, ss, ll) => { ss = Math.max(0, Math.min(1, ss)); ll = Math.max(.05, Math.min(.95, ll)); const a = ss * Math.min(ll, 1 - ll), f = k => { const q = (k + hh / 30) % 12; return Math.round(255 * (ll - a * Math.max(-1, Math.min(q - 3, 9 - q, 1)))); }; return "#" + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, "0")).join(""); };
+  cols.forEach((hex, ci) => {
+    const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn;
+    let h = 0, sat = 0; if (dl) { sat = dl / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / dl + 6) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; h *= 60; }
+    all.push(hex, out(h + 5, sat, l + .08), out(h - 4, sat, l - .1)); if (cols.length === 1) all.push(out(h + 9, sat * .9, l + .16));
+    if (ci === 0) T.s = out(h, Math.min(sat, .35), .27);
+  });
+  T.c = all.length ? all : ["#4fae5a"];
+}
+const LT_STEMS = { auto: { name: "跟著葉色", c: ["#4a5a34", "#6a4a2c", "#5b7a45", "#5a4630"] }, "#5a4030": { name: "深棕", c: ["#5a4030"] }, "#9a7650": { name: "淺棕", c: ["#9a7650"] }, "#3d5a2c": { name: "深綠", c: ["#3d5a2c"] }, "#7fb25a": { name: "嫩綠", c: ["#7fb25a"] }, "#8a8f99": { name: "灰", c: ["#8a8f99"] }, "#f2f0e8": { name: "白", c: ["#f2f0e8"] }, "#2a2a2a": { name: "黑", c: ["#2a2a2a"] } };
+const ltStemCol = (V, T) => V.stem && V.stem !== "auto" ? V.stem : T.s;
 const LT_LEAVES = {
   oval: { name: "尖橢圓", d: "M0 0C.03 -.3 .45 -.42 1 0C.45 .42 .03 .3 0 0Z", w: .3 },
   willow: { name: "細長", d: "M0 0C.2 -.14 .65 -.2 1 0C.65 .2 .2 .14 0 0Z", w: .16 },
@@ -2853,7 +2868,7 @@ function ltLoad(kind) {
     delete o.pts; delete o.sags; o.cl = Array.isArray(o.cl) ? o.cl.slice() : []; o.an = Array.isArray(o.an) ? o.an.map(a => ({ id: a.id, i: a.i })) : []; o.lq = o.lq && typeof o.lq === "object" && !Array.isArray(o.lq) ? { ...o.lq } : {}; o.sn = o.sn && typeof o.sn === "object" && !Array.isArray(o.sn) ? { ...o.sn } : {}; o.ls = o.ls && typeof o.ls === "object" && !Array.isArray(o.ls) ? { ...o.ls } : {};
     o.nid = Math.max(+o.nid || 1, ...o.br.map(b => b.id + 1)); if (!(o.thick >= 1)) o.thick = 3;
   }
-  if (!LT_SHAPES[o.shape]) o.shape = "bulb"; if (!LT_VTHEMES[o.vtheme]) o.vtheme = "green"; if (!LT_LEAVES[o.leaf]) o.leaf = "oval";
+  if (!LT_SHAPES[o.shape]) o.shape = "bulb"; o.leafCols = (Array.isArray(o.leafCols) ? o.leafCols : []).filter(h => /^#[0-9a-f]{6}$/i.test(h)).slice(0, 12); if (!o.leafCols.length) o.leafCols = [/^#[0-9a-f]{6}$/i.test(o.leafCol) ? o.leafCol : "#4fae5a"]; delete o.leafCol; if (!LT_VTHEMES[o.vtheme]) o.vtheme = "green"; if (!LT_LEAVES[o.leaf]) o.leaf = "oval";
   return o;
 }
 const ltMk = () => { const e = document.createElement("div"); e.className = "ltlayer"; e.hidden = true; document.body.append(e); return e; };
@@ -2952,7 +2967,7 @@ const LT_DT = [1, .6, .42, .3], LT_DL = [1, .9, .78, .66];
 function ltBrGeo(b, V, W, c) {
   const dep = Math.min(3, ltDepth(V, b));
   const pre = b.id + ":", lqs = Object.keys(V.lq || {}).filter(k => k.startsWith(pre)).map(k => k + "=" + V.lq[k]).join(), cls = (V.cl || []).filter(k => k.startsWith(pre)).join();
-  const e = b.p[b.p.length - 1], sig = [b.p.length, e ? e[0].toFixed(4) + "," + e[1].toFixed(1) : "", W, c.size, c.n, V.vtheme, cls, lqs, b.tw ? 1 : 0, dep, V.deco, V.decoN].join("|");
+  const e = b.p[b.p.length - 1], sig = [b.p.length, e ? e[0].toFixed(4) + "," + e[1].toFixed(1) : "", W, c.size, c.n, V.vtheme, cls, lqs, b.tw ? 1 : 0, dep, V.deco, V.decoN, c.cols.join("")].join("|");
   const old = ltGeoCache.get(b); if (old && old.sig === sig) return old;
   const P = b.p.map(([fx, y]) => [fx * W, y]), cum = [0], leaves = [], ghosts = [], cl = new Set(V.cl || []), lq = V.lq || {};
   for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
@@ -3004,7 +3019,7 @@ function ltLeafSvg(l, leaf, veins) {
   const pe = leaf.pet || .12;
   const R = l.ratio, cp = R < 1 ? "clip-path:polygon(-60% -150%," + (R * 100 + 7).toFixed(0) + "% -150%," + (R * 100 - 7).toFixed(0) + "% 250%,-60% 250%);" : "";
   return '<div class="lbs"><div class="lbf"><svg viewBox="0 -.3 1 .6" style="' + cp + "left:0;top:" + (-.3 * l.L).toFixed(1) + "px;width:" + l.L.toFixed(1) + "px;height:" + (.6 * l.L).toFixed(1) + 'px" aria-hidden="true">' +
-    '<path d="M0 0L' + (pe + .04) + ' 0" fill="none" stroke="' + LT_VTHEMES[lt.vtheme].s + '" stroke-width="' + (leaf.pet ? ".045" : ".07") + '" stroke-linecap="round"/><g transform="translate(' + pe + ' 0) scale(' + (1 - pe) + ' ' + (leaf.pet ? 1 - pe : 1) + ')">' +
+    '<path d="M0 0L' + (pe + .04) + ' 0" fill="none" stroke="' + ltStemCol(lt, LT_VTHEMES[lt.vtheme]) + '" stroke-width="' + (leaf.pet ? ".045" : ".07") + '" stroke-linecap="round"/><g transform="translate(' + pe + ' 0) scale(' + (1 - pe) + ' ' + (leaf.pet ? 1 - pe : 1) + ')">' +
     (leaf.line ? '<path d="' + leaf.d + '" fill="none" stroke="' + l.col + '" stroke-width=".05" stroke-linejoin="round"/>' : '<path d="' + leaf.d + '" fill="' + l.col + '"/><path d="' + leaf.d + '" fill="' + l.dk + '" opacity=".16" clip-path="url(#ltHalf)"/>') +
     (l.sn && !leaf.line ? '<path d="' + leaf.d + '" fill="#fff" fill-opacity=".95" stroke="#cfdcea" stroke-width=".012" clip-path="url(#ltSn' + l.sn + ')"/>' : "") + (veins && leaf.v ? '<path d="' + leaf.v + '" fill="none" stroke="' + (leaf.line ? l.col : "rgba(255,255,255,.36)") + '" stroke-width="' + (leaf.line ? ".03" : ".02") + '" stroke-linecap="round" stroke-linejoin="round"/>' : "") + '</g></svg></div></div>';
 }
@@ -3084,10 +3099,10 @@ let ltWT = 0;
   ltWindFrame(geo, V, ts / 1000 * clamp(+V.windSpd || 1, .1, 10), run);
 })(0);
 function ltVineRender(intro) {
-  const W = ltW(), V = lt, key = [W, V._v || 0, V.size, V.n, V.vtheme, V.leaf, V.thick, V.sway, V.still, V.veins].join();
+  const W = ltW(), V = lt, key = [W, V._v || 0, V.size, V.n, V.vtheme, V.leaf, V.thick, V.sway, V.still, V.veins, V.stem, V.vtheme === "custom" ? (V.leafCols || []).join("") : ""].join();
   if (key === ltKey && !intro) return; ltKey = key;
   if (!ltLayer._lv) { ltLayer.innerHTML = '<svg class="ltwire" aria-hidden="true"></svg><svg class="ltwire lthint" aria-hidden="true"></svg>'; ltLayer._lv = new Map(); ltLayer._bp = new Map(); ltLayer._ans = null; ltLayer._hint = ltLayer.lastElementChild; ltLayer._geo = null; }
-  const T = LT_VTHEMES[V.vtheme], leaf = LT_LEAVES[V.leaf];
+  if (V.vtheme === "custom") ltCustomTheme(V); const T = LT_VTHEMES[V.vtheme], leaf = LT_LEAVES[V.leaf];
   let maxY = 0; V.br.forEach(b => b.p.forEach(q => { if (q[1] > maxY) maxY = q[1]; }));
   const H = Math.ceil(maxY + V.size * 3 + 60);
   ltLayer.style.left = "0px"; ltLayer.style.top = "0px"; ltLayer.style.width = W + "px"; ltLayer.style.height = H + "px";
@@ -3103,7 +3118,7 @@ function ltVineRender(intro) {
     const g0 = ltBrGeo(b, V, W, c), g = Object.create(g0); g.b = b; g.gi = geo.br.length;
     g.par = b.from ? byId.get(b.from.id) || null : null; g.pi = b.from ? b.from.i : 0;
     let o = bp.get(b.id); if (!o) { o = { path: document.createElementNS(NS, "path") }; o.path.setAttribute("fill", "none"); o.path.setAttribute("stroke-linecap", "round"); o.path.setAttribute("stroke-linejoin", "round"); svg.append(o.path); bp.set(b.id, o); }
-    o.path.setAttribute("stroke", T.s); o.path.setAttribute("stroke-width", (V.thick * (b.tw ? .5 : LT_DT[Math.min(3, ltDepth(V, b))])).toFixed(1));
+    o.path.setAttribute("stroke", ltStemCol(V, T)); o.path.setAttribute("stroke-width", (V.thick * (b.tw ? .5 : LT_DT[Math.min(3, ltDepth(V, b))])).toFixed(1));
     if (false) { if (!o.circ) { o.circ = document.createElementNS(NS, "circle"); o.circ.setAttribute("fill", "#d9c9a0"); o.circ.setAttribute("stroke", "#5a4630"); svg.append(o.circ); } o.circ.setAttribute("r", (V.thick * .62).toFixed(1)); }
     else if (o.circ) { o.circ.remove(); o.circ = null; }
     if (!o.sn) { o.sn = document.createElementNS(NS, "path"); o.sn.setAttribute("fill", "#fff"); o.sn.setAttribute("stroke", "#c9d8e8"); o.sn.setAttribute("stroke-width", ".9"); o.sn.setAttribute("stroke-linejoin", "round"); svg.append(o.sn); }
@@ -3117,7 +3132,7 @@ function ltVineRender(intro) {
   const map = ltLayer._lv, seen = new Set(); ltLeafData = new Map();
   geo.lv.forEach(l => {
     seen.add(l.key); ltLeafData.set(l.key, l); { const a = (V.ls || {})[l.key] || 0; l.sn = a > .04 ? Math.min(5, Math.ceil(a * 5 - .001)) : 0; }
-    const sig = [l.x.toFixed(1), l.y.toFixed(1), l.rot.toFixed(1), l.L.toFixed(1), l.col, V.leaf, l.ratio, V.veins, V.vtheme, l.sn].join();
+    const sig = [l.x.toFixed(1), l.y.toFixed(1), l.rot.toFixed(1), l.L.toFixed(1), l.col, V.leaf, l.ratio, V.veins, V.vtheme, l.sn, V.stem, V.vtheme === "custom" ? (V.leafCols || []).join("") : ""].join();
     let e = map.get(l.key);
     if (!e) { e = document.createElement("div"); e.className = "lb lf" + (ltLayer._ready ? " pop" : ""); map.set(l.key, e); ltLayer.append(e); }
     l.e = e;
@@ -3148,7 +3163,7 @@ function ltVineRender(intro) {
   const rootS = "";
   ltLayer._ans.innerHTML = rootS + geo.an.map(a => { const b = V.br.find(o => o.id === a.id), q = b && b.p[a.i]; if (!q) return ""; const x = q[0] * W, y = q[1], th = V.thick * LT_DT[Math.min(3, ltDepth(V, b))], N = 3, sd = a.id * 17 + a.i;
     let d = ""; for (let k = 0; k < N; k++) { const an = Math.PI / 2 + (k - (N - 1) / 2) * .75 + (ltRand(sd + k, 1) - .5) * .3, L = 6 + ltRand(sd + k, 2) * 5, cx = x + Math.cos(an) * L * .5 + (ltRand(sd + k, 3) - .5) * 3, cy = y + Math.sin(an) * L * .5; d += "M" + x.toFixed(1) + " " + (y + th * .3).toFixed(1) + "Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + (x + Math.cos(an) * L).toFixed(1) + " " + (y + Math.sin(an) * L + th * .3).toFixed(1); }
-    return '<path d="' + d + '" fill="none" stroke="' + T.s + '" stroke-width="' + Math.max(.7, th * .24).toFixed(1) + '" stroke-linecap="round"/>'; }).join("");
+    return '<path d="' + d + '" fill="none" stroke="' + ltStemCol(V, T) + '" stroke-width="' + Math.max(.7, th * .24).toFixed(1) + '" stroke-linecap="round"/>'; }).join("");
   ltLayer._geo = geo; ltFall = false; ltLayer._ready = true;
   ltWindFrame(geo, V, performance.now() / 1000 * clamp(+V.windSpd || 1, .1, 10), ltWRun(V));
   if (intro && !V.still) ltIntro();
@@ -3660,12 +3675,13 @@ function buildLtPanel() {
     const row = el("div", "lt-row"); row.append(el("div", "lt-l", label));
     const box = el("div", "lt-chips");
     Object.keys(map).forEach(k => {
+      if (map[k].hide) return;
       const b = el("button", "lt-chip" + (map[k].wide ? " wide" : ""), map[k].name || map[k]); b.type = "button"; b.dataset.k = k; b.dataset.key = key;
       if (key === "shape" && !map[k].wide && k !== "mine") { b.title = map[k].name; b.setAttribute("aria-label", map[k].name); b.textContent = ""; b.classList.add("ico"); }
       if (key === "theme" && k !== "custom") { b.title = map[k].name; b.setAttribute("aria-label", map[k].name); b.textContent = ""; b.classList.add("ico"); }
       if (key === "mode") b.insertAdjacentHTML("afterbegin", LT_MODE_IC[k] || "");
-      if (key === "vtheme" || key === "leaf" || key === "veins" || key === "windDir") { b.title = map[k].name || map[k]; b.setAttribute("aria-label", b.title); }
-      if (key === "vtheme") { b.textContent = ""; b.classList.add("ico"); }
+      if (key === "vtheme" || key === "stem" || key === "leaf" || key === "veins" || key === "windDir") { b.title = map[k].name || map[k]; b.setAttribute("aria-label", b.title); }
+      if (key === "vtheme" || key === "stem") { b.textContent = ""; b.classList.add("ico"); }
       if (key === "leaf") { b.textContent = ""; b.classList.add("ico"); b.insertAdjacentHTML("afterbegin", '<svg class="lt-lf" viewBox="-.1 -.6 1.2 1.2" aria-hidden="true"><path d="' + map[k].d + '" transform="rotate(-90 .5 0)" fill="currentColor"/></svg>'); }
       if (key === "deco") {
         b.textContent = ""; b.classList.add("ico"); b.title = map[k]; b.setAttribute("aria-label", map[k]);
@@ -3673,7 +3689,7 @@ function buildLtPanel() {
         b.insertAdjacentHTML("afterbegin", '<svg class="lt-lf" viewBox="0 0 24 24" aria-hidden="true">' + I[k] + "</svg>");
       }
       if (key === "veins") { b.textContent = ""; b.classList.add("ico"); b.insertAdjacentHTML("afterbegin", '<svg class="lt-lf" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 10 10 4 20 4C20 14 14 20 4 20Z" fill="currentColor"/>' + (k === "on" ? '<path d="M4 20L16 8M10.5 13.5V9M13 11h4.5" stroke="var(--surface)" stroke-width="1.5" stroke-linecap="round" fill="none"/>' : "") + "</svg>"); }
-      if ((key === "theme" || key === "vtheme") && k !== "custom") b.prepend(Object.assign(el("i", "lt-dot"), { style: "background:" + (map[k].c.length > 1 ? "linear-gradient(135deg," + map[k].c.slice(0, 4).join(",") + ")" : map[k].c[0]) }));
+      if ((key === "theme" || key === "vtheme" || key === "stem") && (k !== "custom" || key === "vtheme")) b.prepend(Object.assign(el("i", "lt-dot"), { style: "background:" + (map[k].c.length > 1 ? "linear-gradient(135deg," + map[k].c.slice(0, 4).join(",") + ")" : map[k].c[0]) }));
       if (key === "shape") b.insertAdjacentHTML("afterbegin", '<svg class="lt-sh" viewBox="0 0 20 32" aria-hidden="true"><path d="' + map[k].d + '" fill="currentColor"/></svg>');
       b.addEventListener("click", () => { if (key === "kind") { if (lt.kind === k) return; const o = lt.alt || (k === "vine" ? { n: 45, size: 22 } : { n: 14, size: 22 }); setLt({ kind: k, n: o.n, size: o.size, alt: { n: lt.n, size: lt.size } }); return; } setLt({ [key]: k }); if (key === "shape" && k === "mine" && !lt.draw) openDraw(); });
       box.append(b);
@@ -3745,13 +3761,16 @@ function buildLtPanel() {
   const rs = el("button", "lt-reset", "恢復預設"); rs.type = "button";
   rs.addEventListener("click", () => {
     const k = lt.kind, keep = k === "vine" ? ["br", "cl", "an", "sn", "ls", "lq", "nid"] : ["pts", "sags", "draw"], held = {}; keep.forEach(x => { held[x] = lt[x]; });
-    Object.keys(lt).forEach(x => delete lt[x]); Object.assign(lt, { ...LT_DEF, kind: k, on: true, n: k === "vine" ? 45 : 14, br: k === "vine" ? [] : null, cl: [], an: [], sn: {}, ls: {}, lq: {}, nid: 1 }, held);
+    Object.keys(lt).forEach(x => delete lt[x]); Object.assign(lt, { ...LT_DEF, kind: k, on: true, n: k === "vine" ? 45 : 14, br: k === "vine" ? [] : null, cl: [], an: [], sn: {}, ls: {}, lq: {}, nid: 1, leafCols: ["#4fae5a"] }, held);
     if (k === "vine") { ltVTouch(lt); ltLayer._lv = null; ltLayer._geo = null; ltLayer.innerHTML = ""; }
     saveLights(); ltRender(true); syncLtPanel();
   });
   cur.append(rs, main);
   cur = secs.look; chips("形狀", "shape", LT_SHAPES); tag("bulb"); chips("顏色", "theme", LT_THEMES); tag("bulb");
-  chips("葉色", "vtheme", LT_VTHEMES); tag("vine"); chips("葉形", "leaf", LT_LEAVES); tag("vine"); chips("葉脈", "veins", { on: "有葉脈", off: "沒有葉脈" }); tag("vine"); 
+  chips("葉色", "vtheme", LT_VTHEMES); tag("vine");
+  { const row = el("div", "lt-row"); row.id = "ltLeafRow"; row.append(el("div", "lt-l", "自選葉色（可多個）")); const cb = el("div", "lt-chips"); cb.id = "ltLeafCust"; row.append(cb); cur.append(row); tag("vine"); }
+  chips("莖色", "stem", LT_STEMS); tag("vine");
+  { const row = cur.lastElementChild, box = row.querySelector(".lt-chips"), w = el("span", "lt-sw"), ci = el("input", "lt-color"); ci.type = "color"; ci.id = "ltStemCol"; ci.setAttribute("aria-label", "自訂莖色"); ci.title = "自訂莖色"; ci.addEventListener("input", () => setLt({ stem: ci.value })); w.append(ci); box.append(w); } chips("葉形", "leaf", LT_LEAVES); tag("vine"); chips("葉脈", "veins", { on: "有葉脈", off: "沒有葉脈" }); tag("vine"); 
   const cust = el("div", "lt-row"); cust.id = "ltCustRow"; cust.append(el("div", "lt-l", "自訂顏色（可多個）"));
   const cbox = el("div", "lt-chips"); cbox.id = "ltCust"; cust.append(cbox); cur.append(cust); tag("bulb");
   stepper("數量", "n", 1, 150, 1, "顆"); tag("bulb"); stepper("大小", "size", 4, 400, 1, "px"); tag("bulb");
@@ -3791,9 +3810,26 @@ function ltCustSync() {
     if (lt.customs.length < 12) { const a = el("button", "lt-chip", "＋ 加顏色"); a.type = "button"; a.addEventListener("click", () => { lt.customs.push(lt.customs.at(-1)); setLt({ theme: "custom" }); }); box.append(a); }
   } else [...box.querySelectorAll("input")].forEach((ci, i) => { if (document.activeElement !== ci) ci.value = lt.customs[i]; });
 }
+function ltLeafSync() {
+  const box = $("ltLeafCust"); if (!box || lt.kind !== "vine") return; const cols = lt.leafCols;
+  const dot = document.querySelector('.lt-chip[data-key="vtheme"][data-k="custom"] .lt-dot'); if (dot) dot.style.background = cols.length > 1 ? "linear-gradient(135deg," + cols.slice(0, 4).join(",") + ")" : cols[0];
+  if (box.dataset.n !== String(cols.length)) {
+    box.textContent = ""; box.dataset.n = cols.length;
+    cols.forEach((c, i) => {
+      const w = el("span", "lt-sw"), ci = el("input", "lt-color"); ci.type = "color"; ci.value = c; ci.setAttribute("aria-label", "自選葉色 " + (i + 1));
+      ci.addEventListener("input", () => { lt.leafCols[i] = ci.value; ltVTouch(lt); setLt({ vtheme: "custom" }); });
+      w.append(ci);
+      if (cols.length > 1) { const x = el("button", "lt-swx", "×"); x.type = "button"; x.setAttribute("aria-label", "拿掉這個顏色"); x.addEventListener("click", () => { lt.leafCols.splice(i, 1); ltVTouch(lt); setLt({ vtheme: "custom" }); }); w.append(x); }
+      box.append(w);
+    });
+    if (cols.length < 12) { const a = el("button", "lt-chip", "＋ 加顏色"); a.type = "button"; a.addEventListener("click", () => { lt.leafCols.push(lt.leafCols.at(-1)); ltVTouch(lt); setLt({ vtheme: "custom" }); }); box.append(a); }
+  } else [...box.querySelectorAll("input")].forEach((ci, i) => { if (document.activeElement !== ci) ci.value = cols[i]; });
+}
 function syncLtPanel() {
   const d = $("ltDlg"); if (!d.open) return;
   $("ltMain").textContent = lt.on ? "放回盒子" : "拿出來掛上"; $("ltMain").classList.toggle("on", lt.on);
+  ltLeafSync(); { const r = $("ltLeafRow"); if (r) r.hidden = lt.vtheme !== "custom" || lt.kind !== "vine"; }
+  { const ci = $("ltStemCol"); if (ci) ci.value = /^#[0-9a-f]{6}$/i.test(lt.stem) ? lt.stem : ltStemCol(lt, LT_VTHEMES[lt.vtheme] || LT_VTHEMES.green); }
   d.querySelectorAll(".lt-chip[data-key]").forEach(b => b.setAttribute("aria-pressed", String(String(lt[b.dataset.key]) === b.dataset.k)));
   $("ltRedraw").hidden = lt.shape !== "mine"; $("ltCustRow").hidden = lt.theme !== "custom";
   d.querySelector("h3").textContent = lt.kind === "vine" ? "藤蔓" : "燈條"; d.setAttribute("aria-label", lt.kind === "vine" ? "藤蔓" : "燈條");
