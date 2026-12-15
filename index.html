@@ -472,6 +472,8 @@ dialog#ltDlg.folded { overflow: hidden; }
 .lt-sl input { width: 100%; accent-color: var(--accent); }
 .lt-v { text-align: right; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lt-ck { flex-direction: row; align-items: center; gap: 8px; }
+.lt-rrow { display: flex; gap: 8px; align-self: flex-start; }
+.lt-del { color: #d0453a !important; border-color: color-mix(in srgb, #d0453a 45%, transparent) !important; }
 .lt-reset { align-self: flex-start; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; }
 dialog#stkDlg { width: min(460px, calc(100% - 32px)); padding: 0; border: 2px solid var(--ink); border-radius: 18px; background: var(--surface); color: var(--ink); overflow: hidden; }
 dialog#stkDlg::backdrop { background: rgba(10, 14, 22, .45); }
@@ -2728,7 +2730,7 @@ const LT_SHAPES = {
   mine: { name: "✎ 我自己畫！", d: LT_BULB, mine: 1 },
   dazzle: { name: "✦ 超炫倒裝燈泡（由 Claude 供應）", d: "M10 8.5a8 8 0 1 1 0 16a8 8 0 1 1 0-16z", wide: 1 }
 };
-const LT_DEF = { draw: null, on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, kind: "bulb", vtheme: "green", leaf: "oval", sway: true, swayAmp: 5, swaySpeed: 1, wind: .7, windSpd: .4, veins: "on", deco: "none", decoN: 6, lq: {}, layerCard: "front", layerUi: "front", windDir: 1, still: false, core: false, hot: false, pts: null, sags: null, br: null, cl: [], an: [], sn: {}, ls: {}, snowR: 28, snowRate: 5, trimR: 14, regrowR: 20, nid: 1, thick: 3 };
+const LT_DEF = { draw: null, on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, kind: "bulb", vtheme: "green", leaf: "oval", sway: true, swayAmp: 5, swaySpeed: 1, wind: .7, windSpd: .4, veins: "on", deco: "none", decoN: 6, lq: {}, layerCard: "front", layerUi: "front", windDir: 1, still: false, core: false, hot: false, pts: null, sags: null, br: null, cl: [], an: [], sn: {}, ls: {}, stiff: 4, snowR: 28, snowRate: 5, trimR: 14, regrowR: 20, nid: 1, thick: 3 };
 const LT_THEMES = {
   warm: { name: "暖黃", c: ["#ffc95a", "#ffb347", "#ffd98a"] },
   rainbow: { name: "彩色", c: ["#ff5d6c", "#ffb13b", "#ffe14d", "#46d18a", "#4aa8ff", "#9b7bff"] },
@@ -3031,15 +3033,17 @@ function ltWindFrame(geo, V, t, run) {
   };
   geo.br.forEach(g => {
     const P = g.P, n = P.length, dx = g.dx, dy = g.dy; let bx = 0, by = 0;
+    g.k = Math.pow(1 - Math.min(1, g.th / Math.max(.5, V.thick)) * clamp(V.stiff == null ? 4 : +V.stiff, 0, 100) / 100, 2.2);   /* 每一幀重算，調滑桿馬上有感 */
     if (run && g.par) { const j = Math.min(g.pi, g.par.dx.length - 1); bx = g.par.dx[j]; by = g.par.dy[j]; }
     let d = "";
     if (!g.hf) { const hf = new Float32Array(n).fill(1); (geo.an || []).forEach(a => { if (a.id !== g.b.id || a.i >= n) return; for (let j = 0; j < n; j++) { const u = Math.min(1, Math.abs(g.cum[j] - g.cum[a.i]) / 150), h = Math.pow(u * u * (3 - 2 * u), 1.7); if (h < hf[j]) hf[j] = h; } }); g.hf = hf; }
     for (let i = 0; i < n; i++) {
       if (run) {
         const s = g.cum[i], ramp = g.b.tw ? Math.pow(Math.min(1, s / 70), 1.15) * 1.25 : Math.pow(Math.min(1, s / 260), 1.4), x = P[i][0], f = F(x);
-        dx[i] = bx + dir * f * A * ramp + A * .22 * ramp * (.4 + f) * sin(t * 2.1 - dir * x / 180 + s * .012);
-        dy[i] = by + A * .16 * ramp * (.4 + f) * sin(t * 1.6 - dir * x / 240 + s * .015 + 1);
-        dx[i] *= g.hf[i]; dy[i] *= g.hf[i];   /* 被固定住的地方不動，離固定點愈遠愈能擺 */
+        /* 自己的擺動乘上硬度；母枝帶來的位移照樣跟著。被固定的地方整個（含母枝帶來的）不動，但接在母枝上的根部要保持相連，所以離根 40px 內慢慢放開 */
+        const w = Math.min(1, s / 40), hj = 1 - (1 - g.hf[i]) * (w * w * (3 - 2 * w));
+        dx[i] = hj * (bx + g.k * (dir * f * A * ramp + A * .22 * ramp * (.4 + f) * sin(t * 2.1 - dir * x / 180 + s * .012)));
+        dy[i] = hj * (by + g.k * (A * .16 * ramp * (.4 + f) * sin(t * 1.6 - dir * x / 240 + s * .015 + 1)));   /* 被固定住的地方不動，離固定點愈遠愈能擺 */
       } else dx[i] = dy[i] = 0;
       d += (i ? "L" : "M") + (P[i][0] + dx[i]).toFixed(1) + " " + (P[i][1] + dy[i]).toFixed(1);
     }
@@ -3103,7 +3107,7 @@ function ltVineRender(intro) {
     if (false) { if (!o.circ) { o.circ = document.createElementNS(NS, "circle"); o.circ.setAttribute("fill", "#d9c9a0"); o.circ.setAttribute("stroke", "#5a4630"); svg.append(o.circ); } o.circ.setAttribute("r", (V.thick * .62).toFixed(1)); }
     else if (o.circ) { o.circ.remove(); o.circ = null; }
     if (!o.sn) { o.sn = document.createElementNS(NS, "path"); o.sn.setAttribute("fill", "#fff"); o.sn.setAttribute("stroke", "#c9d8e8"); o.sn.setAttribute("stroke-width", ".9"); o.sn.setAttribute("stroke-linejoin", "round"); svg.append(o.sn); }
-    g.sn = o.sn; g.th = V.thick * (b.tw ? .5 : LT_DT[Math.min(3, ltDepth(V, b))]); g.snA = null; { const A = snByB.get(b.id); if (A) { const arr = new Float32Array(g0.P.length); A.forEach(([i, a]) => { if (i < arr.length) arr[i] = a; }); g.snA = arr; } }
+    g.sn = o.sn; g.th = V.thick * (b.tw ? .5 : LT_DT[Math.min(3, ltDepth(V, b))]); g.k = Math.pow(1 - Math.min(1, g.th / Math.max(.5, V.thick)) * clamp(V.stiff == null ? 4 : +V.stiff, 0, 100) / 100, 2.2); g.snA = null; { const A = snByB.get(b.id); if (A) { const arr = new Float32Array(g0.P.length); A.forEach(([i, a]) => { if (i < arr.length) arr[i] = a; }); g.snA = arr; } }
     g.path = o.path; g.circ = o.circ; usedB.add(b.id); byId.set(b.id, g); geo.br.push(g);
     g0.ghosts.forEach(l => ltGhostData.set(l.key, l));
     g0.decos.forEach(d => geo.dc.push(Object.assign(d, { gi: g.gi })));
@@ -3739,7 +3743,12 @@ function buildLtPanel() {
   chips("卡片", "layerCard", { front: "藤在前", back: "藤在後" }); tag("vine");
   chips("按鈕與搜尋", "layerUi", { front: "藤在前", back: "藤在後" }); tag("vine");
   const rs = el("button", "lt-reset", "恢復預設"); rs.type = "button";
-  rs.addEventListener("click", () => { const k = lt.kind; Object.keys(lt).forEach(x => delete lt[x]); Object.assign(lt, { ...LT_DEF, kind: k, on: true, n: k === "vine" ? 45 : 14, br: k === "vine" ? [] : null, cl: [], an: [], sn: {}, ls: {}, lq: {}, nid: 1 }); if (k === "bulb") { ltBHist = []; ltBRedo = []; } if (k === "vine") { ltVTouch(lt); ltHist = []; ltRedoSt = []; ltLayer._lv = null; ltLayer._geo = null; ltLayer.innerHTML = ""; } saveLights(); ltRender(true); syncLtPanel(); });
+  rs.addEventListener("click", () => {
+    const k = lt.kind, keep = k === "vine" ? ["br", "cl", "an", "sn", "ls", "lq", "nid"] : ["pts", "sags", "draw"], held = {}; keep.forEach(x => { held[x] = lt[x]; });
+    Object.keys(lt).forEach(x => delete lt[x]); Object.assign(lt, { ...LT_DEF, kind: k, on: true, n: k === "vine" ? 45 : 14, br: k === "vine" ? [] : null, cl: [], an: [], sn: {}, ls: {}, lq: {}, nid: 1 }, held);
+    if (k === "vine") { ltVTouch(lt); ltLayer._lv = null; ltLayer._geo = null; ltLayer.innerHTML = ""; }
+    saveLights(); ltRender(true); syncLtPanel();
+  });
   cur.append(rs, main);
   cur = secs.look; chips("形狀", "shape", LT_SHAPES); tag("bulb"); chips("顏色", "theme", LT_THEMES); tag("bulb");
   chips("葉色", "vtheme", LT_VTHEMES); tag("vine"); chips("葉形", "leaf", LT_LEAVES); tag("vine"); chips("葉脈", "veins", { on: "有葉脈", off: "沒有葉脈" }); tag("vine"); 
@@ -3760,7 +3769,7 @@ function buildLtPanel() {
   ck.addEventListener("change", () => setLt({ sway: ck.checked }));
   const swl = el("span", "", "搖晃"); swl.id = "ltSwayLbl"; sw.append(ck, swl); cur.append(sw);
   stepper("搖晃幅度", "swayAmp", 0, 60, 1, "度"); tag("bulb"); stepper("搖晃速度", "swaySpeed", 0.05, 50, 1, "倍"); tag("bulb");
-  stepper("風力", "wind", 0, 10, 0.1, ""); tag("vine"); stepper("風速", "windSpd", 0.1, 5, 0.1, "倍"); tag("vine");
+  stepper("風力", "wind", 0, 10, 0.1, ""); tag("vine"); stepper("風速", "windSpd", 0.1, 5, 0.1, "倍"); tag("vine"); stepper("粗枝硬度", "stiff", 0, 100, 1, ""); tag("vine");
   chips("風向", "windDir", { 1: "→ 往右", "-1": "← 往左" }); tag("vine");
   const st = el("label", "lt-row lt-ck"); const ck2 = el("input"); ck2.type = "checkbox"; ck2.id = "ltStill";
   ck2.addEventListener("change", () => setLt({ still: ck2.checked }));
