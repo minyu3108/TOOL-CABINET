@@ -2728,7 +2728,7 @@ const LT_SHAPES = {
   mine: { name: "✎ 我自己畫！", d: LT_BULB, mine: 1 },
   dazzle: { name: "✦ 超炫倒裝燈泡（由 Claude 供應）", d: "M10 8.5a8 8 0 1 1 0 16a8 8 0 1 1 0-16z", wide: 1 }
 };
-const LT_DEF = { draw: null, on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, kind: "bulb", vtheme: "green", leaf: "oval", sway: true, swayAmp: 5, swaySpeed: 1, wind: .7, windSpd: .4, veins: "on", deco: "none", decoN: 6, lq: {}, layerCard: "front", layerUi: "front", windDir: 1, still: false, core: false, hot: false, pts: null, sags: null, br: null, cl: [], an: [], sn: {}, ls: {}, snowR: 28, snowRate: 5, nid: 1, thick: 3 };
+const LT_DEF = { draw: null, on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, kind: "bulb", vtheme: "green", leaf: "oval", sway: true, swayAmp: 5, swaySpeed: 1, wind: .7, windSpd: .4, veins: "on", deco: "none", decoN: 6, lq: {}, layerCard: "front", layerUi: "front", windDir: 1, still: false, core: false, hot: false, pts: null, sags: null, br: null, cl: [], an: [], sn: {}, ls: {}, snowR: 28, snowRate: 5, trimR: 14, regrowR: 20, nid: 1, thick: 3 };
 const LT_THEMES = {
   warm: { name: "暖黃", c: ["#ffc95a", "#ffb347", "#ffd98a"] },
   rainbow: { name: "彩色", c: ["#ff5d6c", "#ffb13b", "#ffe14d", "#46d18a", "#4aa8ff", "#9b7bff"] },
@@ -3280,12 +3280,12 @@ function ltSprout(V, W, b, i) {
   V.br.push(t.b); return t.b;
 }
 /* 剪刀／修葉子：先「瞄準」，畫面上用紅色標出會被剪掉的部分，放開才真的剪 */
-const LT_TRIM_R = 14, LT_REGROW_R = 20;
+const ltTR = () => clamp(+ltItems.vine.lt.trimR || 14, 4, 90), ltRR = () => clamp(+ltItems.vine.lt.regrowR || 20, 4, 90);
 function ltTarget(V, W, px, py, mode) {
   let bl = null, dl = 1e9;
   ltLeafData.forEach((d, k) => { const r = Math.max(14, d.L * d.ratio * .55), m = Math.hypot(d.mx - px, d.my - py) / r; if (m < 1 && m < dl) { dl = m; bl = k; } });
-  if (mode === "regrow") { const keys = new Set(); ltGhostData.forEach((d, k) => { if (Math.hypot(d.mx - px, d.my - py) <= LT_REGROW_R) keys.add(k); }); return { t: "regrow", keys, at: [px, py] }; }
-  if (mode === "trim") { const keys = new Set(); ltLeafData.forEach((d, k) => { if (Math.hypot(d.mx - px, d.my - py) <= LT_TRIM_R) keys.add(k); }); return { t: "area", keys, at: [px, py] }; }
+  if (mode === "regrow") { const keys = new Set(); ltGhostData.forEach((d, k) => { if (Math.hypot(d.mx - px, d.my - py) <= ltRR()) keys.add(k); }); return { t: "regrow", keys, at: [px, py] }; }
+  if (mode === "trim") { const keys = new Set(); ltLeafData.forEach((d, k) => { if (Math.hypot(d.mx - px, d.my - py) <= ltTR()) keys.add(k); }); return { t: "area", keys, at: [px, py] }; }
   const n = ltNearest(V, W, px, py), hit = n && n.d <= 18;
   if (bl && (!hit || dl <= n.d / 18)) return { t: "leaf", key: bl };
   return hit ? { t: "stem", b: n.b, i: n.i } : null;
@@ -3311,7 +3311,7 @@ function ltHintSet(tg, mode) {
     h.innerHTML = r; return;
   }
   if (tg.t === "regrow") {
-    let r = '<circle cx="' + tg.at[0].toFixed(1) + '" cy="' + tg.at[1].toFixed(1) + '" r="' + LT_REGROW_R + '" fill="rgba(43,182,115,.12)" stroke="#fff" stroke-width="4.5" stroke-opacity=".85"/><circle cx="' + tg.at[0].toFixed(1) + '" cy="' + tg.at[1].toFixed(1) + '" r="' + LT_REGROW_R + '" fill="none" stroke="#1faa6a" stroke-width="2.2" stroke-dasharray="5 4"/>';
+    let r = '<circle cx="' + tg.at[0].toFixed(1) + '" cy="' + tg.at[1].toFixed(1) + '" r="' + ltRR() + '" fill="rgba(43,182,115,.12)" stroke="#fff" stroke-width="4.5" stroke-opacity=".85"/><circle cx="' + tg.at[0].toFixed(1) + '" cy="' + tg.at[1].toFixed(1) + '" r="' + ltRR() + '" fill="none" stroke="#1faa6a" stroke-width="2.2" stroke-dasharray="5 4"/>';
     tg.keys.forEach(k => { const d = ltGhostData.get(k); if (d) r += '<circle cx="' + d.mx.toFixed(1) + '" cy="' + d.my.toFixed(1) + '" r="6" fill="rgba(43,182,115,.4)" stroke="#1faa6a" stroke-width="1.8"/>'; });
     h.innerHTML = r; return;
   }
@@ -3327,7 +3327,7 @@ function ltHintSet(tg, mode) {
   } else {
     if (tg.t === "area") {
       tg.keys.forEach(k => { const d = ltLeafData.get(k); if (d) g += '<circle cx="' + d.mx.toFixed(1) + '" cy="' + d.my.toFixed(1) + '" r="' + Math.max(8, d.L * .5).toFixed(1) + '" fill="rgba(255,59,48,.28)" stroke="#ff3b30" stroke-width="2"/>'; });
-      g += '<circle cx="' + tg.at[0].toFixed(1) + '" cy="' + tg.at[1].toFixed(1) + '" r="' + LT_TRIM_R + '" fill="none" stroke="#fff" stroke-width="5" stroke-opacity=".8"/><circle cx="' + tg.at[0].toFixed(1) + '" cy="' + tg.at[1].toFixed(1) + '" r="' + LT_TRIM_R + '" fill="none" stroke="#ff3b30" stroke-width="2.5" stroke-dasharray="7 5"/>'; mark = tg.at;
+      g += '<circle cx="' + tg.at[0].toFixed(1) + '" cy="' + tg.at[1].toFixed(1) + '" r="' + ltTR() + '" fill="none" stroke="#fff" stroke-width="5" stroke-opacity=".8"/><circle cx="' + tg.at[0].toFixed(1) + '" cy="' + tg.at[1].toFixed(1) + '" r="' + ltTR() + '" fill="none" stroke="#ff3b30" stroke-width="2.5" stroke-dasharray="7 5"/>'; mark = tg.at;
     } else {
       const d = ltLeafData.get(tg.key); if (!d) { h.innerHTML = ""; return; } mark = [d.mx, d.my]; g += '<circle cx="' + d.mx.toFixed(1) + '" cy="' + d.my.toFixed(1) + '" r="' + Math.max(10, d.L * d.ratio * .6).toFixed(1) + '" fill="rgba(255,59,48,.18)" stroke="#ff3b30" stroke-width="2.5" stroke-dasharray="5 4"/>'; }
   }
@@ -3733,6 +3733,7 @@ function buildLtPanel() {
   const hint = el("p", "lt-tip", ""); hint.id = "ltHint"; hint.dataset.for = "vine";
   cur.append(tools, hint, tools2); tools.dataset.for = "vine";
   stepper("筆刷大小", "snowR", 8, 90, 2, "px"); tag("vine"); const sr1 = cur.lastElementChild; sr1.dataset.snow = "1"; stepper("下筆輕重", "snowRate", 1, 10, 1, ""); tag("vine"); const sr2 = cur.lastElementChild; sr2.dataset.snow = "1"; tools.after(sr1, sr2);
+  stepper("筆刷大小", "trimR", 4, 90, 2, "px"); tag("vine"); const sr3 = cur.lastElementChild; sr3.dataset.trim = "1"; stepper("筆刷大小", "regrowR", 4, 90, 2, "px"); tag("vine"); const sr4 = cur.lastElementChild; sr4.dataset.regrow = "1"; sr2.after(sr3, sr4);
   chips("卡片", "layerCard", { front: "燈在前", back: "燈在後" }); tag("bulb");
   chips("按鈕與搜尋", "layerUi", { front: "燈在前", back: "燈在後" }); tag("bulb");
   chips("卡片", "layerCard", { front: "藤在前", back: "藤在後" }); tag("vine");
@@ -3792,6 +3793,7 @@ function syncLtPanel() {
   d.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", String(ltMode === b.dataset.tool)));
   const ht = $("ltHint"); if (ht) { const t = ltMode && [...d.querySelectorAll("[data-tool]")].find(b => b.dataset.tool === ltMode); ht.textContent = t ? t.title : "選一個工具開始　Ctrl+Z 上一步、Ctrl+Y 下一步"; }
   d.querySelectorAll("[data-snow]").forEach(x => { x.hidden = !(ltMode === "snow" || ltMode === "melt"); });
+  d.querySelectorAll("[data-trim]").forEach(x => { x.hidden = ltMode !== "trim"; }); d.querySelectorAll("[data-regrow]").forEach(x => { x.hidden = ltMode !== "regrow"; });
   d.querySelectorAll("[data-for]").forEach(x => x.classList.toggle("kh", x.dataset.for !== lt.kind));
   ltCustSync(); $("ltSway").checked = !!lt.sway; $("ltStill").checked = !!lt.still; $("ltCore").checked = !!lt.core; $("ltHot").checked = !!lt.hot;
   d.querySelectorAll(".lt-tab").forEach(t => t.setAttribute("aria-pressed", String(t.dataset.tab === ltTab)));
