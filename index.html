@@ -334,12 +334,38 @@ body.inking .stkui { display: none; }
 .ltlayer { contain: layout style; position: absolute; left: 0; top: 0; z-index: 4400; pointer-events: none; --g: 10; }
 .ltlayer[hidden] { display: none; }
 /* 燈預設在最上層；選「後面」就是把那一類東西抬到燈的上面 */
-body.ltcardback .grid { position: relative; z-index: 4500; }
-body.ltuiback :is(header, .controls, .bar, .subbar, .setpanel) { position: relative; z-index: 4500; }
+.ltpaint { position: fixed; inset: 0; z-index: 4460; touch-action: none; cursor: crosshair; }
+.ltpaint[hidden], .ltdone[hidden] { display: none; }
+.ltpaint[data-m="move"] { cursor: move; }
+.ltpaint[data-m="cut"], .ltpaint[data-m="trim"] { cursor: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ctext y='22' font-size='22'%3E%E2%9C%82%3C/text%3E%3C/svg%3E") 6 14, crosshair; }
+.ltdone { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 4470; padding: 12px 26px; border: 0; border-radius: 999px; background: #2b4bff; color: #fff; font: 700 16px/1 inherit; font-family: inherit; box-shadow: 0 6px 20px rgba(0, 0, 0, .3); cursor: pointer; }
+.lf.pop svg { animation: ltpop .55s cubic-bezier(.2, 1.5, .4, 1) both; transform-origin: 0 50%; }
+.ltlayer.still .lf.pop svg { animation: none; }
+@keyframes ltpop { from { transform: scale(0); } to { transform: scale(1); } }
+.lt-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.lt-tool { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px 6px; border: 1.5px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.lt-tool:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.lt-tool[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-weight: 700; }
+.lt-ic { width: 22px; height: 22px; }
+.lt-chip.ico { padding: 6px 9px; }
+.lt-chip.ico .lt-ic { width: 20px; height: 20px; }
+.lt-lf { width: 22px; height: 22px; display: block; }
+.lt-acts { gap: 6px; }
+.lt-chip.big { flex: 1; padding: 12px 8px; font-size: 15px; font-weight: 700; }
+body.ltzc .grid { position: relative; z-index: var(--zc); }
+body.ltzu :is(header, .controls, .bar, .setpanel) { position: relative; z-index: var(--zu); }
+body.ltzu .subbar { position: relative; z-index: calc(var(--zu) + 150); }
 .ltwire { position: absolute; left: 0; top: 0; overflow: visible; }
 .ltwire .wire { fill: none; stroke: color-mix(in srgb, var(--ink) 62%, transparent); stroke-width: 2; stroke-linecap: round; }
 .ltwire .nail { fill: color-mix(in srgb, var(--ink) 55%, var(--surface)); stroke: var(--surface); stroke-width: 1.5; }
 .lb { position: absolute; width: 0; height: 0; }
+.dc { will-change: transform; transform-origin: 0 0; }
+.dc svg { position: absolute; overflow: visible; pointer-events: none; }
+.dc.pop svg { animation: ltpop .55s cubic-bezier(.2, 1.5, .4, 1) both; transform-origin: 50% 0; }
+.ltlayer.still .dc.pop svg { animation: none; }
+.lf .lbs { top: 0; }
+.lf { will-change: transform; }
+.lthint { z-index: 6; pointer-events: none; }
 .lbs { will-change: transform; position: absolute; left: 0; top: -2px; width: 0; transform-origin: 0 0; }
 .ltlayer.sway .lbs { animation: ltsway var(--sw) ease-in-out infinite alternate; animation-delay: var(--swd); }
 .lbs svg { position: absolute; left: calc(var(--bw) / -2); top: 0; width: var(--bw); height: calc(var(--bw) * 1.6); overflow: visible; pointer-events: none; }
@@ -348,6 +374,11 @@ body.ltuiback :is(header, .controls, .bar, .subbar, .setpanel) { position: relat
 .m-chase .lb-lit { animation: ltchase var(--T) linear infinite; animation-delay: var(--dl); }
 .m-breathe .lb-lit { animation: ltbr var(--T) ease-in-out infinite; }
 .m-random .lb-lit { animation: ltrn var(--T) ease-in-out infinite; animation-delay: var(--dl); }
+.lbf { position: absolute; left: 0; top: 0; width: 0; transform-origin: 0 0; }
+.ltlayer.still .lbf { animation: none !important; }
+/* 風：平常輕輕晃，每隔一陣子有一波比較強的風吹過，從一邊掃到另一邊 */
+@keyframes ltflut2 { from { rotate: calc(var(--sa, 5) * .16deg); } to { rotate: calc(var(--sa, 5) * -.16deg); } }
+@keyframes ltflut { from { transform: rotate(calc(var(--sa, 5) * -.22deg)); } to { transform: rotate(calc(var(--sa, 5) * .22deg)); } }
 @keyframes ltsway { from { transform: rotate(calc(var(--sa, 5) * -1deg)); } to { transform: rotate(calc(var(--sa, 5) * 1deg)); } }
 @keyframes lttw { 0%, 62%, 100% { opacity: 1; } 76% { opacity: .1; } 88% { opacity: .85; } }
 @keyframes ltchase { 0% { opacity: 1; } 14% { opacity: 1; } 34% { opacity: .1; } 100% { opacity: .1; } }
@@ -363,7 +394,13 @@ body.ltuiback :is(header, .controls, .bar, .subbar, .setpanel) { position: relat
 .lted .hd:active { cursor: grabbing; }
 .lt-tip { margin: 0; font-size: .82rem; line-height: 1.5; color: var(--muted); }
 .lt-sh { width: 11px; height: 17px; display: block; }
-.lt-row.lt-st { flex-direction: row; align-items: center; justify-content: space-between; }
+.lt-row.lt-st { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; }
+.lt-row.lt-st > .lt-l { flex: 0 0 4.4em; }
+.lt-range { flex: 1 1 auto; min-width: 0; width: auto; height: 28px; margin: 0; accent-color: var(--accent); touch-action: pan-y; cursor: pointer; }
+.lt-st .lt-stb { display: none; }
+.lt-st .lt-num { width: 3.3em; height: 32px; }
+.lt-st .lt-unit { min-width: 1.4em; }
+dialog#ltDlg .b-head { position: sticky; top: 0; z-index: 3; }
 .lt-stctl { display: flex; align-items: center; gap: 4px; }
 .lt-stb { width: 40px; height: 36px; border: 1.5px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: 1.1rem; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .lt-stb:active { background: color-mix(in srgb, var(--accent) 16%, transparent); }
@@ -377,7 +414,7 @@ body.ltuiback :is(header, .controls, .bar, .subbar, .setpanel) { position: relat
 .lb-lit .sp2 { animation-delay: -.7s; }
 .ltlayer.still .lb-lit .sp { transform: none; }
 .lt-chip { white-space: nowrap; }
-.lt-chip[hidden], .lt-row[hidden] { display: none; }
+.lt-chip[hidden], .lt-row[hidden], .kh { display: none !important; }
 .lt-chip.wide { flex-basis: 100%; justify-content: center; font-weight: 700; }
 .lb-halo { will-change: opacity; position: absolute; left: calc(var(--bw) * var(--hs) / -2); top: calc(var(--bw) * .8 - var(--bw) * var(--hs) / 2); width: calc(var(--bw) * var(--hs)); height: calc(var(--bw) * var(--hs)); border-radius: 50%; pointer-events: none; background: radial-gradient(circle, color-mix(in srgb, var(--c) calc(var(--ho) * 100%), transparent) 0%, color-mix(in srgb, var(--c) calc(var(--ho) * 38%), transparent) 38%, transparent 70%); }
 .ltlayer.hot .lb-lit { filter: drop-shadow(0 0 calc(var(--g) * var(--lk) * 1px) var(--c)) drop-shadow(0 0 calc(var(--g) * var(--lk) * .4px) var(--c)); }
@@ -393,13 +430,15 @@ dialog#drawDlg::backdrop { background: rgba(10, 14, 22, .45); }
 .dr-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .dr-bar .lt-main { flex: 1; min-width: 9em; padding: 8px; }
 .dr-bar .lt-main:disabled { opacity: .4; cursor: not-allowed; }
-.b-loose.b-lights { width: 150px; transform: rotate(2deg); }
+.b-loose.b-lights, .b-loose.b-vine { width: 150px; transform: rotate(2deg); }
+.b-loose.b-vine:hover, .b-loose.b-vine:focus-visible, .b-loose.b-vine:active { transform: rotate(2deg) translateY(-4px); }   /* 只是稍微提起來，不發光、不晃 */
+.b-loose.b-vine svg { transition: filter .2s ease; }
 /* 燈條被選到時：不像蠟筆那樣歪著翹起，而是整個直直抬起來、燈泡微微亮一下，並輕輕晃動 */
 .b-loose.b-lights:hover, .b-loose.b-lights:focus-visible, .b-loose.b-lights:active { transform: rotate(0deg) translateY(-7px) scale(1.05); }
 .b-loose.b-lights:hover svg, .b-loose.b-lights:focus-visible svg { filter: drop-shadow(0 0 7px rgba(255, 196, 60, .75)) brightness(1.06); animation: ltwig .9s ease-in-out infinite; transform-origin: 70% 30%; }
 .b-loose.b-lights svg { transition: filter .2s ease; }
 @keyframes ltwig { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(1.6deg); } 70% { transform: rotate(-1.6deg); } }
-@media (max-width: 560px) { .b-loose.b-lights { width: 118px; } }
+@media (max-width: 560px) { .b-loose.b-lights, .b-loose.b-vine { width: 118px; } }
 dialog#ltDlg { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; margin: 0 auto; width: min(340px, calc(100% - 24px)); max-height: 46vh; overflow: auto; padding: 0; border: 2px solid var(--ink); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 12px 40px rgba(0, 0, 0, .3); z-index: 7200; }
 @media (min-width: 700px) { dialog#ltDlg { left: auto; right: 16px; margin: 0; } }
 dialog#ltDlg[open] { animation: boxin .3s cubic-bezier(.2, 1.2, .3, 1); }
@@ -419,6 +458,7 @@ dialog#ltDlg.folded { overflow: hidden; }
 .lt-body { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; }
 .lt-main { align-self: stretch; padding: 10px; border: 2px solid var(--accent); border-radius: 12px; background: transparent; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
 .lt-main.on { background: var(--accent); color: var(--accent-ink); }
+#ltMain.on { background: transparent; color: var(--muted); border-color: var(--line); }   /* 放回盒子：不要比工具還醒目，避免誤觸 */
 .lt-row { display: flex; flex-direction: column; gap: 6px; }
 .lt-l { font-size: .85rem; color: var(--muted); }
 .lt-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -2292,8 +2332,12 @@ function penTile() {
   });
   const lights = el("button", "b-loose b-lights"); lights.type = "button";
   lights.setAttribute("aria-label", "燈條"); lights.title = "燈條";
-  lights.innerHTML = lightsIconSvg(lt.on); lights.addEventListener("click", openLights);
+  lights.innerHTML = lightsIconSvg(ltItems.bulb.lt.on); lights.addEventListener("click", () => openLights("bulb"));
   row.append(lights);
+  const vine = el("button", "b-loose b-vine"); vine.type = "button";
+  vine.setAttribute("aria-label", "藤蔓"); vine.title = "藤蔓";
+  vine.innerHTML = vineIconSvg(ltItems.vine.lt.on); vine.addEventListener("click", () => openLights("vine"));
+  row.append(vine);
   return row;
 }
 function takePen(tool) {
@@ -2684,7 +2728,7 @@ const LT_SHAPES = {
   mine: { name: "✎ 我自己畫！", d: LT_BULB, mine: 1 },
   dazzle: { name: "✦ 超炫倒裝燈泡（由 Claude 供應）", d: "M10 8.5a8 8 0 1 1 0 16a8 8 0 1 1 0-16z", wide: 1 }
 };
-const LT_DEF = { draw: null, on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, sway: true, swayAmp: 5, layerCard: "front", layerUi: "front", still: false, core: false, hot: false, pts: null, sags: null };
+const LT_DEF = { draw: null, on: false, theme: "warm", custom: "#ffb347", n: 14, mode: "twinkle", shape: "bulb", speed: 1, glow: 1, size: 22, kind: "bulb", vtheme: "green", leaf: "oval", sway: true, swayAmp: 5, swaySpeed: 1, wind: .7, windSpd: .4, veins: "on", deco: "none", decoN: 6, lq: {}, layerCard: "front", layerUi: "front", windDir: 1, still: false, core: false, hot: false, pts: null, sags: null, br: null, cl: [], an: [], sn: {}, ls: {}, snowR: 28, snowRate: 5, nid: 1, thick: 3 };
 const LT_THEMES = {
   warm: { name: "暖黃", c: ["#ffc95a", "#ffb347", "#ffd98a"] },
   rainbow: { name: "彩色", c: ["#ff5d6c", "#ffb13b", "#ffe14d", "#46d18a", "#4aa8ff", "#9b7bff"] },
@@ -2693,20 +2737,137 @@ const LT_THEMES = {
   xmas: { name: "紅綠金", c: ["#ff4d57", "#3ccf7a", "#ffd24a"] },
   custom: { name: "自訂", c: [] }
 };
+const LT_VTHEMES = {
+  green: { name: "綠葉", c: ["#3f9d4a", "#58b45a", "#2f7f3e", "#7bc86c"], s: "#4a5a34" },
+  autumn: { name: "秋葉", c: ["#d9642b", "#e8a32d", "#b8402a", "#cf8a2a"], s: "#6a4a2c" },
+  fresh: { name: "嫩綠", c: ["#9be08a", "#7fd47c", "#b9ea8e", "#63c08a"], s: "#5b7a45" },
+  dry: { name: "枯葉", c: ["#a98a52", "#8c6e3e", "#c1a46a", "#7a5f36"], s: "#5a4630" },
+  sakura: { name: "粉櫻", c: ["#ffb7c8", "#ff9fb6", "#ffd1dc", "#f58aa6"], s: "#6b4a44" },
+  wisteria: { name: "紫藤", c: ["#b79af0", "#9f7fe0", "#cdb8f7", "#8a6bd4"], s: "#5a4a40" }
+};
+const LT_LEAVES = {
+  oval: { name: "尖橢圓", d: "M0 0C.03 -.3 .45 -.42 1 0C.45 .42 .03 .3 0 0Z", w: .3 },
+  willow: { name: "細長", d: "M0 0C.2 -.14 .65 -.2 1 0C.65 .2 .2 .14 0 0Z", w: .16 },
+  round: { name: "圓", d: "M0 0C0 -.3 .2 -.5 .5 -.5C.82 -.5 .98 -.25 1 0C.98 .25 .82 .5 .5 .5C.2 .5 0 .3 0 0Z", w: .42 },
+  heart: { name: "愛心", d: "M0 0C-.08 -.22 -.02 -.5 .26 -.48C.62 -.46 .86 -.2 1 0C.86 .2 .62 .46 .26 .48C-.02 .5 -.08 .22 0 0Z", w: .3 },
+  maple: { name: "楓香", d: "", v: "", pet: .22 },
+  maple2: { name: "楓葉", d: "", v: "", pet: .3 },
+  saw: { name: "鋸齒", d: "", w: .24 },
+  ginkgo: { name: "銀杏", d: "", v: "", pet: .3 },
+  palm: { name: "掌葉", d: "", v: "" },
+  petal: { name: "楊葉", d: "M0 0C.1 -.36 .7 -.46 1 0C.7 .46 .1 .36 0 0Z", v: "M0 0L.8 0" }
+};
+/* 葉脈：主脈微微彎，兩側再分出短短的細脈 */
+function ltVeins(tips) {
+  const f = v => v.toFixed(3); let d = "M0 0L.9 0";
+  tips.forEach(([tx, ty]) => {
+    const L = Math.hypot(tx, ty), ux = tx / L, uy = ty / L, nx = -uy, ny = ux, bow = .03 * (ty >= 0 ? 1 : -1);
+    d += "M0 0Q" + f(tx * .5 + nx * bow) + " " + f(ty * .5 + ny * bow) + " " + f(tx * .9) + " " + f(ty * .9);
+    [.42, .68].forEach(u => {
+      const px = tx * .9 * u + nx * bow * 2 * u * (1 - u), py = ty * .9 * u + ny * bow * 2 * u * (1 - u), len = .13 * L * (1 - u * .4);
+      [-1, 1].forEach(sd => { const c = Math.cos(.7), sn = Math.sin(.7 * sd), dx = ux * c - uy * sn, dy = ux * sn + uy * c; d += "M" + f(px) + " " + f(py) + "L" + f(px + dx * len) + " " + f(py + dy * len); });
+    });
+  });
+  return d;
+}
+(() => {
+  /* 尖橢圓、細長、圓、鋸齒、楊葉：輪廓從真葉子壓平照片（一排葉子標本）抓出來、轉正 */
+  const chaikin = P => { let Q = P; for (let it = 0; it < 1; it++) { const R = []; Q.forEach((p, i) => { const n = Q[(i + 1) % Q.length]; R.push([.75 * p[0] + .25 * n[0], .75 * p[1] + .25 * n[1]], [.25 * p[0] + .75 * n[0], .25 * p[1] + .75 * n[1]]); }); Q = R; } return Q; };
+  const REAL = {"petal":[[0.0,0.005],[0.027,0.045],[0.029,0.073],[0.06,0.126],[0.099,0.259],[0.125,0.288],[0.131,0.326],[0.201,0.405],[0.24,0.413],[0.245,0.447],[0.366,0.44],[0.368,0.419],[0.431,0.367],[0.475,0.35],[0.49,0.325],[0.554,0.287],[0.583,0.25],[0.606,0.242],[0.635,0.206],[0.656,0.197],[0.674,0.162],[0.735,0.137],[0.78,0.086],[0.881,0.035],[0.981,0.029],[1.0,-0.0],[0.959,-0.046],[0.824,-0.114],[0.743,-0.185],[0.722,-0.191],[0.689,-0.223],[0.664,-0.229],[0.511,-0.365],[0.462,-0.369],[0.39,-0.416],[0.26,-0.443],[0.146,-0.391],[0.089,-0.239],[0.054,-0.195]],"oval":[[0.0,-0.0],[0.054,0.078],[0.058,0.111],[0.076,0.154],[0.099,0.186],[0.136,0.21],[0.16,0.236],[0.184,0.25],[0.229,0.252],[0.273,0.284],[0.328,0.297],[0.342,0.308],[0.377,0.309],[0.392,0.32],[0.51,0.326],[0.525,0.317],[0.56,0.318],[0.581,0.302],[0.627,0.289],[0.668,0.263],[0.714,0.255],[0.735,0.239],[0.755,0.237],[0.791,0.216],[0.807,0.192],[0.841,0.171],[0.889,0.108],[0.944,0.058],[0.968,0.046],[1.0,0.0],[0.991,-0.018],[0.939,-0.046],[0.915,-0.072],[0.871,-0.089],[0.858,-0.125],[0.833,-0.131],[0.773,-0.202],[0.756,-0.213],[0.726,-0.217],[0.708,-0.245],[0.653,-0.258],[0.619,-0.28],[0.594,-0.281],[0.572,-0.302],[0.547,-0.293],[0.484,-0.296],[0.469,-0.307],[0.412,-0.309],[0.366,-0.292],[0.341,-0.293],[0.305,-0.274],[0.249,-0.267],[0.223,-0.256],[0.197,-0.222],[0.176,-0.22],[0.148,-0.201],[0.126,-0.167],[0.039,-0.081],[0.021,-0.027]],"saw":[[0.0,-0.0],[0.003,0.015],[0.027,0.02],[0.047,0.036],[0.062,0.055],[0.104,0.082],[0.119,0.096],[0.156,0.116],[0.164,0.128],[0.179,0.133],[0.215,0.17],[0.239,0.213],[0.247,0.214],[0.255,0.226],[0.269,0.197],[0.296,0.184],[0.379,0.209],[0.404,0.211],[0.419,0.217],[0.428,0.215],[0.481,0.234],[0.492,0.233],[0.506,0.245],[0.529,0.253],[0.561,0.287],[0.576,0.289],[0.579,0.294],[0.599,0.304],[0.606,0.314],[0.62,0.308],[0.621,0.239],[0.63,0.22],[0.638,0.211],[0.682,0.189],[0.698,0.188],[0.741,0.173],[0.765,0.173],[0.773,0.169],[0.787,0.172],[0.799,0.168],[0.824,0.169],[0.834,0.174],[0.872,0.179],[0.884,0.175],[0.867,0.136],[0.848,0.109],[0.846,0.095],[0.851,0.081],[0.876,0.063],[1.0,-0.0],[0.996,-0.008],[0.971,-0.019],[0.968,-0.025],[0.916,-0.051],[0.905,-0.053],[0.885,-0.069],[0.874,-0.09],[0.877,-0.118],[0.9,-0.154],[0.901,-0.161],[0.917,-0.182],[0.916,-0.188],[0.909,-0.192],[0.867,-0.19],[0.855,-0.194],[0.841,-0.189],[0.803,-0.193],[0.792,-0.19],[0.71,-0.204],[0.689,-0.212],[0.676,-0.247],[0.68,-0.277],[0.687,-0.293],[0.684,-0.299],[0.69,-0.314],[0.681,-0.326],[0.676,-0.328],[0.67,-0.321],[0.643,-0.307],[0.633,-0.294],[0.599,-0.27],[0.529,-0.234],[0.521,-0.235],[0.486,-0.224],[0.475,-0.226],[0.4,-0.197],[0.393,-0.198],[0.375,-0.191],[0.352,-0.197],[0.334,-0.228],[0.326,-0.229],[0.319,-0.211],[0.305,-0.204],[0.298,-0.191],[0.269,-0.166],[0.233,-0.143],[0.134,-0.092],[0.077,-0.052],[0.061,-0.031],[0.017,-0.009],[0.009,-0.012],[0.003,-0.009]],"willow":[[0.0,-0.006],[-0.0,0.008],[0.014,0.023],[0.072,0.024],[0.183,0.054],[0.302,0.078],[0.435,0.095],[0.601,0.098],[0.728,0.086],[0.84,0.062],[0.971,0.021],[0.993,0.011],[1.0,-0.0],[0.982,-0.011],[0.964,-0.011],[0.943,-0.023],[0.892,-0.031],[0.835,-0.05],[0.655,-0.085],[0.28,-0.092],[0.164,-0.072],[0.153,-0.065],[0.127,-0.062],[0.109,-0.052],[0.069,-0.041],[0.029,-0.02],[0.011,-0.017]],"spoon":[[0.0,0.047],[0.018,0.056],[0.018,0.065],[0.032,0.078],[0.111,0.099],[0.156,0.121],[0.391,0.208],[0.453,0.225],[0.564,0.242],[0.67,0.241],[0.727,0.232],[0.798,0.209],[0.86,0.178],[0.913,0.138],[0.956,0.093],[0.991,0.035],[1.0,-0.0],[0.991,-0.04],[0.977,-0.062],[0.919,-0.119],[0.844,-0.163],[0.777,-0.184],[0.437,-0.182],[0.393,-0.173],[0.379,-0.164],[0.353,-0.163],[0.331,-0.15],[0.295,-0.145],[0.287,-0.136],[0.269,-0.136],[0.26,-0.127],[0.22,-0.118],[0.194,-0.105],[0.176,-0.105],[0.137,-0.087],[0.114,-0.086],[0.079,-0.068],[0.057,-0.068],[-0.0,-0.05]],"lobe":[[-0.001,0.024],[0.05,0.029],[0.068,0.037],[0.09,0.06],[0.1,0.082],[0.128,0.112],[0.157,0.128],[0.169,0.117],[0.166,0.077],[0.181,0.073],[0.209,0.1],[0.24,0.181],[0.254,0.197],[0.276,0.205],[0.291,0.198],[0.305,0.216],[0.341,0.236],[0.362,0.24],[0.37,0.229],[0.371,0.2],[0.364,0.189],[0.365,0.174],[0.376,0.164],[0.355,0.13],[0.326,0.104],[0.327,0.089],[0.334,0.082],[0.371,0.087],[0.4,0.106],[0.425,0.129],[0.456,0.185],[0.495,0.222],[0.517,0.23],[0.528,0.22],[0.529,0.201],[0.54,0.194],[0.575,0.229],[0.608,0.241],[0.619,0.223],[0.648,0.234],[0.685,0.236],[0.7,0.229],[0.7,0.214],[0.687,0.184],[0.658,0.154],[0.663,0.132],[0.645,0.121],[0.638,0.11],[0.587,0.09],[0.58,0.078],[0.588,0.071],[0.624,0.073],[0.678,0.093],[0.721,0.127],[0.747,0.139],[0.761,0.139],[0.769,0.128],[0.791,0.136],[0.827,0.137],[0.838,0.131],[0.839,0.123],[0.825,0.093],[0.804,0.074],[0.808,0.064],[0.833,0.064],[0.873,0.077],[0.91,0.074],[0.925,0.067],[0.918,0.052],[0.922,0.042],[0.936,0.042],[0.966,0.032],[1.0,-0.0],[0.943,-0.046],[0.906,-0.054],[0.903,-0.065],[0.907,-0.072],[0.889,-0.088],[0.853,-0.089],[0.835,-0.097],[0.783,-0.08],[0.768,-0.08],[0.765,-0.088],[0.791,-0.109],[0.806,-0.134],[0.807,-0.149],[0.796,-0.16],[0.782,-0.164],[0.745,-0.162],[0.72,-0.17],[0.701,-0.159],[0.69,-0.16],[0.665,-0.175],[0.624,-0.155],[0.582,-0.116],[0.545,-0.091],[0.527,-0.092],[0.523,-0.099],[0.564,-0.123],[0.583,-0.141],[0.573,-0.163],[0.592,-0.181],[0.604,-0.214],[0.604,-0.228],[0.597,-0.236],[0.564,-0.241],[0.527,-0.231],[0.52,-0.224],[0.509,-0.224],[0.502,-0.232],[0.487,-0.228],[0.449,-0.193],[0.435,-0.201],[0.431,-0.208],[0.409,-0.205],[0.383,-0.18],[0.348,-0.127],[0.311,-0.095],[0.303,-0.095],[0.3,-0.102],[0.322,-0.12],[0.327,-0.142],[0.316,-0.15],[0.325,-0.19],[0.318,-0.204],[0.307,-0.212],[0.285,-0.213],[0.252,-0.199],[0.225,-0.174],[0.2,-0.179],[0.177,-0.165],[0.165,-0.129],[0.158,-0.121],[0.157,-0.11],[0.138,-0.085],[0.124,-0.086],[0.109,-0.097],[0.091,-0.094],[0.049,-0.044],[0.019,-0.027],[0.001,-0.024]],"round":[[-0.002,-0.11],[0.002,0.113],[0.049,0.215],[0.09,0.272],[0.194,0.362],[0.222,0.373],[0.228,0.384],[0.245,0.384],[0.274,0.406],[0.366,0.439],[0.446,0.455],[0.538,0.46],[0.658,0.441],[0.743,0.411],[0.817,0.37],[0.918,0.277],[0.957,0.219],[0.991,0.139],[1.001,0.07],[0.989,0.059],[0.943,0.037],[0.806,0.022],[0.794,0.01],[0.8,-0.001],[0.966,-0.015],[1.0,-0.033],[0.987,-0.124],[0.946,-0.209],[0.905,-0.266],[0.806,-0.356],[0.732,-0.395],[0.634,-0.427],[0.554,-0.438],[0.428,-0.436],[0.331,-0.417],[0.24,-0.382],[0.133,-0.317],[0.087,-0.277],[0.02,-0.179]]}, RW = {"saw": 0.33, "willow": 0.1, "round": 0.46, "spoon": 0.24, "lobe": 0.24, "petal": 0.43, "oval": 0.33};
+  Object.keys(REAL).forEach(k => { const L = LT_LEAVES[k] || (LT_LEAVES[k] = { name: k === "spoon" ? "匙形" : "裂葉" }); L.d = "M0 0" + (k === "oval" || k === "petal" ? chaikin(REAL[k]) : REAL[k]).map(q => "L" + q[0].toFixed(3) + " " + q[1].toFixed(3)).join("") + "Z"; L.w = RW[k]; L.v = null; });
+  { /* 楓香：輪廓是用程式從參考圖（橘色楓葉照片）把葉子的邊抓出來、轉正後直接用，所以曲度和鋸齒跟圖一樣 */
+    const f = v => v.toFixed(3), V = [[-0.036, 0.027], [-0.062, 0.125], [-0.062, 0.259], [0.018, 0.42], [0.062, 0.429], [0.089, 0.375], [0.089, 0.339], [0.116, 0.321], [0.17, 0.42], [0.205, 0.438], [0.277, 0.509], [0.321, 0.509], [0.527, 0.598], [0.536, 0.554], [0.491, 0.482], [0.482, 0.393], [0.375, 0.188], [0.393, 0.17], [0.527, 0.17], [0.589, 0.161], [0.634, 0.134], [0.679, 0.134], [0.723, 0.089], [0.759, 0.08], [0.804, 0.027], [0.848, 0.018], [0.866, 0], [0.929, 0], [0.946, -0.036], [0.929, -0.062], [0.839, -0.089], [0.759, -0.152], [0.67, -0.179], [0.634, -0.214], [0.5, -0.241], [0.384, -0.232], [0.366, -0.25], [0.429, -0.42], [0.446, -0.509], [0.482, -0.562], [0.473, -0.589], [0.446, -0.598], [0.277, -0.545], [0.179, -0.473], [0.08, -0.348], [0.054, -0.366], [0.009, -0.446], [-0.009, -0.446], [-0.08, -0.321], [-0.08, -0.205], [-0.036, -0.089], [-0.045, -0.036]];
+    LT_LEAVES.maple.d = "M0 0" + V.map(q => "L" + f(q[0]) + " " + f(q[1])).join("") + "Z";
+    LT_LEAVES.maple.v = ltVeins([[.9, 0], [.5, .55], [.46, -.55], [.05, .4], [0, -.4]]);
+  }
+  { /* 楓葉（糖楓）：輪廓同樣是用程式從參考圖抓出來、轉正的（圖是歪的，主脈朝左上） */
+    const f = v => v.toFixed(3), V = [[-0.01,-0.009],[0.0,0.029],[-0.007,0.059],[-0.092,0.227],[-0.036,0.233],[-0.013,0.253],[-0.006,0.349],[-0.021,0.408],[0.002,0.414],[0.027,0.44],[0.032,0.497],[0.06,0.565],[0.061,0.617],[0.073,0.62],[0.14,0.497],[0.195,0.455],[0.223,0.461],[0.281,0.518],[0.305,0.528],[0.34,0.58],[0.353,0.628],[0.369,0.617],[0.374,0.595],[0.411,0.552],[0.434,0.542],[0.483,0.553],[0.528,0.592],[0.557,0.559],[0.591,0.549],[0.635,0.547],[0.674,0.566],[0.68,0.55],[0.662,0.505],[0.656,0.457],[0.663,0.441],[0.654,0.405],[0.681,0.37],[0.682,0.356],[0.622,0.301],[0.585,0.243],[0.585,0.218],[0.607,0.205],[0.742,0.195],[0.838,0.206],[0.846,0.192],[0.833,0.165],[0.831,0.135],[0.846,0.108],[0.895,0.082],[0.924,0.035],[0.95,0.014],[0.992,-0.001],[1.0,-0.019],[0.962,-0.03],[0.928,-0.056],[0.92,-0.077],[0.897,-0.083],[0.859,-0.119],[0.85,-0.171],[0.865,-0.197],[0.862,-0.214],[0.758,-0.203],[0.723,-0.212],[0.671,-0.207],[0.631,-0.223],[0.6,-0.254],[0.6,-0.283],[0.63,-0.343],[0.668,-0.383],[0.657,-0.403],[0.656,-0.44],[0.669,-0.505],[0.685,-0.531],[0.68,-0.542],[0.602,-0.527],[0.58,-0.531],[0.553,-0.551],[0.494,-0.519],[0.435,-0.552],[0.416,-0.601],[0.404,-0.604],[0.308,-0.485],[0.268,-0.459],[0.229,-0.46],[0.201,-0.498],[0.192,-0.539],[0.156,-0.613],[0.152,-0.642],[0.14,-0.645],[0.103,-0.569],[0.039,-0.483],[0.009,-0.477],[-0.015,-0.483],[-0.022,-0.475],[-0.005,-0.373],[-0.013,-0.297],[-0.035,-0.28],[-0.096,-0.293],[-0.113,-0.282],[-0.057,-0.18],[-0.036,-0.104],[-0.0,-0.029]];
+    LT_LEAVES.maple2.d = "M0 0" + V.map(q => "L" + f(q[0]) + " " + f(q[1])).join("") + "Z";
+    LT_LEAVES.maple2.v = ltVeins([[.95, 0], [.64, .5], [.64, -.5], [.15, .58], [.15, -.6]]);
+  }
+  { /* 掌葉（七片細長尖葉，邊緣有小鋸齒） */
+    const c = .2, pt = (a, r) => { const q = a * Math.PI / 180; return (c + r * Math.cos(q)).toFixed(3) + " " + (r * Math.sin(q)).toFixed(3); };
+    const tips = [[-90, .3], [-60, .5], [-30, .7], [0, .8], [30, .7], [60, .5], [90, .3]], seq = [[-140, .08]];
+    tips.forEach(([a, r], k) => { if (k) seq.push([(tips[k - 1][0] + a) / 2, .17]); seq.push([a - 8, r * .5], [a - 4, r * .72], [a, r], [a + 4, r * .72], [a + 8, r * .5]); }); seq.push([140, .08]);
+    LT_LEAVES.palm.d = "M0 0" + seq.map(([a, r]) => "L" + pt(a, r)).join("") + "Z";
+    LT_LEAVES.palm.v = "M0 0L" + c + " 0" + tips.map(([a, r]) => "M" + c + " 0L" + pt(a, r * .85)).join("");
+  }
+  { /* 銀杏：輪廓照參考圖描的點（葉柄在左邊、缺口在右邊）：側邊從葉柄直直張開，最寬在外圈偏下，兩個圓裂片中間一個 V 形缺口 */
+    const f = v => v.toFixed(3), half = [[.3, -.67], [.36, -.79], [.45, -.86], [.52, -.84], [.62, -.79], [.72, -.7], [.8, -.6], [.88, -.5], [.95, -.36], [1, -.22], [1.01, -.12], [.9, -.05], [.66, 0]];
+    const all = half.concat(half.slice(0, -1).reverse().map(q => [q[0], -q[1]])), n = all.length;
+    let d = "M0 0L" + f(all[0][0]) + " " + f(all[0][1]);
+    for (let k = 0; k < n - 1; k++) {
+      const p0 = all[Math.max(0, k - 1)], p1 = all[k], p2 = all[k + 1], p3 = all[Math.min(n - 1, k + 2)], sharp = k === half.length - 2 || k === half.length - 1;
+      const c1 = sharp ? p1 : [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = sharp ? p2 : [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += "C" + f(c1[0]) + " " + f(c1[1]) + " " + f(c2[0]) + " " + f(c2[1]) + " " + f(p2[0]) + " " + f(p2[1]);
+    }
+    LT_LEAVES.ginkgo.d = d + "Z";
+    LT_LEAVES.ginkgo.v = [3, 4, 5, 6, 7, 8, 9, 10].map(k => "M0 0L" + f(all[k][0] * .9) + " " + f(all[k][1] * .9) + "M0 0L" + f(all[k][0] * .9) + " " + f(-all[k][1] * .9)).join("");
+  }
+  const f = v => v.toFixed(3), N = 9, up = [], lo = [];
+  for (let i = 0; i <= N * 2; i++) { const x = .06 + .9 * i / (N * 2), h = .26 * Math.pow(Math.sin(Math.PI * Math.min(1, x * 1.02)), .7) * (i % 2 ? .78 : 1); up.push([x, h]); }
+  let d = "M0 0"; up.forEach(([x, h]) => { d += "L" + f(x) + " " + f(-h); }); d += "L1 0";
+  for (let i = up.length - 1; i >= 0; i--) d += "L" + f(up[i][0]) + " " + f(up[i][1]); if (!LT_LEAVES.saw.d) LT_LEAVES.saw.d = d + "Z";
+  Object.values(LT_LEAVES).forEach(l => {
+    if (l.v != null) return;
+    let v = "M0 0L.92 0";
+    for (let i = 0; i < 4; i++) { const x = .14 + .19 * i, ex = Math.min(.95, x + .15), ey = l.w * Math.sin(Math.PI * ex) * .8; v += "M" + f(x) + " 0L" + f(ex) + " " + f(-ey) + "M" + f(x) + " 0L" + f(ex) + " " + f(ey); }
+    l.v = v;
+  });
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "svg"); g.setAttribute("width", "0"); g.setAttribute("height", "0"); g.style.cssText = "position:absolute;pointer-events:none";
+  g.innerHTML = '<defs><clipPath id="ltHalf" clipPathUnits="objectBoundingBox"><rect x="0" y=".5" width="1" height=".5"/></clipPath><clipPath id="ltTip" clipPathUnits="objectBoundingBox"><rect x=".52" y="0" width=".5" height="1"/></clipPath>'+[1,2,3,4,5].map(k=>'<clipPath id="ltSn'+k+'" clipPathUnits="objectBoundingBox"><rect x="'+(1-k/5-.02)+'" y="-.2" width="1.2" height="1.4"/></clipPath>').join("")+'</defs>'; document.body.append(g);
+})();
+const LT_MODE_IC = {
+  steady: '<svg class="lt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>',
+  twinkle: '<svg class="lt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z" fill="currentColor"/></svg>',
+  chase: '<svg class="lt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4.5" cy="12" r="2" fill="currentColor" opacity=".35"/><circle cx="11" cy="12" r="2.6" fill="currentColor" opacity=".65"/><circle cx="19" cy="12" r="3.4" fill="currentColor"/></svg>',
+  breathe: '<svg class="lt-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".5"/><circle cx="12" cy="12" r="4.5" fill="currentColor"/></svg>',
+  random: '<svg class="lt-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/><circle cx="15" cy="9" r="1.6" fill="currentColor"/><circle cx="9" cy="15" r="1.6" fill="currentColor"/></svg>'
+};
 const LT_MODES = { steady: "恆亮", twinkle: "輪流閃", chase: "跑馬燈", breathe: "呼吸", random: "隨機" };
-let lt = { ...LT_DEF };
-try { const v = JSON.parse(localStorage.getItem("toolHubLights")); if (v && typeof v === "object") lt = { ...LT_DEF, ...v }; if (v.layer === "back") { lt.layerCard = lt.layerUi = "back"; } delete lt.layer; } catch (e) {}
-if (!LT_SHAPES[lt.shape]) lt.shape = "bulb";
-function saveLights() { try { localStorage.setItem("toolHubLights", JSON.stringify(lt)); } catch (e) {} }
-const ltLayer = document.createElement("div"); ltLayer.className = "ltlayer"; ltLayer.hidden = true; document.body.append(ltLayer);
+/* 燈條和藤蔓是兩個各自獨立的東西：各有自己的設定、釘子、圖層，可以同時掛 */
+const LT_KEYS = { bulb: "toolHubLights", vine: "toolHubVine" };
+function ltLoad(kind) {
+  const o = { ...LT_DEF, kind }; if (kind === "vine") o.n = 45;
+  try {
+    let v = JSON.parse(localStorage.getItem(LT_KEYS[kind]));
+    if (kind === "bulb" && v && v.kind === "vine") { try { if (!localStorage.getItem(LT_KEYS.vine)) localStorage.setItem(LT_KEYS.vine, JSON.stringify(v)); } catch (e) {} v = null; }
+    if (v && typeof v === "object") { Object.assign(o, v); if (v.layer === "back") o.layerCard = o.layerUi = "back"; }
+  } catch (e) {}
+  delete o.layer; delete o.alt; o.kind = kind;
+  if (kind === "vine") {
+    if (!Array.isArray(o.br)) {          /* 舊的釘子式藤蔓：轉成一條畫好的藤 */
+      o.br = [];
+      if (Array.isArray(o.pts) && o.pts.length >= 2 && Array.isArray(o.sags)) {
+        const W = Math.max(200, document.documentElement.clientWidth), p = [];
+        for (let k = 0; k < o.pts.length - 1; k++) {
+          const x0 = o.pts[k][0] * W, y0 = o.pts[k][1], x1 = o.pts[k + 1][0] * W, y1 = o.pts[k + 1][1], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + 2 * (o.sags[k] || 0);
+          const M = Math.max(8, Math.ceil((Math.hypot(x1 - x0, y1 - y0) + 2 * Math.abs(o.sags[k] || 0)) / 5));
+          for (let i = k ? 1 : 0; i <= M; i++) { const t = i / M, u = 1 - t; p.push([(u * u * x0 + 2 * u * t * cx + t * t * x1) / W, u * u * y0 + 2 * u * t * cy + t * t * y1]); }
+        }
+        if (p.length > 2) o.br.push({ id: 1, from: null, p, cut: false });
+      }
+    }
+    delete o.pts; delete o.sags; o.cl = Array.isArray(o.cl) ? o.cl.slice() : []; o.an = Array.isArray(o.an) ? o.an.map(a => ({ id: a.id, i: a.i })) : []; o.lq = o.lq && typeof o.lq === "object" && !Array.isArray(o.lq) ? { ...o.lq } : {}; o.sn = o.sn && typeof o.sn === "object" && !Array.isArray(o.sn) ? { ...o.sn } : {}; o.ls = o.ls && typeof o.ls === "object" && !Array.isArray(o.ls) ? { ...o.ls } : {};
+    o.nid = Math.max(+o.nid || 1, ...o.br.map(b => b.id + 1)); if (!(o.thick >= 1)) o.thick = 3;
+  }
+  if (!LT_SHAPES[o.shape]) o.shape = "bulb"; if (!LT_VTHEMES[o.vtheme]) o.vtheme = "green"; if (!LT_LEAVES[o.leaf]) o.leaf = "oval";
+  return o;
+}
+const ltMk = () => { const e = document.createElement("div"); e.className = "ltlayer"; e.hidden = true; document.body.append(e); return e; };
+const ltItems = { bulb: { lt: ltLoad("bulb"), layer: ltMk(), key: "", was: null }, vine: { lt: ltLoad("vine"), layer: ltMk(), key: "", was: null } };
+let ltCur = "bulb", ltBase = "bulb", lt = ltItems.bulb.lt, ltLayer = ltItems.bulb.layer, ltKey = "", ltWasOn = null;
+function ltBind(id) { if (id === ltCur) return; const o = ltItems[ltCur]; o.key = ltKey; o.was = ltWasOn; const n = ltItems[id]; ltCur = id; lt = n.lt; ltLayer = n.layer; ltKey = n.key; ltWasOn = n.was; }
+function ltWith(id, fn) { const prev = ltCur; ltBind(id); try { fn(); } finally { ltBind(prev); } }
+function ltSave(V) { try { localStorage.setItem(LT_KEYS[V.kind], JSON.stringify(V)); } catch (e) {} }
+function saveLights() { ltSave(lt); }
 const ltEd = document.createElement("div"); ltEd.className = "lted"; ltEd.hidden = true; document.body.append(ltEd);
-let ltKey = "";
 const ltW = () => Math.max(200, document.documentElement.clientWidth);
-function ltColors() { if (lt.theme !== "custom") return LT_THEMES[lt.theme].c; ltCustEnsure(); return lt.customs; }
+function ltColors() { if (lt.kind === "vine") return LT_VTHEMES[lt.vtheme].c; if (lt.theme !== "custom") return LT_THEMES[lt.theme].c; ltCustEnsure(); return lt.customs; }
 function ltCustEnsure() { if (!Array.isArray(lt.customs) || !lt.customs.length) lt.customs = [lt.custom || "#ffb347"]; }
 /* 釘子的位置（x 用整頁寬度的比例、y 用頁面上的高度）與每一段線的下垂量；第一次先掛在卡片區上緣 */
 function ltEnsure() {
-  if (!Array.isArray(lt.pts) || lt.pts.length < 2) { const gt = Math.round(pageRect($("grid")).t); lt.pts = [[.03, gt], [.5, gt], [.97, gt]]; lt.sags = [56, 56]; }
+  if (!Array.isArray(lt.pts) || lt.pts.length < 2) { const gt = Math.round(pageRect($("grid")).t) + (lt.kind === "vine" ? 36 : 0); lt.pts = [[.03, gt], [.5, gt], [.97, gt]]; lt.sags = lt.kind === "vine" ? [90, 90] : [56, 56]; }
   if (!Array.isArray(lt.sags)) lt.sags = [];
   while (lt.sags.length < lt.pts.length - 1) lt.sags.push(56);
   lt.sags.length = lt.pts.length - 1;
@@ -2729,20 +2890,549 @@ function ltBulbSvg(cls) {
 }
 const ltRand = (j, k) => { const x = Math.sin(j * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 /* 拿出來：電線從上面被拉下來晃一下，燈泡從插頭那一端開始一顆一顆亮起；收起來：整串往上收走。跟拿蠟筆（滾出來）不一樣 */
-let ltOut = null;
-function ltOutroCancel() { if (ltOut) { ltOut.cancel(); ltOut = null; } }
+function ltOutroCancel() { if (ltLayer._out) { ltLayer._out.cancel(); ltLayer._out = null; } }
 function ltIntro() {
   ltLayer.animate([{ transform: "translateY(-70px)", opacity: 0 }, { transform: "translateY(9px)", opacity: 1, offset: .62 }, { transform: "translateY(-3px)", offset: .82 }, { transform: "translateY(0)", opacity: 1 }], { duration: 760, easing: "ease-out" });
   const bs = [...ltLayer.querySelectorAll(".lb")], n = bs.length;
-  bs.forEach((b, j) => b.animate([{ opacity: 0, filter: "brightness(2.6)" }, { opacity: 1, filter: "brightness(2.2)", offset: .35 }, { opacity: 1, filter: "brightness(1)" }], { duration: 520, delay: 420 + j * Math.min(90, 1400 / n), easing: "ease-out", fill: "backwards" }));
+  bs.forEach((b, j) => lt.kind === "vine" ? b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: j * Math.min(40, 900 / n), fill: "backwards" }) : b.animate([{ opacity: 0, filter: "brightness(2.6)" }, { opacity: 1, filter: "brightness(2.2)", offset: .35 }, { opacity: 1, filter: "brightness(1)" }], { duration: 520, delay: 420 + j * Math.min(90, 1400 / n), easing: "ease-out", fill: "backwards" }));
 }
 function ltOutro() {
   ltLayer.hidden = false;
-  ltOut = ltLayer.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(8px)", opacity: 1, offset: .2 }, { transform: "translateY(-80px)", opacity: 0 }], { duration: 460, easing: "ease-in", fill: "forwards" });
-  ltOut.onfinish = () => { if (!lt.on) ltLayer.hidden = true; ltOutroCancel(); };
+  const L = ltLayer, me = lt;
+  const an = L._out = ltLayer.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(8px)", opacity: 1, offset: .2 }, { transform: "translateY(-80px)", opacity: 0 }], { duration: 460, easing: "ease-in", fill: "forwards" });
+  an.onfinish = () => { if (!me.on) L.hidden = true; an.cancel(); if (L._out === an) L._out = null; };   /* 一定要取消，不然停在「透明」那一格，下次拿出來就看不到 */
 }
-let ltWasOn = null;
+/* 藤蔓：主藤是帶小彎折的線，葉子沿著藤左右交錯長出來，方向順著藤走，大小角度各有一點隨機 */
+function ltShade(hex, f) { const n = parseInt(hex.slice(1), 16); const c = k => Math.max(0, Math.min(255, Math.round(((n >> k) & 255) * f))); return "rgb(" + c(16) + "," + c(8) + "," + c(0) + ")"; }
+/* 前後順序：卡片、介面（搜尋按鈕）、兩條燈各有自己的 z-index；兩條燈各自記得自己要在誰的前面或後面 */
+function ltZ() {
+  const on = Object.values(ltItems).filter(i => i.lt.on).map(i => i.lt);
+  const cb = on.some(o => o.layerCard === "back"), ub = on.some(o => o.layerUi === "back");
+  const wantCU = on.some(o => o.layerCard === "front" && o.layerUi === "back") && !on.some(o => o.layerCard === "back" && o.layerUi === "front");
+  const gC = wantCU ? 4100 : 4200, gU = wantCU ? 4200 : 4100;
+  document.body.classList.toggle("ltzc", cb); document.body.classList.toggle("ltzu", ub);
+  document.body.style.setProperty("--zc", gC); document.body.style.setProperty("--zu", gU);
+  Object.values(ltItems).forEach(it => {
+    const cf = it.lt.layerCard !== "back", uf = it.lt.layerUi !== "back";
+    let z = 4300;
+    if (!cf && !uf) z = 4000;
+    else if (cf && !uf) z = gC < gU ? 4150 : 4300;
+    else if (!cf && uf) z = gU < gC ? 4150 : 4300;
+    it.layer.style.zIndex = z;
+  });
+}
+/* ===== 藤蔓：自己畫路線，葉子跟著長，剪刀修剪 ===== */
+const LT_STEP = 5;
+const ltVTouch = V => { V._v = (V._v || 0) + 1; };
+let ltFall = false, ltLeafData = new Map(), ltGhostData = new Map();
+const ltWob = (s, seed) => 3.4 * Math.sin(s * .045 + seed) + 1.8 * Math.sin(s * .12 + seed * 1.7);
+/* 把手畫的點磨順、等距重取點，再加一點自己的彎折（接在原本藤後面時從 s0 接著算，所以接縫不會跳） */
+function ltProc(raw, s0, seed) {
+  if (raw.length < 2) return raw.map(p => p.slice());
+  let a = raw.map(p => p.slice());
+  for (let it = 0; it < 3 && a.length > 2; it++) { const c = a.map(p => p.slice()); for (let i = 1; i < a.length - 1; i++) { c[i][0] = (a[i - 1][0] + 2 * a[i][0] + a[i + 1][0]) / 4; c[i][1] = (a[i - 1][1] + 2 * a[i][1] + a[i + 1][1]) / 4; } a = c; }
+  const out = [a[0].slice()]; let carry = 0;
+  for (let i = 1; i < a.length; i++) {
+    const [x0, y0] = a[i - 1], [x1, y1] = a[i], L = Math.hypot(x1 - x0, y1 - y0); if (!L) continue;
+    let d = LT_STEP - carry; while (d <= L) { out.push([x0 + (x1 - x0) * d / L, y0 + (y1 - y0) * d / L]); d += LT_STEP; } carry = L - (d - LT_STEP);
+  }
+  const w0 = ltWob(s0, seed);
+  return out.map((p, i) => {
+    const q = out[Math.max(0, i - 1)], r = out[Math.min(out.length - 1, i + 1)]; let tx = r[0] - q[0], ty = r[1] - q[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+    const o = ltWob(s0 + i * LT_STEP, seed) - w0; return [p[0] - ty * o, p[1] + tx * o];
+  });
+}
+const ltGeoCache = new WeakMap();
+/* 一根枝的形狀和葉子：算一次就記起來，只有這根枝改了才重算（生長的時候才不會卡） */
+/* 分枝愈分愈細：主藤 1，分出去的枝 .6，再分 .42，再分 .3 */
+function ltDepth(V, b) { let d = 0, x = b; while (x && x.from && d < 6) { x = V.br.find(o => o.id === x.from.id); d++; } return d; }
+const LT_DT = [1, .6, .42, .3], LT_DL = [1, .9, .78, .66];
+function ltBrGeo(b, V, W, c) {
+  const dep = Math.min(3, ltDepth(V, b));
+  const pre = b.id + ":", lqs = Object.keys(V.lq || {}).filter(k => k.startsWith(pre)).map(k => k + "=" + V.lq[k]).join(), cls = (V.cl || []).filter(k => k.startsWith(pre)).join();
+  const e = b.p[b.p.length - 1], sig = [b.p.length, e ? e[0].toFixed(4) + "," + e[1].toFixed(1) : "", W, c.size, c.n, V.vtheme, cls, lqs, b.tw ? 1 : 0, dep, V.deco, V.decoN].join("|");
+  const old = ltGeoCache.get(b); if (old && old.sig === sig) return old;
+  const P = b.p.map(([fx, y]) => [fx * W, y]), cum = [0], leaves = [], ghosts = [], cl = new Set(V.cl || []), lq = V.lq || {};
+  for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const len = cum[cum.length - 1], spb = b.tw ? c.sp * .6 : c.sp, lag = b.tw ? 35 : 0; let ii = 0;
+  if (P.length >= 2) for (let k = 1, s0 = spb * .6; s0 < len - lag; k++, s0 += spb) {
+    while (ii < P.length - 2 && cum[ii + 1] < s0) ii++;
+    const key = b.id + ":" + k, gone = cl.has(key);
+    const t = (s0 - cum[ii]) / ((cum[ii + 1] - cum[ii]) || 1), x = P[ii][0] + (P[ii + 1][0] - P[ii][0]) * t, y = P[ii][1] + (P[ii + 1][1] - P[ii][1]) * t;
+    const a = P[Math.max(0, ii - 1)], cc = P[Math.min(P.length - 1, ii + 2)], ang = Math.atan2(cc[1] - a[1], cc[0] - a[0]) * 180 / Math.PI;
+    const sd = b.id * 31 + k, r1 = ltRand(sd, 1), r2 = ltRand(sd, 2), r3 = ltRand(sd, 3), up = k % 3 === 0, delta = up ? 30 + r1 * 30 : 55 + r1 * 40;
+    let rot = ang + delta; if ((Math.sin(rot * Math.PI / 180) > 0) === up) rot = ang - delta;
+    rot += (r2 - .5) * 12;
+    const rem = len - s0, tf = (rem < 110 ? .45 + .55 * rem / 110 : 1) * (b.tw ? .8 : LT_DL[dep]), L = Math.max(4, c.L0 * (.75 + r2 * .5) * tf), rr = rot * Math.PI / 180, ratio = lq[key] != null ? lq[key] : 1;
+    const hex = c.cols[Math.floor(r3 * c.cols.length) % c.cols.length], f = .85 + ltRand(sd, 4) * .3;
+    (gone ? ghosts : leaves).push({ key, x, y, rot, L, ratio, mx: x + Math.cos(rr) * L * ratio / 2, my: y + Math.sin(rr) * L * ratio / 2, col: ltShade(hex, f), dk: ltShade(hex, f * .68), ii, tt: t, ph1: ltRand(sd, 5) * 6.28, ph2: ltRand(sd, 6) * 6.28, ph3: ltRand(sd, 7) * 6.28, sl: 1 / (.7 + L / 40) });
+  }
+  const decos = [];
+  if (false) {
+    const N = clamp(+V.decoN || 6, 1, 30), sp = Math.max(9, Math.min(170, 340 / N)); let jj = 0;
+    for (let k = 1, s0 = sp * .7; s0 < len - lag; k++, s0 += sp * (.8 + ltRand(b.id * 7 + k, 11) * .4)) {
+      while (jj < P.length - 2 && cum[jj + 1] < s0) jj++;
+      const t = (s0 - cum[jj]) / ((cum[jj + 1] - cum[jj]) || 1), x = P[jj][0] + (P[jj + 1][0] - P[jj][0]) * t, y = P[jj][1] + (P[jj + 1][1] - P[jj][1]) * t;
+      const a0 = P[Math.max(0, jj - 1)], c0 = P[Math.min(P.length - 1, jj + 2)], ang = Math.atan2(c0[1] - a0[1], c0[0] - a0[0]), sd = b.id * 53 + k, r1 = ltRand(sd, 21), r2 = ltRand(sd, 22), r3 = ltRand(sd, 23), side = k % 2 ? 1 : -1;
+      const d = { key: "d" + b.id + ":" + k, kind: V.deco, ii: jj, tt: t, x, y, ph: r2 * 6.28, sl: .8 + r1 * .6 };
+      if (V.deco === "flower") { d.u = clamp(c.L0 * .3, 5, 13) * (.85 + r1 * .3); const off = 2 + r3 * 5 + d.u * .4; d.x += -Math.sin(ang) * off * side; d.y += Math.cos(ang) * off * side; d.col = ["#ff8fb8", "#ffffff", "#b394ff", "#ffd24d", "#ff9a62"][Math.floor(r3 * 5) % 5]; d.rot = r2 * 72; }
+      else if (V.deco === "fruit") { d.u = clamp(c.L0 * .2, 3.5, 9) * (.9 + r1 * .25); d.col = ["#e5484d", "#ff7a3d", "#8a56d6"][Math.floor(r3 * 3) % 3]; d.one = r2 < .45; }
+      else { d.u = clamp(c.L0 * .22, 3.5, 10) * (.8 + r1 * .45); d.y -= V.thick * .35; }
+      decos.push(d);
+    }
+  }
+  const g = { sig, P, cum, leaves, ghosts, decos, dx: new Float32Array(P.length), dy: new Float32Array(P.length) };
+  ltGeoCache.set(b, g); return g;
+}
+/* 花、果實、雪：跟葉子一樣沿著藤長，風吹的時候跟著藤動 */
+function ltDecoSvg(d) {
+  const u = d.u, f = n => n.toFixed(1);
+  if (d.kind === "flower") {
+    let g = ""; for (let k = 0; k < 5; k++) g += '<ellipse cx="0" cy="-.5" rx=".38" ry=".52" fill="' + d.col + '" stroke="rgba(0,0,0,.12)" stroke-width=".04" transform="rotate(' + (k * 72 + d.rot).toFixed(0) + ')"/>';
+    return '<svg viewBox="-1 -1 2 2" style="left:' + f(-u) + "px;top:" + f(-u) + "px;width:" + f(2 * u) + "px;height:" + f(2 * u) + 'px" aria-hidden="true">' + g + '<circle r=".24" fill="#f7d36a"/><circle r=".1" fill="#c98a1a"/></svg>';
+  }
+  if (d.kind === "fruit") {
+    const b = (cx, cy, r) => '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + d.col + '"/><circle cx="' + (cx - r * .35) + '" cy="' + (cy - r * .35) + '" r="' + r * .26 + '" fill="#fff" fill-opacity=".55"/>';
+    const body = d.one ? b(0, 1.1, .75) : b(-.5, .95, .5) + b(.5, .95, .5) + b(0, 1.5, .5);
+    return '<svg viewBox="-1.2 0 2.4 2.4" style="left:' + f(-1.2 * u) + "px;top:0;width:" + f(2.4 * u) + "px;height:" + f(2.4 * u) + 'px" aria-hidden="true"><path d="M0 0Q.12 .3 0 ' + (d.one ? .4 : .5) + '" fill="none" stroke="#5b6e3f" stroke-width=".12" stroke-linecap="round"/>' + body + "</svg>";
+  }
+  return '<svg viewBox="-1 -.8 2 1" style="left:' + f(-u) + "px;top:" + f(-.75 * u) + "px;width:" + f(2 * u) + "px;height:" + f(u) + 'px" aria-hidden="true"><path d="M-1 .2Q-1 -.25 -.55 -.25Q-.45 -.75 .05 -.65Q.5 -.65 .6 -.25Q1 -.2 1 .2Z" fill="#fff" stroke="#d3deea" stroke-width=".07"/></svg>';
+}
+function ltLeafSvg(l, leaf, veins) {
+  const pe = leaf.pet || .12;
+  const R = l.ratio, cp = R < 1 ? "clip-path:polygon(-60% -150%," + (R * 100 + 7).toFixed(0) + "% -150%," + (R * 100 - 7).toFixed(0) + "% 250%,-60% 250%);" : "";
+  return '<div class="lbs"><div class="lbf"><svg viewBox="0 -.3 1 .6" style="' + cp + "left:0;top:" + (-.3 * l.L).toFixed(1) + "px;width:" + l.L.toFixed(1) + "px;height:" + (.6 * l.L).toFixed(1) + 'px" aria-hidden="true">' +
+    '<path d="M0 0L' + (pe + .04) + ' 0" fill="none" stroke="' + LT_VTHEMES[lt.vtheme].s + '" stroke-width="' + (leaf.pet ? ".045" : ".07") + '" stroke-linecap="round"/><g transform="translate(' + pe + ' 0) scale(' + (1 - pe) + ' ' + (leaf.pet ? 1 - pe : 1) + ')">' +
+    (leaf.line ? '<path d="' + leaf.d + '" fill="none" stroke="' + l.col + '" stroke-width=".05" stroke-linejoin="round"/>' : '<path d="' + leaf.d + '" fill="' + l.col + '"/><path d="' + leaf.d + '" fill="' + l.dk + '" opacity=".16" clip-path="url(#ltHalf)"/>') +
+    (l.sn && !leaf.line ? '<path d="' + leaf.d + '" fill="#fff" fill-opacity=".95" stroke="#cfdcea" stroke-width=".012" clip-path="url(#ltSn' + l.sn + ')"/>' : "") + (veins && leaf.v ? '<path d="' + leaf.v + '" fill="none" stroke="' + (leaf.line ? l.col : "rgba(255,255,255,.36)") + '" stroke-width="' + (leaf.line ? ".03" : ".02") + '" stroke-linecap="round" stroke-linejoin="round"/>' : "") + '</g></svg></div></div>';
+}
+/* 風：風力 = 風吹多大（彎的幅度、陣風、葉子抖的程度），風速 = 時間走多快 */
+const ltWRun = V => !!(V.sway && !V.still && !ltMode && !document.hidden);
+/* 積在藤上的雪：每一點有一個厚度（0～1），在藤的上面畫出一條白色的丘 */
+function ltSnowPath(g, dx, dy) {
+  const P = g.P, A = g.snA, n = P.length, th = g.th, H = 3 + th * 1.6; let d = "", i = 0;
+  while (i < n) {
+    if (A[i] < .03) { i++; continue; }
+    let j = i; while (j < n && A[j] >= .03) j++;
+    let top = "", bot = "";
+    for (let k = i; k < j; k++) {
+      const x = P[k][0] + dx[k], y = P[k][1] + dy[k], a = Math.min(1, A[k]), h = th * .5 * Math.min(1, a * 5) + H * Math.pow(a, .8) * (1 + .2 * Math.sin(k * 1.3 + g.b.id * 2.1));
+      top += (k === i ? "M" : "L") + x.toFixed(1) + " " + (y - h).toFixed(1); bot = "L" + x.toFixed(1) + " " + (y + th * .15).toFixed(1) + bot;
+    }
+    d += top + bot + "Z"; i = j;
+  }
+  return d;
+}
+function ltWindFrame(geo, V, t, run) {
+  const dir = V.windDir < 0 ? -1 : 1, w = clamp(+V.wind || 0, 0, 10), A = w * 11, Ln = w * 12, Fl = w * 4.5, sin = Math.sin;
+  const F = x => {
+    const ph = t * 1.3 - dir * x / 320, gp = sin(t * .5 - dir * x / 1100), gust = gp > 0 ? gp * gp * gp * (.7 + .3 * sin(t * 1.7 - dir * x / 200)) : 0;
+    return .38 + .2 * sin(ph) + .1 * sin(ph * 2.3 + 1.3) + 1.5 * gust;
+  };
+  geo.br.forEach(g => {
+    const P = g.P, n = P.length, dx = g.dx, dy = g.dy; let bx = 0, by = 0;
+    if (run && g.par) { const j = Math.min(g.pi, g.par.dx.length - 1); bx = g.par.dx[j]; by = g.par.dy[j]; }
+    let d = "";
+    if (!g.hf) { const hf = new Float32Array(n).fill(1); (geo.an || []).forEach(a => { if (a.id !== g.b.id || a.i >= n) return; for (let j = 0; j < n; j++) { const u = Math.min(1, Math.abs(g.cum[j] - g.cum[a.i]) / 70), h = u * u * (3 - 2 * u); if (h < hf[j]) hf[j] = h; } }); g.hf = hf; }
+    for (let i = 0; i < n; i++) {
+      if (run) {
+        const s = g.cum[i], ramp = g.b.tw ? Math.pow(Math.min(1, s / 70), 1.15) * 1.25 : Math.pow(Math.min(1, s / 260), 1.4), x = P[i][0], f = F(x);
+        dx[i] = bx + dir * f * A * ramp + A * .22 * ramp * (.4 + f) * sin(t * 2.1 - dir * x / 180 + s * .012);
+        dy[i] = by + A * .16 * ramp * (.4 + f) * sin(t * 1.6 - dir * x / 240 + s * .015 + 1);
+        dx[i] *= g.hf[i]; dy[i] *= g.hf[i];   /* 被固定住的地方不動，離固定點愈遠愈能擺 */
+      } else dx[i] = dy[i] = 0;
+      d += (i ? "L" : "M") + (P[i][0] + dx[i]).toFixed(1) + " " + (P[i][1] + dy[i]).toFixed(1);
+    }
+    g.path.setAttribute("d", d);
+    if (g.sn) g.sn.setAttribute("d", g.snA ? ltSnowPath(g, dx, dy) : "");
+    if (g.circ) { g.circ.setAttribute("cx", (P[n - 1][0] + dx[n - 1]).toFixed(1)); g.circ.setAttribute("cy", (P[n - 1][1] + dy[n - 1]).toFixed(1)); }
+  });
+  geo.lv.forEach(l => {
+    const g = geo.br[l.gi], i = l.ii; let tx = 0, ty = 0, rot = l.rot, sy = 1;
+    if (run) {
+      tx = g.dx[i] + (g.dx[i + 1] - g.dx[i]) * l.tt; ty = g.dy[i] + (g.dy[i + 1] - g.dy[i]) * l.tt;
+      const hl = Math.max(.12, g.hf[i] + (g.hf[Math.min(i + 1, g.hf.length - 1)] - g.hf[i]) * l.tt), f = F(l.x) * hl, r = l.rot * Math.PI / 180, o1 = (2.2 + f * 2.2) * l.sl, o2 = (3.7 + f * 2.8) * l.sl;
+      rot += -dir * sin(r) * f * Ln + Fl * (.35 + f) * (.6 * sin(t * o1 + l.ph1) + .4 * sin(t * o2 + l.ph2));
+      sy = 1 - .14 * Math.abs(sin(t * o1 * .7 + l.ph3)) * Math.min(1, .3 + f * .5) * Math.min(1, w);
+    }
+    l.e._rot = rot;
+    l.e.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) rotate(" + rot.toFixed(1) + "deg)" + (sy < .995 ? " scale(1," + sy.toFixed(3) + ")" : "");
+  });
+  (geo.dc || []).forEach(d => {
+    const g = geo.br[d.gi], i = d.ii; let tx = 0, ty = 0, rot = 0;
+    if (run) {
+      tx = g.dx[i] + (g.dx[i + 1] - g.dx[i]) * d.tt; ty = g.dy[i] + (g.dy[i + 1] - g.dy[i]) * d.tt;
+      const hl = Math.max(.12, g.hf[i] + (g.hf[Math.min(i + 1, g.hf.length - 1)] - g.hf[i]) * d.tt), f = F(d.x) * hl;
+      if (d.kind === "fruit") rot = -dir * f * Ln * .35 + Fl * (.4 + f) * .9 * sin(t * (1.7 + f) * d.sl + d.ph);
+      else if (d.kind === "flower") rot = Fl * (.3 + f) * .5 * sin(t * 2.3 * d.sl + d.ph);
+    }
+    d.e.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) rotate(" + rot.toFixed(1) + "deg)";
+  });
+  geo._run = run;
+}
+let ltWT = 0;
+(function loop(ts) {
+  requestAnimationFrame(loop);
+  if (ts - ltWT < 33) return; ltWT = ts;
+  const it = ltItems.vine, V = it.lt, L = it.layer, geo = L && L._geo;
+  if (!geo || !V.on || L.hidden) return;
+  const run = ltWRun(V); if (!run && !geo._run) return;
+  ltWindFrame(geo, V, ts / 1000 * clamp(+V.windSpd || 1, .1, 10), run);
+})(0);
+function ltVineRender(intro) {
+  const W = ltW(), V = lt, key = [W, V._v || 0, V.size, V.n, V.vtheme, V.leaf, V.thick, V.sway, V.still, V.veins].join();
+  if (key === ltKey && !intro) return; ltKey = key;
+  if (!ltLayer._lv) { ltLayer.innerHTML = '<svg class="ltwire" aria-hidden="true"></svg><svg class="ltwire lthint" aria-hidden="true"></svg>'; ltLayer._lv = new Map(); ltLayer._bp = new Map(); ltLayer._ans = null; ltLayer._hint = ltLayer.lastElementChild; ltLayer._geo = null; }
+  const T = LT_VTHEMES[V.vtheme], leaf = LT_LEAVES[V.leaf];
+  let maxY = 0; V.br.forEach(b => b.p.forEach(q => { if (q[1] > maxY) maxY = q[1]; }));
+  const H = Math.ceil(maxY + V.size * 3 + 60);
+  ltLayer.style.left = "0px"; ltLayer.style.top = "0px"; ltLayer.style.width = W + "px"; ltLayer.style.height = H + "px";
+  ltLayer.className = "ltlayer" + (V.still ? " still" : "");
+  const svg = ltLayer.firstElementChild, hint = ltLayer._hint;
+  [svg, hint].forEach(x => { x.setAttribute("width", W); x.setAttribute("height", H); x.setAttribute("viewBox", "0 0 " + W + " " + H); });
+  const c = { size: V.size, n: V.n, cols: LT_VTHEMES[V.vtheme].c, sp: clamp(V.size * 90 / Math.max(5, V.n), 8, 600), L0: V.size * 1.5 };
+  const snByB = new Map(); Object.keys(V.sn || {}).forEach(k => { const a = V.sn[k], q = k.indexOf(":"); if (!(a > .03)) return; const id = +k.slice(0, q); if (!snByB.has(id)) snByB.set(id, []); snByB.get(id).push([+k.slice(q + 1), a]); });
+  const geo = { br: [], lv: [], dc: [] }, byId = new Map(), bp = ltLayer._bp, usedB = new Set(), NS = "http://www.w3.org/2000/svg";
+  ltGhostData = new Map();
+  V.br.forEach(b => {
+    if (b.p.length < 2) return;
+    const g0 = ltBrGeo(b, V, W, c), g = Object.create(g0); g.b = b; g.gi = geo.br.length;
+    g.par = b.from ? byId.get(b.from.id) || null : null; g.pi = b.from ? b.from.i : 0;
+    let o = bp.get(b.id); if (!o) { o = { path: document.createElementNS(NS, "path") }; o.path.setAttribute("fill", "none"); o.path.setAttribute("stroke-linecap", "round"); o.path.setAttribute("stroke-linejoin", "round"); svg.append(o.path); bp.set(b.id, o); }
+    o.path.setAttribute("stroke", T.s); o.path.setAttribute("stroke-width", (V.thick * (b.tw ? .5 : LT_DT[Math.min(3, ltDepth(V, b))])).toFixed(1));
+    if (false) { if (!o.circ) { o.circ = document.createElementNS(NS, "circle"); o.circ.setAttribute("fill", "#d9c9a0"); o.circ.setAttribute("stroke", "#5a4630"); svg.append(o.circ); } o.circ.setAttribute("r", (V.thick * .62).toFixed(1)); }
+    else if (o.circ) { o.circ.remove(); o.circ = null; }
+    if (!o.sn) { o.sn = document.createElementNS(NS, "path"); o.sn.setAttribute("fill", "#fff"); o.sn.setAttribute("stroke", "#c9d8e8"); o.sn.setAttribute("stroke-width", ".9"); o.sn.setAttribute("stroke-linejoin", "round"); svg.append(o.sn); }
+    g.sn = o.sn; g.th = V.thick * (b.tw ? .5 : LT_DT[Math.min(3, ltDepth(V, b))]); g.snA = null; { const A = snByB.get(b.id); if (A) { const arr = new Float32Array(g0.P.length); A.forEach(([i, a]) => { if (i < arr.length) arr[i] = a; }); g.snA = arr; } }
+    g.path = o.path; g.circ = o.circ; usedB.add(b.id); byId.set(b.id, g); geo.br.push(g);
+    g0.ghosts.forEach(l => ltGhostData.set(l.key, l));
+    g0.decos.forEach(d => geo.dc.push(Object.assign(d, { gi: g.gi })));
+    g0.leaves.forEach(l => geo.lv.push(Object.assign(l, { gi: g.gi })));
+  });
+  bp.forEach((o, id) => { if (!usedB.has(id)) { o.path.remove(); if (o.sn) o.sn.remove(); if (o.circ) o.circ.remove(); bp.delete(id); } });
+  const map = ltLayer._lv, seen = new Set(); ltLeafData = new Map();
+  geo.lv.forEach(l => {
+    seen.add(l.key); ltLeafData.set(l.key, l); { const a = (V.ls || {})[l.key] || 0; l.sn = a > .04 ? Math.min(5, Math.ceil(a * 5 - .001)) : 0; }
+    const sig = [l.x.toFixed(1), l.y.toFixed(1), l.rot.toFixed(1), l.L.toFixed(1), l.col, V.leaf, l.ratio, V.veins, V.vtheme, l.sn].join();
+    let e = map.get(l.key);
+    if (!e) { e = document.createElement("div"); e.className = "lb lf" + (ltLayer._ready ? " pop" : ""); map.set(l.key, e); ltLayer.append(e); }
+    l.e = e;
+    if (e._sig === sig) return;
+    e._sig = sig; e.style.left = l.x.toFixed(1) + "px"; e.style.top = l.y.toFixed(1) + "px";
+    e.innerHTML = ltLeafSvg(l, leaf, V.veins !== "off");
+  });
+  if (!ltLayer._dc) ltLayer._dc = new Map();
+  const dmap = ltLayer._dc, dseen = new Set();
+  geo.dc.forEach(d => {
+    dseen.add(d.key);
+    const sig = [d.kind, d.x.toFixed(1), d.y.toFixed(1), d.u.toFixed(1), d.col, d.one ? 1 : 0].join();
+    let e = dmap.get(d.key);
+    if (!e) { e = document.createElement("div"); e.className = "lb dc" + (ltLayer._ready ? " pop" : ""); dmap.set(d.key, e); ltLayer.append(e); }
+    d.e = e;
+    if (e._sig === sig) return;
+    e._sig = sig; e.style.left = d.x.toFixed(1) + "px"; e.style.top = d.y.toFixed(1) + "px"; e.innerHTML = ltDecoSvg(d);
+  });
+  dmap.forEach((e, k) => { if (!dseen.has(k)) { e.remove(); dmap.delete(k); } });
+  map.forEach((e, k) => {
+    if (seen.has(k)) return; map.delete(k);
+    if (!ltFall || V.still) { e.remove(); return; }
+    e.style.pointerEvents = "none"; const cur = e.style.transform || "";
+    e.animate([{ transform: cur, opacity: 1 }, { transform: "translate(" + ((Math.random() - .5) * 60).toFixed(0) + "px," + (90 + Math.random() * 80).toFixed(0) + "px) " + cur + " rotate(" + ((Math.random() - .5) * 160).toFixed(0) + "deg)", opacity: 0 }], { duration: 850, easing: "ease-in" }).onfinish = () => e.remove();
+  });
+  const idsB = new Set(V.br.map(b => b.id)); geo.an = (V.an || []).filter(a => idsB.has(a.id));
+  if (!ltLayer._ans) { ltLayer._ans = document.createElementNS(NS, "svg"); ltLayer._ans.setAttribute("class", "ltwire"); ltLayer._ans.setAttribute("aria-hidden", "true"); ltLayer.firstElementChild.after(ltLayer._ans); }
+  const rootS = "";
+  ltLayer._ans.innerHTML = rootS + geo.an.map(a => { const b = V.br.find(o => o.id === a.id), q = b && b.p[a.i]; if (!q) return ""; const x = q[0] * W, y = q[1], th = V.thick * LT_DT[Math.min(3, ltDepth(V, b))], N = 3, sd = a.id * 17 + a.i;
+    let d = ""; for (let k = 0; k < N; k++) { const an = Math.PI / 2 + (k - (N - 1) / 2) * .75 + (ltRand(sd + k, 1) - .5) * .3, L = 6 + ltRand(sd + k, 2) * 5, cx = x + Math.cos(an) * L * .5 + (ltRand(sd + k, 3) - .5) * 3, cy = y + Math.sin(an) * L * .5; d += "M" + x.toFixed(1) + " " + (y + th * .3).toFixed(1) + "Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + (x + Math.cos(an) * L).toFixed(1) + " " + (y + Math.sin(an) * L + th * .3).toFixed(1); }
+    return '<path d="' + d + '" fill="none" stroke="' + T.s + '" stroke-width="' + Math.max(.7, th * .24).toFixed(1) + '" stroke-linecap="round"/>'; }).join("");
+  ltLayer._geo = geo; ltFall = false; ltLayer._ready = true;
+  ltWindFrame(geo, V, performance.now() / 1000 * clamp(+V.windSpd || 1, .1, 10), ltWRun(V));
+  if (intro && !V.still) ltIntro();
+}
+/* —— 手畫、剪刀 —— */
+const ltPaint = document.createElement("div"); ltPaint.className = "ltpaint"; ltPaint.hidden = true; document.body.append(ltPaint);
+const ltDone = document.createElement("button"); ltDone.type = "button"; ltDone.className = "ltdone"; ltDone.hidden = true; document.body.append(ltDone);
+let ltMode = null, ltHist = [], ltRedoSt = [];
+function ltSetMode(m) {
+  ltMode = m && ltBase === "vine" ? m : null; ltPaint.hidden = ltDone.hidden = !ltMode; ltPaint.dataset.m = ltMode || "";
+  ltDone.textContent = { cut: "剪好了", trim: "修好了", pin: "固定好了", move: "移好了", regrow: "長好了", twig: "長好了" }[ltMode] || "畫好了"; ltHintSet(null); if (typeof syncLtPanel === "function") syncLtPanel();
+}
+ltDone.addEventListener("click", () => ltSetMode(null));
+const ltState = V => JSON.stringify({ br: V.br, cl: V.cl, an: V.an || [], nid: V.nid, lq: V.lq || {}, sn: V.sn || {}, ls: V.ls || {} });
+function ltSnap() { const V = ltItems.vine.lt; ltHist.push(ltState(V)); if (ltHist.length > 40) ltHist.shift(); ltRedoSt = []; }
+function ltStepVine(back) {
+  const from = back ? ltHist : ltRedoSt, to = back ? ltRedoSt : ltHist;
+  if (!from.length) { toast(back ? "沒有上一步了" : "沒有下一步了"); return; }
+  const V = ltItems.vine.lt; to.push(ltState(V)); Object.assign(V, JSON.parse(from.pop()));
+  ltFall = false; ltVTouch(V); ltSave(V); ltRender(); syncLtPanel(); if (ltMode === "pin") ltHintSet(null);
+}
+let ltBHist = [], ltBRedo = [];
+const ltBState = () => { const o = { ...ltItems.bulb.lt }; delete o.on; return JSON.stringify(o); };
+function ltBSnap() { ltBHist.push(ltBState()); if (ltBHist.length > 40) ltBHist.shift(); ltBRedo = []; }
+function ltStepBulb(back) {
+  const from = back ? ltBHist : ltBRedo, to = back ? ltBRedo : ltBHist;
+  if (!from.length) { toast(back ? "沒有上一步了" : "沒有下一步了"); return; }
+  const B = ltItems.bulb.lt; to.push(ltBState()); Object.assign(B, JSON.parse(from.pop()));
+  ltWith("bulb", saveLights); ltRender(true); syncLtPanel();
+}
+const ltUndo = () => ltBase === "bulb" ? ltStepBulb(true) : ltStepVine(true), ltRedo = () => ltBase === "bulb" ? ltStepBulb(false) : ltStepVine(false);
+/* 跟畫畫一樣：Ctrl+Z 上一步、Ctrl+Shift+Z 或 Ctrl+Y 下一步（燈／藤蔓面板開著的時候） */
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || !(ltMode || $("ltDlg").open) || ink.on) return;
+  const t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+  const k = e.key.toLowerCase();
+  if (k === "z") { e.preventDefault(); e.shiftKey ? ltRedo() : ltUndo(); }
+  else if (k === "y") { e.preventDefault(); ltRedo(); }
+});
+/* 固定模式下，把所有已固定的位置圈出來 */
+function ltPinMarks() {
+  const V = ltItems.vine.lt, W = ltW();
+  return (V.an || []).map(a => { const b = V.br.find(o => o.id === a.id), q = b && b.p[a.i]; if (!q) return ""; const x = (q[0] * W).toFixed(1), y = q[1].toFixed(1); return '<circle cx="' + x + '" cy="' + y + '" r="10" fill="rgba(245,158,11,.2)" stroke="#fff" stroke-width="4.5" stroke-opacity=".85"/><circle cx="' + x + '" cy="' + y + '" r="10" fill="none" stroke="#f59e0b" stroke-width="2.2"/>'; }).join("");
+}
+function ltClearVine() {
+  const V = ltItems.vine.lt; if (!V.br.length) return; ltSnap(); V.br = []; V.cl = []; V.an = []; V.lq = {}; V.sn = {}; V.ls = {}; ltFall = true; ltVTouch(V); ltSave(V); ltRender(); syncLtPanel();
+}
+function ltNearest(V, W, px, py) {
+  let best = null, d = 1e9;
+  V.br.forEach(b => b.p.forEach(([fx, y], i) => { const m = Math.hypot(fx * W - px, y - py); if (m < d) { d = m; best = { b, i }; } }));
+  return best ? { ...best, d } : null;
+}
+function ltStartDraw(V, W, p) {
+  const n = ltNearest(V, W, p[0], p[1]); ltSnap();
+  if (n && n.d <= 22) {
+    const b = n.b, px = b.p.map(([fx, y]) => [fx * W, y]);
+    if (n.i === b.p.length - 1) return { b, pre: px, raw: [px[px.length - 1]], s0: (px.length - 1) * LT_STEP, isNew: false };
+    const nb = { id: V.nid++, from: { id: b.id, i: n.i }, p: [], cut: false }; V.br.push(nb);
+    return { b: nb, pre: [], raw: [px[n.i]], s0: 0, isNew: true };
+  }
+  const nb = { id: V.nid++, from: null, p: [], cut: false }; V.br.push(nb);
+  return { b: nb, pre: [], raw: [p], s0: 0, isNew: true };
+}
+function ltExtend(g, V, W, p) {
+  const l = g.raw[g.raw.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 4) return;
+  g.raw.push(p);
+  const pr = ltProc(g.raw, g.s0, g.b.id), px = g.pre.length ? g.pre.concat(pr.slice(1)) : pr;
+  g.b.p = px.map(([x, y]) => [x / W, y]); g.b.cut = false; ltVTouch(V); ltRenderSoon();
+}
+/* 細枝筆刷：在藤上刷過去，沿路會長出一小段一小段彎彎的細枝 */
+function ltTwigStep(W, t) {
+  t.h += t.k + (ltRand(t.id, 10 + t.j) - .5) * .06;
+  if (t.steer != null) { let d = t.steer - t.h; d = Math.atan2(Math.sin(d), Math.cos(d)); t.h += clamp(d, -.35, .35) * .5; } t.x += Math.cos(t.h) * LT_STEP; t.y += Math.sin(t.h) * LT_STEP; t.j++;
+  t.b.p.push([t.x / W, t.y]);
+}
+function ltTwigAt(V, W, px, py, gs, dir) {
+  V.br.slice().forEach(b => {
+    if (b.tw) return;      /* 細枝上不再長細枝，不然會一層層爆開 */
+    for (let i = 4; i < b.p.length - 2; i++) {
+      const q = b.p[i]; if (Math.hypot(q[0] * W - px, q[1] - py) > 26) continue;
+      if (V.br.some(c => c.from && c.from.id === b.id && Math.abs(c.from.i - i) <= 7)) continue;
+      if (!gs.pushed) { ltSnap(); gs.pushed = true; }
+      const a = b.p[i - 2], c = b.p[i + 2], ang = Math.atan2(c[1] - a[1], (c[0] - a[0]) * W), id = V.nid++, side = V.br.filter(x => x.from && x.from.id === b.id).length % 2 ? 1 : -1;
+      const o1 = side * (.6 + ltRand(id, 1) * .55), df = a => Math.abs(Math.atan2(Math.sin(a - dir), Math.cos(a - dir)));
+      const t = { id, j: 1, h: ang + o1, x: q[0] * W, y: q[1], k: (ltRand(id, 2) - .5) * .12, steer: dir };
+      if (dir != null && df(ang - o1) < df(ang + o1)) t.h = ang - o1;
+      t.b = { id, from: { id: b.id, i }, p: [[q[0], q[1]]], cut: false, tw: true };
+      for (let n = 0; n < 3; n++) ltTwigStep(W, t);
+      V.br.push(t.b); ltVTouch(V); ltRenderSoon();
+    }
+  });
+}
+/* 按住的時候：手指／滑鼠碰到哪一根細枝的尖端附近，那一根就繼續往前長（不管是剛刷出來的還是之前長的） */
+function ltTwigGrow(V, W, px, py, dir) {
+  let any = false;
+  V.br.forEach(b => {
+    if (!b.tw || b.p.length >= 60) return;
+    const n = b.p.length, e = b.p[n - 1], q = b.p[n - 2];
+    const dd = Math.hypot(e[0] * W - px, e[1] - py); if (dd > 40) return;
+    const st = dir;      /* 只有滑鼠碰到的細枝會長，方向照滑鼠移動的方向，不會被拉向滑鼠本身 */
+    const t = { id: b.id, j: n, b, x: e[0] * W, y: e[1], h: Math.atan2(e[1] - q[1], (e[0] - q[0]) * W), k: 0, steer: st };
+    for (let r = 1; r > 0 && b.p.length < 60; r--) { ltTwigStep(W, t); t.k = 0; }
+    b.cut = false; any = true;
+  });
+  if (any) { ltVTouch(V); ltRenderSoon(); }
+}
+/* 生長：按下去先鎖定一個目標（藤上冒新芽，或抓住一根細枝的尖端），按住期間只有那一根會長，尖端慢慢轉向滑鼠 */
+/* 一「株」＝從同一個根長出來的所有枝；分開畫的藤是不同株 */
+function ltPlantTarget(V, W, px, py) {
+  const n = ltNearest(V, W, px, py); if (!n || n.d > 30) return null;
+  const rootOf = b => { let x = b, k = 0; while (x && x.from && k++ < 50) x = V.br.find(o => o.id === x.from.id) || null; return x ? x.id : -1; };
+  const r = rootOf(n.b), ids = new Set(V.br.filter(b => rootOf(b) === r).map(b => b.id));
+  return { t: "plant", ids };
+}
+function ltPinTarget(V, W, px, py) {
+  const n = ltNearest(V, W, px, py); if (!n || n.d > 26) return null;
+  const ex = (V.an || []).findIndex(a => a.id === n.b.id && Math.abs(a.i - n.i) <= 3);
+  return { t: "pin", b: n.b, i: ex >= 0 ? V.an[ex].i : n.i, ex };
+}
+function ltGrowTarget(V, W, px, py) {
+  let bt = null, bd = 30;
+  V.br.forEach(b => { if (!b.tw || b.p.length >= 140) return; const e = b.p[b.p.length - 1], d = Math.hypot(e[0] * W - px, e[1] - py); if (d < bd) { bd = d; bt = b; } });
+  if (bt) return { t: "tip", b: bt };
+  let best = null, bs = 20;
+  V.br.forEach(b => { if (b.tw) return; for (let i = 4; i < b.p.length - 2; i++) { const q = b.p[i], d = Math.hypot(q[0] * W - px, q[1] - py); if (d < bs && !V.br.some(c => c.from && c.from.id === b.id && Math.abs(c.from.i - i) <= 5)) { bs = d; best = { t: "sprout", b, i }; } } });
+  return best;
+}
+function ltSprout(V, W, b, i) {
+  const q = b.p[i], a = b.p[i - 2], c = b.p[i + 2], ang = Math.atan2(c[1] - a[1], (c[0] - a[0]) * W), id = V.nid++;
+  const t = { id, j: 1, h: ang + (ltRand(id, 1) < .5 ? -.9 : .9), x: q[0] * W, y: q[1], k: 0, steer: null };
+  t.b = { id, from: { id: b.id, i }, p: [[q[0], q[1]]], cut: false, tw: true };
+  for (let n = 0; n < 3; n++) ltTwigStep(W, t);
+  V.br.push(t.b); return t.b;
+}
+/* 剪刀／修葉子：先「瞄準」，畫面上用紅色標出會被剪掉的部分，放開才真的剪 */
+const LT_TRIM_R = 14, LT_REGROW_R = 20;
+function ltTarget(V, W, px, py, mode) {
+  let bl = null, dl = 1e9;
+  ltLeafData.forEach((d, k) => { const r = Math.max(14, d.L * d.ratio * .55), m = Math.hypot(d.mx - px, d.my - py) / r; if (m < 1 && m < dl) { dl = m; bl = k; } });
+  if (mode === "regrow") { const keys = new Set(); ltGhostData.forEach((d, k) => { if (Math.hypot(d.mx - px, d.my - py) <= LT_REGROW_R) keys.add(k); }); return { t: "regrow", keys, at: [px, py] }; }
+  if (mode === "trim") { const keys = new Set(); ltLeafData.forEach((d, k) => { if (Math.hypot(d.mx - px, d.my - py) <= LT_TRIM_R) keys.add(k); }); return { t: "area", keys, at: [px, py] }; }
+  const n = ltNearest(V, W, px, py), hit = n && n.d <= 18;
+  if (bl && (!hit || dl <= n.d / 18)) return { t: "leaf", key: bl };
+  return hit ? { t: "stem", b: n.b, i: n.i } : null;
+}
+function ltDeadSet(V, b, i) {
+  const dead = new Set(), mark = (id, idx) => V.br.forEach(x => { if (x.from && x.from.id === id && x.from.i > idx && !dead.has(x.id)) { dead.add(x.id); mark(x.id, -1); } });
+  if (i <= 1) { dead.add(b.id); mark(b.id, -1); } else mark(b.id, i);
+  return dead;
+}
+function ltHintSet(tg, mode) {
+  const L = ltItems.vine.layer, h = L && L._hint; if (!h) return;
+  if (!tg) { h.innerHTML = ltMode === "pin" ? ltPinMarks() : ""; return; }
+  const V = ltItems.vine.lt, W = ltW(), line = (pts, w) => '<polyline points="' + pts.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ") + '" fill="none" stroke-linecap="round" stroke-linejoin="round" ' + w + "/>";
+  const red = (pts, wd) => line(pts, 'stroke="#fff" stroke-opacity=".85" stroke-width="' + (wd + 4) + '"') + line(pts, 'stroke="#ff3b30" stroke-width="' + wd + '" stroke-dasharray="7 5"');
+  let g = "", mark = null;
+  if (tg.t === "brush") {
+    const x = tg.at[0].toFixed(1), y = tg.at[1].toFixed(1), c = mode === "melt" ? "#ff9a3d" : "#4f9be0", LT_SNOW_R = ltSR(ltItems.vine.lt);
+    h.innerHTML = (ltMode === "pin" ? ltPinMarks() : "") + '<circle cx="' + x + '" cy="' + y + '" r="' + LT_SNOW_R + '" fill="' + (mode === "melt" ? "rgba(255,154,61,.14)" : "rgba(120,180,255,.16)") + '" stroke="#fff" stroke-width="4.5" stroke-opacity=".85"/><circle cx="' + x + '" cy="' + y + '" r="' + LT_SNOW_R + '" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-dasharray="5 4"/>';
+    return;
+  }
+  if (tg.t === "plant") {
+    let r = ""; V.br.forEach(b => { if (!tg.ids.has(b.id) || b.p.length < 2) return; const pts = b.p.map(([fx, y]) => (fx * W).toFixed(1) + "," + y.toFixed(1)).join(" "); r += '<polyline points="' + pts + '" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="' + (V.thick + 7) + '" stroke-linecap="round" stroke-linejoin="round"/><polyline points="' + pts + '" fill="none" stroke="#1faa6a" stroke-opacity=".9" stroke-width="' + (V.thick + 3) + '" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 7"/>'; });
+    h.innerHTML = r; return;
+  }
+  if (tg.t === "regrow") {
+    let r = '<circle cx="' + tg.at[0].toFixed(1) + '" cy="' + tg.at[1].toFixed(1) + '" r="' + LT_REGROW_R + '" fill="rgba(43,182,115,.12)" stroke="#fff" stroke-width="4.5" stroke-opacity=".85"/><circle cx="' + tg.at[0].toFixed(1) + '" cy="' + tg.at[1].toFixed(1) + '" r="' + LT_REGROW_R + '" fill="none" stroke="#1faa6a" stroke-width="2.2" stroke-dasharray="5 4"/>';
+    tg.keys.forEach(k => { const d = ltGhostData.get(k); if (d) r += '<circle cx="' + d.mx.toFixed(1) + '" cy="' + d.my.toFixed(1) + '" r="6" fill="rgba(43,182,115,.4)" stroke="#1faa6a" stroke-width="1.8"/>'; });
+    h.innerHTML = r; return;
+  }
+  if (tg.t === "tip" || tg.t === "sprout" || tg.t === "pin") {
+    const q = tg.t === "tip" ? tg.b.p[tg.b.p.length - 1] : tg.b.p[tg.i], x = (q[0] * W).toFixed(1), y = q[1].toFixed(1);
+    h.innerHTML = (tg.t === "pin" ? ltPinMarks() : "") + '<circle cx="' + x + '" cy="' + y + '" r="13" fill="rgba(43,182,115,.2)" stroke="#fff" stroke-width="5" stroke-opacity=".85"/><circle cx="' + x + '" cy="' + y + '" r="13" fill="none" stroke="#1faa6a" stroke-width="2.5" stroke-dasharray="5 4"/><text x="' + (q[0] * W + 16).toFixed(1) + '" y="' + (q[1] - 10).toFixed(1) + '" font-size="15" font-weight="700" fill="#1faa6a" stroke="#fff" stroke-width="3" paint-order="stroke">' + (tg.t === "tip" ? "抓住牽著長" : tg.t === "pin" ? (tg.ex >= 0 ? "取消固定" : "固定在這裡") : "＋ 長新芽") + '</text>';
+    return;
+  }
+  if (tg.t === "stem") {
+    const b = tg.b, i = tg.i, px = bb => bb.p.map(([fx, y]) => [fx * W, y]), dead = ltDeadSet(V, b, i), wd = V.thick + 3;
+    g += red(px(b).slice(i <= 1 ? 0 : i), wd); dead.forEach(id => { if (id === b.id) return; const x = V.br.find(z => z.id === id); if (x) g += red(px(x), wd); });
+    mark = [b.p[i][0] * W, b.p[i][1]];
+  } else {
+    if (tg.t === "area") {
+      tg.keys.forEach(k => { const d = ltLeafData.get(k); if (d) g += '<circle cx="' + d.mx.toFixed(1) + '" cy="' + d.my.toFixed(1) + '" r="' + Math.max(8, d.L * .5).toFixed(1) + '" fill="rgba(255,59,48,.28)" stroke="#ff3b30" stroke-width="2"/>'; });
+      g += '<circle cx="' + tg.at[0].toFixed(1) + '" cy="' + tg.at[1].toFixed(1) + '" r="' + LT_TRIM_R + '" fill="none" stroke="#fff" stroke-width="5" stroke-opacity=".8"/><circle cx="' + tg.at[0].toFixed(1) + '" cy="' + tg.at[1].toFixed(1) + '" r="' + LT_TRIM_R + '" fill="none" stroke="#ff3b30" stroke-width="2.5" stroke-dasharray="7 5"/>'; mark = tg.at;
+    } else {
+      const d = ltLeafData.get(tg.key); if (!d) { h.innerHTML = ""; return; } mark = [d.mx, d.my]; g += '<circle cx="' + d.mx.toFixed(1) + '" cy="' + d.my.toFixed(1) + '" r="' + Math.max(10, d.L * d.ratio * .6).toFixed(1) + '" fill="rgba(255,59,48,.18)" stroke="#ff3b30" stroke-width="2.5" stroke-dasharray="5 4"/>'; }
+  }
+  if (mark) g += '<circle cx="' + mark[0].toFixed(1) + '" cy="' + mark[1].toFixed(1) + '" r="10" fill="none" stroke="#fff" stroke-width="5" stroke-opacity=".85"/><circle cx="' + mark[0].toFixed(1) + '" cy="' + mark[1].toFixed(1) + '" r="10" fill="none" stroke="#ff3b30" stroke-width="2.5"/><text x="' + (mark[0] + 13).toFixed(1) + '" y="' + (mark[1] - 9).toFixed(1) + '" font-size="20" stroke="#fff" stroke-width="3" paint-order="stroke">✂</text>';
+  h.innerHTML = g;
+}
+function ltCommit(V, tg, mode) {
+  if (!tg) return;
+  if (mode === "regrow") {
+    if (!tg.keys.size) return; ltSnap(); V.cl = V.cl.filter(k => !tg.keys.has(k));
+  } else if (mode === "trim") {
+    if (!tg.keys.size) return; ltSnap(); ltFall = true; tg.keys.forEach(k => V.cl.push(k));
+  } else {
+    ltSnap(); ltFall = true;
+    if (tg.t === "leaf") V.cl.push(tg.key); else { const dead = ltDeadSet(V, tg.b, tg.i); if (tg.i > 1) { tg.b.p = tg.b.p.slice(0, tg.i + 1); tg.b.cut = true; } V.br = V.br.filter(x => !dead.has(x.id) || (x === tg.b && tg.i > 1)); }
+  }
+  ltVTouch(V); ltSave(V); ltRender(); syncLtPanel();
+}
+const ltSR = V => clamp(+V.snowR || 28, 8, 90);
+function ltSnowApply(V, W, px, py, mode) {
+  const L = ltItems.vine.layer, geo = L && L._geo; if (!geo) return false;
+  V.sn = V.sn || {}; V.ls = V.ls || {}; const up = mode === "snow", k0 = clamp(+V.snowRate || 5, 1, 10) / 5, dA = (up ? .055 : -.1) * k0, LT_SNOW_R = ltSR(V); let ch = false;
+  const bump = (o, k, w) => { const old = o[k] || 0, nv = Math.max(0, Math.min(1, old + dA * w)); if (nv === old) return; ch = true; if (nv < .02) delete o[k]; else o[k] = +nv.toFixed(3); };
+  geo.br.forEach(g => { const P = g.P; for (let i = 0; i < P.length; i++) { const d = Math.hypot(P[i][0] - px, P[i][1] - py); if (d < LT_SNOW_R) { const u = d / LT_SNOW_R; bump(V.sn, g.b.id + ":" + i, 1 - u * u); } } });
+  ltLeafData.forEach((l, k) => { const d = Math.hypot(l.mx - px, l.my - py), R = LT_SNOW_R + l.L * .35; if (d < R) { const u = d / R; bump(V.ls, k, 1 - u * u); } });
+  return ch;
+}
+let ltLastP = null;
+ltPaint.addEventListener("pointermove", ev => {
+  ltLastP = { x: ev.clientX, y: ev.clientY, touch: ev.pointerType === "touch" };
+  if (ltMode === "snow" || ltMode === "melt") { ltHintSet({ t: "brush", at: [ev.clientX + scrollX, ev.clientY + scrollY] }, ltMode); return; }
+  if (ev.buttons) return;
+  if (ltMode === "move") { ltHintSet(ltPlantTarget(ltItems.vine.lt, ltW(), ev.clientX + scrollX, ev.clientY + scrollY)); return; }
+  if (ltMode === "pin") { ltHintSet(ltPinTarget(ltItems.vine.lt, ltW(), ev.clientX + scrollX, ev.clientY + scrollY)); return; }
+  if (ltMode === "twig") { ltHintSet(ltGrowTarget(ltItems.vine.lt, ltW(), ev.clientX + scrollX, ev.clientY + scrollY)); return; }
+  if (ltMode !== "cut" && ltMode !== "trim" && ltMode !== "regrow") return;
+  ltHintSet(ltTarget(ltItems.vine.lt, ltW(), ev.clientX + scrollX, ev.clientY + scrollY, ltMode), ltMode);
+});
+ltPaint.addEventListener("pointerleave", () => { if (ltMode === "cut" || ltMode === "trim" || ltMode === "twig" || ltMode === "pin" || ltMode === "regrow" || ltMode === "move" || ltMode === "snow" || ltMode === "melt") ltHintSet(null); });
+ltPaint.addEventListener("pointerdown", ev => {
+  if (ev.button || !ltMode) return;
+  ev.preventDefault();
+  if (ltMode === "move") {
+    const V = ltItems.vine.lt, W = ltW(), x0 = ev.clientX + scrollX, y0 = ev.clientY + scrollY, tgt = ltPlantTarget(V, W, x0, y0);
+    ltHintSet(null); if (!tgt) { toast("按在要移動的那一株藤上"); return; }
+    const o = V.br.map(b => tgt.ids.has(b.id) ? b.p.map(q => [q[0], q[1]]) : null);
+    ltSnap(); ltPaint.setPointerCapture(ev.pointerId);
+    const mv = m => { const dx = (m.clientX + scrollX - x0) / W, dy = m.clientY + scrollY - y0; V.br.forEach((b, i) => { if (o[i]) b.p = o[i].map(q => [q[0] + dx, q[1] + dy]); }); ltVTouch(V); ltRenderSoon(); };
+    const up = () => { ltPaint.removeEventListener("pointermove", mv); ltPaint.removeEventListener("pointerup", up); ltPaint.removeEventListener("pointercancel", up); ltSave(V); ltRender(); syncLtPanel(); };
+    ltPaint.addEventListener("pointermove", mv); ltPaint.addEventListener("pointerup", up); ltPaint.addEventListener("pointercancel", up); return;
+  }
+  if (ltMode === "snow" || ltMode === "melt") {
+    const V = ltItems.vine.lt, W = ltW(), mode = ltMode; ltSnap(); ltPaint.setPointerCapture(ev.pointerId);
+    let last = { x: ev.clientX, y: ev.clientY }, changed = false;
+    const pos = () => [last.x + scrollX, last.y + scrollY];
+    const tick = () => { const p = pos(); if (ltSnowApply(V, W, p[0], p[1], mode)) { changed = true; ltVTouch(V); ltRenderSoon(); } ltHintSet({ t: "brush", at: p }, mode); };
+    const iv = setInterval(tick, 50); tick();
+    const mv = m => { last = { x: m.clientX, y: m.clientY }; };
+    const up = () => { clearInterval(iv); ltPaint.removeEventListener("pointermove", mv); ltPaint.removeEventListener("pointerup", up); ltPaint.removeEventListener("pointercancel", up); if (!changed) ltHist.pop(); ltSave(V); ltRender(); syncLtPanel(); };
+    ltPaint.addEventListener("pointermove", mv); ltPaint.addEventListener("pointerup", up); ltPaint.addEventListener("pointercancel", up); return;
+  }
+  if (ltMode === "pin") {
+    const V = ltItems.vine.lt, tg = ltPinTarget(V, ltW(), ev.clientX + scrollX, ev.clientY + scrollY); if (!tg) return;
+    ltSnap(); V.an = V.an || []; if (tg.ex >= 0) V.an.splice(tg.ex, 1); else V.an.push({ id: tg.b.id, i: tg.i });
+    ltVTouch(V); ltSave(V); ltRender(); syncLtPanel(); ltHintSet(ltPinTarget(V, ltW(), ev.clientX + scrollX, ev.clientY + scrollY)); return;
+  }
+  ltPaint.setPointerCapture(ev.pointerId);
+  const V = ltItems.vine.lt, W = ltW(), mode = ltMode, gs = { pushed: false }, aim = mode === "cut" || mode === "trim" || mode === "regrow", lift = ev.pointerType === "touch" && aim ? 44 : 0;
+  let last = { x: ev.clientX, y: ev.clientY }, auto = 0, timer = 0, tg = null, dir = null, anchor = { x: ev.clientX, y: ev.clientY };
+  const pt = () => [last.x + scrollX, last.y + scrollY - lift];
+  const g = mode === "draw" ? ltStartDraw(V, W, pt()) : null;
+  const aimNow = () => { const n = ltTarget(V, W, pt()[0], pt()[1], mode); if ((mode === "trim" || mode === "regrow") && tg) n.keys.forEach(k => tg.keys.add(k)), n.keys = tg.keys; tg = n; ltHintSet(tg, mode); };
+  if (aim) aimNow();
+  let tb = null;
+  if (mode === "twig") { const tt = ltGrowTarget(V, W, pt()[0], pt()[1]); ltHintSet(null); if (tt) { ltSnap(); tb = tt.t === "tip" ? tt.b : ltSprout(V, W, tt.b, tt.i); ltVTouch(V); ltRenderSoon(); } }
+  const growTick = () => {
+    if (!tb || tb.p.length >= 140) return;
+    const p = pt(), n = tb.p.length, e = tb.p[n - 1], q = tb.p[n - 2], ex = e[0] * W, dd = Math.hypot(p[0] - ex, p[1] - e[1]);
+    const t = { id: tb.id, j: n, b: tb, x: ex, y: e[1], h: Math.atan2(e[1] - q[1], (e[0] - q[0]) * W), k: 0, steer: dd > 14 ? Math.atan2(p[1] - e[1], p[0] - ex) : null };
+    for (let r = dd > 60 ? 2 : 1; r > 0 && tb.p.length < 140; r--) ltTwigStep(W, t);
+    tb.cut = false; ltVTouch(V); ltRenderSoon();
+  };
+  const gt = mode === "twig" ? setInterval(growTick, 55) : 0;
+  const step = () => { const p = pt(); if (mode === "draw") ltExtend(g, V, W, p); else if (mode === "twig") { /* 長的動作由計時器做，這裡不用 */ } else aimNow(); };
+  const mv = m => {
+    last = { x: m.clientX, y: m.clientY };
+    if (mode === "twig") { const dx = last.x - anchor.x, dy = last.y - anchor.y; if (Math.hypot(dx, dy) > 5) { dir = Math.atan2(dy, dx); anchor = { x: last.x, y: last.y }; } }   /* 滑鼠往哪邊移動，細枝就傾向往哪邊長 */
+    auto = m.clientY > innerHeight - 60 ? 1 : m.clientY < 60 ? -1 : 0;
+    if (auto && !timer) timer = setInterval(() => { if (!auto) return; scrollBy(0, auto * 12); step(); }, 30);
+    step();
+  };
+  const up = e => {
+    clearInterval(timer); clearInterval(gt); ltPaint.removeEventListener("pointermove", mv); ltPaint.removeEventListener("pointerup", up); ltPaint.removeEventListener("pointercancel", up);
+    if (aim) { const ok = e && e.type === "pointerup"; ltHintSet(null); if (ok) ltCommit(V, tg, mode); return; }
+    if (g && g.isNew && g.b.p.length < 3) { V.br = V.br.filter(x => x !== g.b); ltHist.pop(); ltVTouch(V); }
+    else if (g && !g.isNew && g.raw.length < 2) ltHist.pop();
+    ltSave(V); ltRender(); syncLtPanel();
+  };
+  ltPaint.addEventListener("pointermove", mv); ltPaint.addEventListener("pointerup", up); ltPaint.addEventListener("pointercancel", up);
+});
 function ltRender(force) {
+  Object.keys(ltItems).forEach(id => id === ltCur ? ltRenderOne(force) : ltWith(id, () => ltRenderOne(force)));
+  ltZ();
+}
+function ltRenderOne(force) {
   const was = ltWasOn; let intro = false;
   if (ltWasOn !== lt.on) { ltWasOn = lt.on; intro = was === false && lt.on; if ($("boxDlg").open) refreshBox(); }
   if (!lt.on) {
@@ -2751,6 +3441,7 @@ function ltRender(force) {
     return;
   }
   ltLayer.hidden = false; ltOutroCancel();
+  if (lt.kind === "vine") { ltVineRender(intro); ltEdSync(); return; }
   ltEnsure();
   const W = ltW(), key = W + "|" + JSON.stringify(lt);
   if (!force && key === ltKey) { ltEdSync(); return; }
@@ -2760,23 +3451,24 @@ function ltRender(force) {
   ltLayer.style.left = "0px"; ltLayer.style.top = "0px"; ltLayer.style.width = W + "px"; ltLayer.style.height = H + "px";
   ltLayer.style.setProperty("--g", (10 * lt.glow).toFixed(1));
   ltLayer.style.setProperty("--sa", String(lt.swayAmp));
-  document.body.classList.toggle("ltcardback", lt.layerCard === "back"); document.body.classList.toggle("ltuiback", lt.layerUi === "back");
   ltLayer.style.setProperty("--hs", Math.min(6, 2 + lt.glow * 0.8).toFixed(2));
   ltLayer.style.setProperty("--ho", Math.min(1, lt.glow * 0.5).toFixed(2));
   ltLayer.className = "ltlayer m-" + lt.mode + (lt.sway ? " sway" : "") + (lt.still ? " still" : "") + (lt.hot ? " hot" : "");   /* 燈很多時不搖晃，省力氣 */
   /* 電線：每一段都是兩顆釘子之間垂下來的彎線；量一下總長，燈泡就能平均掛在線上 */
-  const pts = []; let d = "", total = 0, nails = "";
+  const pts = [], segs = []; let d = "", total = 0, nails = "";
   for (let k = 0; k < A.length - 1; k++) {
     const [x0, y0] = A[k], [x1, y1] = A[k + 1], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + 2 * lt.sags[k];
     d += "M" + x0.toFixed(1) + " " + y0.toFixed(1) + "Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + x1.toFixed(1) + " " + y1.toFixed(1);
     let prev = [x0, y0];
-    for (let i = 1; i <= 80; i++) {
-      const t = i / 80, u = 1 - t, x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
-      total += Math.hypot(x - prev[0], y - prev[1]); pts.push([x, y, total]); prev = [x, y];
+    const M = clamp(Math.ceil((Math.hypot(x1 - x0, y1 - y0) + 2 * Math.abs(lt.sags[k])) / 5), 40, 500); segs.push([pts.length, pts.length + M - 1]);
+    for (let i = 1; i <= M; i++) {
+      const t = i / M, u = 1 - t, x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+      total += Math.hypot(x - prev[0], y - prev[1]); pts.push([x, y, total, t]); prev = [x, y];
     }
   }
   A.forEach(([x, y]) => { nails += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.4" class="nail"/>'; });
   let html = '<svg class="ltwire" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><path d="' + d + '" class="wire"/>' + nails + "</svg>";
+  {
   const cols = ltColors(), T0 = { steady: 1, twinkle: 2.6, chase: 3.2, breathe: 3.4, random: 2.4 }[lt.mode] / Math.max(0.05, lt.speed);
   let pi = 0;
   for (let j = 0; j < N; j++) {
@@ -2787,9 +3479,10 @@ function ltRender(force) {
     if (lt.mode === "twinkle") dl = -(j * 0.43);
     else if (lt.mode === "chase") dl = -(T0 * (1 - j / N));
     else if (lt.mode === "random") { T = T0 * (0.6 + ltRand(j, 1) * 0.9); dl = -ltRand(j, 2) * 3; }
-    const sw = (3.2 + (j % 3) * 0.6) / Math.max(0.05, lt.speed);
+    const sw = (3.2 + (j % 3) * 0.6) / Math.max(0.05, lt.swaySpeed);
     html += '<div class="lb' + (lt.shape === "dazzle" ? " dz" : "") + '" style="left:' + x.toFixed(1) + "px;top:" + y.toFixed(1) + 'px;' + (lt.shape === "dazzle" ? "" : "--c:" + c + ";") + "--T:" + T.toFixed(2) + "s;--dl:" + dl.toFixed(2) + "s;--sw:" + sw.toFixed(2) + "s;--swd:-" + (j * 0.7).toFixed(1) + "s;--hd:-" + (j * 0.55).toFixed(2) + 's;--bw:' + size + 'px">'
       + '<div class="lbs"><i class="lb-halo"></i>' + ltBulbSvg("lb-dim") + ltBulbSvg("lb-lit") + "</div></div>";
+  }
   }
   ltLayer.innerHTML = html;
   ltEdSync();
@@ -2802,6 +3495,8 @@ function setLt(patch) { Object.assign(lt, patch, { on: true }); saveLights(); lt
 /* 直接用手調整：圓點＝釘子（拖曳移動、快點兩下拿掉）、藍色小點＝這一段線的下垂（上下拖） */
 let ltTap = { t: 0, i: -1 };
 function ltEdSync() {
+  if (ltCur !== ltBase) return;
+  if (lt.kind === "vine") { ltEd.hidden = true; return; }
   const open = lt.on && $("ltDlg").open;
   ltEd.hidden = !open; if (!open) return;
   ltEnsure();
@@ -2837,7 +3532,7 @@ function ltHandle(kind, i) {
     };
     const mv = m => {
       if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) < 4) return;
-      moved = true; last = { x: m.clientX, y: m.clientY };
+      if (!moved) ltBSnap(); moved = true; last = { x: m.clientX, y: m.clientY };
       auto = m.clientY > innerHeight - 70 ? 1 : m.clientY < 70 ? -1 : 0;     /* 拖到畫面上下邊緣時，頁面跟著捲 */
       if (auto && !timer) timer = setInterval(() => { if (!auto) return; scrollBy(0, auto * 14); apply(); }, 30);
       apply();
@@ -2857,13 +3552,14 @@ function ltHandle(kind, i) {
   return h;
 }
 function ltRemoveNail(i) {
+  ltBSnap();
   lt.pts.splice(i, 1);
   if (i === 0) lt.sags.splice(0, 1); else if (i >= lt.sags.length) lt.sags.splice(lt.sags.length - 1, 1);
   else lt.sags.splice(i - 1, 2, Math.min(2000, Math.max(lt.sags[i - 1], lt.sags[i]) * 1.5));
   saveLights(); ltRender(true); syncLtPanel();
 }
 function ltAddNail() {
-  ltEnsure();
+  ltEnsure(); ltBSnap();
   const W = ltW(), A = ltPx(W); let bi = 0, bl = -1;
   for (let i = 0; i < A.length - 1; i++) { const l = Math.hypot(A[i + 1][0] - A[i][0], A[i + 1][1] - A[i][1]) + lt.sags[i]; if (l > bl) { bl = l; bi = i; } }
   const s = lt.sags[bi], nx = (A[bi][0] + A[bi + 1][0]) / 2, ny = (A[bi][1] + A[bi + 1][1]) / 2 + s;
@@ -2920,6 +3616,24 @@ function buildLtPanel() {
   const fold = el("button", "b-close lt-fold", "▾"); fold.type = "button"; fold.setAttribute("aria-label", "收合面板"); fold.title = "收合／展開";
   fold.addEventListener("click", () => { const c = d.classList.toggle("folded"); fold.textContent = c ? "▴" : "▾"; });
   head.append(fold, close);
+  /* 像視窗一樣：滑鼠碰到面板的邊或角就能拉大小 */
+  const edge = (ev, touch) => { if (!d.open) return null; const r = d.getBoundingClientRect(), e = touch ? 16 : 9, o = touch ? 10 : 6, x = ev.clientX, y = ev.clientY; if (x < r.left - o || x > r.right + o || y < r.top - o || y > r.bottom + o) return null; const h = { l: x - r.left < e, r: r.right - x < e, t: y - r.top < e, b: r.bottom - y < e }, outside = x < r.left || x > r.right || y < r.top || y > r.bottom; if (outside && ev.target.closest && ev.target.closest("button, a, input, textarea, select, dialog[open]:not(#ltDlg)")) return null; return h.l || h.r || h.t || h.b ? h : null; };
+  const curOf = h => !h ? "" : (h.l && h.t) || (h.r && h.b) ? "nwse-resize" : (h.r && h.t) || (h.l && h.b) ? "nesw-resize" : h.l || h.r ? "ew-resize" : "ns-resize";
+  let hov = false;
+  document.addEventListener("pointermove", ev => { if (ev.buttons) return; const c = curOf(edge(ev, ev.pointerType === "touch")); if (c) { document.documentElement.style.cursor = c; hov = true; } else if (hov) { document.documentElement.style.cursor = ""; hov = false; } }, true);
+  document.addEventListener("pointerdown", ev => {
+    if (ev.button) return; const h = edge(ev, ev.pointerType === "touch"); if (!h) return;
+    ev.preventDefault(); ev.stopPropagation(); const cs = curOf(h), tgt = ev.target; try { tgt.setPointerCapture(ev.pointerId); } catch (e) {}
+    const r = d.getBoundingClientRect(), MW = 260, MH = 160; document.documentElement.style.cursor = cs;
+    const mv = m => {
+      let L = r.left, R = r.right, T = r.top, B = r.bottom;
+      if (h.l) L = clamp(m.clientX, 8, R - MW); if (h.r) R = clamp(m.clientX, L + MW, innerWidth - 8);
+      if (h.t) T = clamp(m.clientY, 8, B - MH); if (h.b) B = clamp(m.clientY, T + MH, innerHeight - 8);
+      d.style.left = L + "px"; d.style.top = T + "px"; d.style.right = "auto"; d.style.bottom = "auto"; d.style.margin = "0"; d.style.width = (R - L) + "px"; d.style.maxHeight = (B - T) + "px";
+    };
+    const up = () => { document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); document.documentElement.style.cursor = ""; hov = false; };
+    document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+  }, true);
   head.title = "按住這裡可以拖曳面板";
   head.addEventListener("pointerdown", ev => {
     if (ev.button || ev.target.closest("button")) return;
@@ -2943,9 +3657,21 @@ function buildLtPanel() {
     const box = el("div", "lt-chips");
     Object.keys(map).forEach(k => {
       const b = el("button", "lt-chip" + (map[k].wide ? " wide" : ""), map[k].name || map[k]); b.type = "button"; b.dataset.k = k; b.dataset.key = key;
-      if (key === "theme" && k !== "custom") b.prepend(Object.assign(el("i", "lt-dot"), { style: "background:" + map[k].c[0] }));
+      if (key === "shape" && !map[k].wide && k !== "mine") { b.title = map[k].name; b.setAttribute("aria-label", map[k].name); b.textContent = ""; b.classList.add("ico"); }
+      if (key === "theme" && k !== "custom") { b.title = map[k].name; b.setAttribute("aria-label", map[k].name); b.textContent = ""; b.classList.add("ico"); }
+      if (key === "mode") b.insertAdjacentHTML("afterbegin", LT_MODE_IC[k] || "");
+      if (key === "vtheme" || key === "leaf" || key === "veins" || key === "windDir") { b.title = map[k].name || map[k]; b.setAttribute("aria-label", b.title); }
+      if (key === "vtheme") { b.textContent = ""; b.classList.add("ico"); }
+      if (key === "leaf") { b.textContent = ""; b.classList.add("ico"); b.insertAdjacentHTML("afterbegin", '<svg class="lt-lf" viewBox="-.1 -.6 1.2 1.2" aria-hidden="true"><path d="' + map[k].d + '" transform="rotate(-90 .5 0)" fill="currentColor"/></svg>'); }
+      if (key === "deco") {
+        b.textContent = ""; b.classList.add("ico"); b.title = map[k]; b.setAttribute("aria-label", map[k]);
+        const I = { none: '<path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', flower: '<g fill="currentColor"><circle cx="12" cy="6" r="3.6"/><circle cx="18" cy="11" r="3.6"/><circle cx="16" cy="18" r="3.6"/><circle cx="8" cy="18" r="3.6"/><circle cx="6" cy="11" r="3.6"/></g><circle cx="12" cy="12.5" r="2.6" fill="var(--surface)"/>', fruit: '<g fill="currentColor"><circle cx="7.5" cy="16" r="4.2"/><circle cx="16.5" cy="16" r="4.2"/></g><path d="M7.5 12C8 7 11 4 14 3M16.5 12C16 8 14 5 14 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>', snow: '<path d="M12 3V21M4.2 7.5L19.8 16.5M19.8 7.5L4.2 16.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' };
+        b.insertAdjacentHTML("afterbegin", '<svg class="lt-lf" viewBox="0 0 24 24" aria-hidden="true">' + I[k] + "</svg>");
+      }
+      if (key === "veins") { b.textContent = ""; b.classList.add("ico"); b.insertAdjacentHTML("afterbegin", '<svg class="lt-lf" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 10 10 4 20 4C20 14 14 20 4 20Z" fill="currentColor"/>' + (k === "on" ? '<path d="M4 20L16 8M10.5 13.5V9M13 11h4.5" stroke="var(--surface)" stroke-width="1.5" stroke-linecap="round" fill="none"/>' : "") + "</svg>"); }
+      if ((key === "theme" || key === "vtheme") && k !== "custom") b.prepend(Object.assign(el("i", "lt-dot"), { style: "background:" + (map[k].c.length > 1 ? "linear-gradient(135deg," + map[k].c.slice(0, 4).join(",") + ")" : map[k].c[0]) }));
       if (key === "shape") b.insertAdjacentHTML("afterbegin", '<svg class="lt-sh" viewBox="0 0 20 32" aria-hidden="true"><path d="' + map[k].d + '" fill="currentColor"/></svg>');
-      b.addEventListener("click", () => { setLt({ [key]: k }); if (key === "shape" && k === "mine" && !lt.draw) openDraw(); });
+      b.addEventListener("click", () => { if (key === "kind") { if (lt.kind === k) return; const o = lt.alt || (k === "vine" ? { n: 45, size: 22 } : { n: 14, size: 22 }); setLt({ kind: k, n: o.n, size: o.size, alt: { n: lt.n, size: lt.size } }); return; } setLt({ [key]: k }); if (key === "shape" && k === "mine" && !lt.draw) openDraw(); });
       box.append(b);
       if (key === "shape" && k === "mine") { const rd = el("button", "lt-chip", "↻ 重畫"); rd.type = "button"; rd.id = "ltRedraw"; rd.addEventListener("click", openDraw); box.append(rd); }
     });
@@ -2972,37 +3698,69 @@ function buildLtPanel() {
       b.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); act(); } });
       return b;
     };
-    ctl.append(mk("−", -1, "減少"), v, u, mk("＋", 1, "增加")); row.append(ctl); cur.append(row);
-    ltSteps.push({ key, v });
+    ctl.append(mk("−", -1, "減少"), v, u, mk("＋", 1, "增加")); row.append(ctl);
+    const r = el("input", "lt-range"); r.type = "range"; r.min = min; r.max = max; r.step = step; r.value = lt[key]; r.setAttribute("aria-label", label + "滑桿");
+    r.addEventListener("input", () => { setLt({ [key]: clamp(+r.value, min, max) }); });
+    row.insertBefore(r, ctl); cur.append(row);
+    ltSteps.push({ key, v, r });
   };
+  const tag = kind => { cur.lastElementChild.dataset.for = kind; };
   ltSteps = [];
   cur = secs.pos;
   const main = el("button", "lt-main"); main.type = "button"; main.id = "ltMain";
-  main.addEventListener("click", () => { lt.on = !lt.on; saveLights(); ltRender(true); syncLtPanel(); if (lt.on) bump(); else $("ltDlg").close(); });
-  cur.append(main);
-  const add = el("button", "lt-chip", "＋ 加釘子"); add.type = "button"; add.addEventListener("click", ltAddNail); cur.append(add);
-  chips("卡片", "layerCard", { front: "燈在前", back: "燈在後" });
-  chips("按鈕與搜尋", "layerUi", { front: "燈在前", back: "燈在後" });
-  cur.append(el("p", "lt-tip", "白點是釘子：拖動、點兩下拿掉。藍點上下拖，調下垂。"));
+  main.addEventListener("click", () => { lt.on = !lt.on; saveLights(); ltRender(true); syncLtPanel(); if (lt.on) bump(); else { ltSetMode(null); $("ltDlg").close(); } });
+  const addT = el("div", "lt-tools"); addT.dataset.for = "bulb";
+  const add = el("button", "lt-tool"); add.type = "button"; add.title = "在燈條上加一根釘子"; add.setAttribute("aria-label", "加釘子：在燈條上加一根釘子");
+  add.insertAdjacentHTML("afterbegin", '<svg class="lt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3H7l3-3z"/><path d="M12 12v6"/><path d="M17 19h5M19.5 16.5v5"/></svg><span>加釘子</span>');
+  add.addEventListener("click", ltAddNail); addT.append(add); cur.append(addT);
+  const bhint = el("p", "lt-tip", "拖白點移動釘子，點兩下拿掉；上下拖藍點調下垂。Ctrl+Z 上一步。"); bhint.dataset.for = "bulb"; cur.append(bhint);
+  const IC = d => '<svg class="lt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
+  const LEAFI = '<path d="M3 15C3 8 8 3 16 3C16 11 12 15 3 15Z"/><path d="M3 15L10 8"/>';
+  const TOOLS = [
+    ["draw", "畫藤", "拖出藤；從藤上開始拖會分枝，從藤尖開始拖是接著長", IC('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>')],
+    ["cut", "剪枝", "移到要剪的地方，紅線是會被剪掉的部分，放開才剪", IC('<circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M20 4L8 15.5M20 20L8 8.5"/>')],
+    ["trim", "修葉", "在要拿掉葉子的地方刷過去，放開才拿掉", IC(LEAFI + '<path d="M14 19h7"/>')],
+    ["regrow", "補葉", "在剪掉葉子的地方刷過去，放開葉子會長回來", IC(LEAFI + '<path d="M14 19h7M17.5 15.5v7"/>')],
+    ["snow", "積雪", "在要積雪的地方刷過去；按著不動，雪會越積越厚（葉子和藤都會積）", IC('<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5L12 6.5l2.5-2M9.5 19.5L12 17.5l2.5 2"/>')],
+    ["melt", "融雪", "在有雪的地方刷過去，雪會慢慢變薄、融掉", IC('<path d="M12 3C8 9 6 12 6 15a6 6 0 0012 0c0-3-2-6-6-12z"/><path d="M9.5 15.5a2.5 2.5 0 002.5 2.5"/>')],
+    ["pin", "固定", "點藤上一點，那裡不會被風吹動；再點一次取消", IC('<path d="M9 3h6l-1 6 3 3H7l3-3z"/><path d="M12 12v9"/>')],
+    ["move", "移動", "按住某一株藤拖曳，只有那一株會動（滑過去會先框出是哪一株）", IC('<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>')]
+  ];
+  const tools = el("div", "lt-tools");
+  TOOLS.forEach(([m, t, tip, svg]) => { const b = el("button", "lt-tool"); b.type = "button"; b.dataset.tool = m; b.title = tip; b.setAttribute("aria-label", t + "：" + tip); b.insertAdjacentHTML("afterbegin", svg + "<span>" + t + "</span>"); b.addEventListener("click", () => ltSetMode(ltMode === m ? null : m)); tools.append(b); });
+  const tools2 = el("div", "lt-chips lt-acts");
+  [["上一步", ltUndo, IC('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>')], ["下一步", ltRedo, IC('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>')], ["清除全部", ltClearVine, IC('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>')]].forEach(([t, f, svg]) => { const b = el("button", "lt-chip ico"); b.type = "button"; b.title = t; b.setAttribute("aria-label", t); b.innerHTML = svg; b.addEventListener("click", () => f()); if (f === ltClearVine) b.dataset.for = "vine"; tools2.append(b); });
+  const hint = el("p", "lt-tip", ""); hint.id = "ltHint"; hint.dataset.for = "vine";
+  cur.append(tools, hint, tools2); tools.dataset.for = "vine";
+  stepper("筆刷大小", "snowR", 8, 90, 2, "px"); tag("vine"); const sr1 = cur.lastElementChild; sr1.dataset.snow = "1"; stepper("下筆輕重", "snowRate", 1, 10, 1, ""); tag("vine"); const sr2 = cur.lastElementChild; sr2.dataset.snow = "1"; tools.after(sr1, sr2);
+  chips("卡片", "layerCard", { front: "燈在前", back: "燈在後" }); tag("bulb");
+  chips("按鈕與搜尋", "layerUi", { front: "燈在前", back: "燈在後" }); tag("bulb");
+  chips("卡片", "layerCard", { front: "藤在前", back: "藤在後" }); tag("vine");
+  chips("按鈕與搜尋", "layerUi", { front: "藤在前", back: "藤在後" }); tag("vine");
   const rs = el("button", "lt-reset", "恢復預設"); rs.type = "button";
-  rs.addEventListener("click", () => { lt = { ...LT_DEF, on: true }; saveLights(); ltRender(true); syncLtPanel(); });
-  cur.append(rs);
-  cur = secs.look; chips("形狀", "shape", LT_SHAPES); chips("顏色", "theme", LT_THEMES);
+  rs.addEventListener("click", () => { const k = lt.kind; Object.keys(lt).forEach(x => delete lt[x]); Object.assign(lt, { ...LT_DEF, kind: k, on: true, n: k === "vine" ? 45 : 14, br: k === "vine" ? [] : null, cl: [], an: [], sn: {}, ls: {}, lq: {}, nid: 1 }); if (k === "bulb") { ltBHist = []; ltBRedo = []; } if (k === "vine") { ltVTouch(lt); ltHist = []; ltRedoSt = []; ltLayer._lv = null; ltLayer._geo = null; ltLayer.innerHTML = ""; } saveLights(); ltRender(true); syncLtPanel(); });
+  cur.append(rs, main);
+  cur = secs.look; chips("形狀", "shape", LT_SHAPES); tag("bulb"); chips("顏色", "theme", LT_THEMES); tag("bulb");
+  chips("葉色", "vtheme", LT_VTHEMES); tag("vine"); chips("葉形", "leaf", LT_LEAVES); tag("vine"); chips("葉脈", "veins", { on: "有葉脈", off: "沒有葉脈" }); tag("vine"); 
   const cust = el("div", "lt-row"); cust.id = "ltCustRow"; cust.append(el("div", "lt-l", "自訂顏色（可多個）"));
-  const cbox = el("div", "lt-chips"); cbox.id = "ltCust"; cust.append(cbox); cur.append(cust);
-  stepper("燈泡數量", "n", 1, 150, 1, "顆"); stepper("燈泡大小", "size", 4, 400, 1, "px"); stepper("光暈亮度", "glow", 0, 10, 0.1, "");
-  cur.append(Object.assign(el("div", "lt-l"), { textContent: "效果" }));
+  const cbox = el("div", "lt-chips"); cbox.id = "ltCust"; cust.append(cbox); cur.append(cust); tag("bulb");
+  stepper("數量", "n", 1, 150, 1, "顆"); tag("bulb"); stepper("大小", "size", 4, 400, 1, "px"); tag("bulb");
+  stepper("葉量", "n", 5, 150, 1, ""); tag("vine"); stepper("葉大小", "size", 8, 200, 1, "px"); tag("vine"); stepper("藤粗細", "thick", 1, 16, 1, "px"); tag("vine");
+  stepper("光暈", "glow", 0, 10, 1, ""); tag("bulb");
+  cur.append(Object.assign(el("div", "lt-l"), { textContent: "效果" })); tag("bulb");
   const core = el("label", "lt-row lt-ck"); const ck3 = el("input"); ck3.type = "checkbox"; ck3.id = "ltCore";
   ck3.addEventListener("change", () => setLt({ core: ck3.checked }));
-  core.append(ck3, el("span", "", "亮芯")); cur.append(core);
+  core.append(ck3, el("span", "", "亮芯")); cur.append(core); tag("bulb");
   const hot = el("label", "lt-row lt-ck"); const ck4 = el("input"); ck4.type = "checkbox"; ck4.id = "ltHot";
   ck4.addEventListener("change", () => setLt({ hot: ck4.checked }));
-  hot.append(ck4, el("span", "", "強力發光（耗效能）")); cur.append(hot);
-  cur = secs.blink; chips("閃爍方式", "mode", LT_MODES); stepper("速度", "speed", 0.05, 50, 0.1, "倍");
+  hot.append(ck4, el("span", "", "強力發光（耗效能）")); cur.append(hot); tag("bulb");
+  cur = secs.blink; chips("閃爍方式", "mode", LT_MODES); tag("bulb"); stepper("閃爍速度", "speed", 0.05, 50, 1, "倍"); tag("bulb");
   const sw = el("label", "lt-row lt-ck"); const ck = el("input"); ck.type = "checkbox"; ck.id = "ltSway";
   ck.addEventListener("change", () => setLt({ sway: ck.checked }));
-  sw.append(ck, el("span", "", "搖晃")); cur.append(sw);
-  stepper("搖晃幅度", "swayAmp", 0, 60, 1, "度");
+  const swl = el("span", "", "搖晃"); swl.id = "ltSwayLbl"; sw.append(ck, swl); cur.append(sw);
+  stepper("搖晃幅度", "swayAmp", 0, 60, 1, "度"); tag("bulb"); stepper("搖晃速度", "swaySpeed", 0.05, 50, 1, "倍"); tag("bulb");
+  stepper("風力", "wind", 0, 10, 0.1, ""); tag("vine"); stepper("風速", "windSpd", 0.1, 5, 0.1, "倍"); tag("vine");
+  chips("風向", "windDir", { 1: "→ 往右", "-1": "← 往左" }); tag("vine");
   const st = el("label", "lt-row lt-ck"); const ck2 = el("input"); ck2.type = "checkbox"; ck2.id = "ltStill";
   ck2.addEventListener("change", () => setLt({ still: ck2.checked }));
   st.append(ck2, el("span", "", "暫停動畫")); cur.append(st);
@@ -3025,22 +3783,53 @@ function ltCustSync() {
 }
 function syncLtPanel() {
   const d = $("ltDlg"); if (!d.open) return;
-  $("ltMain").textContent = lt.on ? "收起來" : "掛上去"; $("ltMain").classList.toggle("on", lt.on);
-  d.querySelectorAll(".lt-chip[data-key]").forEach(b => b.setAttribute("aria-pressed", String(lt[b.dataset.key] === b.dataset.k)));
+  $("ltMain").textContent = lt.on ? "放回盒子" : "拿出來掛上"; $("ltMain").classList.toggle("on", lt.on);
+  d.querySelectorAll(".lt-chip[data-key]").forEach(b => b.setAttribute("aria-pressed", String(String(lt[b.dataset.key]) === b.dataset.k)));
   $("ltRedraw").hidden = lt.shape !== "mine"; $("ltCustRow").hidden = lt.theme !== "custom";
+  d.querySelector("h3").textContent = lt.kind === "vine" ? "藤蔓" : "燈條"; d.setAttribute("aria-label", lt.kind === "vine" ? "藤蔓" : "燈條");
+  $("ltSwayLbl").textContent = lt.kind === "vine" ? "吹風" : "搖晃";
+  d.querySelector('.lt-tab[data-tab="pos"]').textContent = lt.kind === "vine" ? "畫藤" : "位置";
+  d.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", String(ltMode === b.dataset.tool)));
+  const ht = $("ltHint"); if (ht) { const t = ltMode && [...d.querySelectorAll("[data-tool]")].find(b => b.dataset.tool === ltMode); ht.textContent = t ? t.title : "選一個工具開始　Ctrl+Z 上一步、Ctrl+Y 下一步"; }
+  d.querySelectorAll("[data-snow]").forEach(x => { x.hidden = !(ltMode === "snow" || ltMode === "melt"); });
+  d.querySelectorAll("[data-for]").forEach(x => x.classList.toggle("kh", x.dataset.for !== lt.kind));
   ltCustSync(); $("ltSway").checked = !!lt.sway; $("ltStill").checked = !!lt.still; $("ltCore").checked = !!lt.core; $("ltHot").checked = !!lt.hot;
   d.querySelectorAll(".lt-tab").forEach(t => t.setAttribute("aria-pressed", String(t.dataset.tab === ltTab)));
   d.querySelectorAll(".lt-sec").forEach(x => { x.hidden = x.dataset.sec !== ltTab; });
-  ltSteps.forEach(s => { if (document.activeElement !== s.v) s.v.value = +(+lt[s.key]).toFixed(2); });
+  ltSteps.forEach(s => { if (document.activeElement !== s.v) s.v.value = +(+lt[s.key]).toFixed(2); if (s.r && document.activeElement !== s.r) s.r.value = lt[s.key]; });
 }
-function openLights() {
+function openLights(id) {
+  if (id !== "vine") id = "bulb";
+  ltBind(id); ltBase = id; ltSetMode(null);
   const d = $("ltDlg"); if ($("boxDlg").open) $("boxDlg").close();
   if (!lt.on) { lt.on = true; saveLights(); ltRender(true); bump(); }
   if (!d.childElementCount) buildLtPanel();
   if (!d.open) d.show();
   syncLtPanel(); ltEdSync();
+  if (id === "vine" && !lt.br.length) { ltSetMode("draw"); toast("在畫面上拖一拖，藤就會長出來"); }
 }
-$("ltDlg").addEventListener("close", ltEdSync);
+$("ltDlg").addEventListener("close", () => { ltSetMode(null); ltEdSync(); });
+function vineIconSvg(on) {
+  /* 小盒子裡的藤蔓：花灑被藤纏住；藤拿出去掛起來之後，只剩花灑和掉在旁邊的幾片葉子。畫法跟燈條、蠟筆一樣：平塗色塊、白描邊 */
+  const leaf = (x, y, r, sc, c) => '<path d="M0 0C.2 -.3 .7 -.32 1 0C.7 .32 .2 .3 0 0Z" fill="' + c + '" transform="translate(' + x + " " + y + ") rotate(" + r + ") scale(" + sc + ')"/>';
+  const flower = (x, y, r, sc, a, c) => { let g = ""; [-76, -34, 180, 34, 76].forEach((d, k) => { g += '<ellipse cx="0" cy="-.55" rx=".42" ry=".56" fill="' + (k === 2 ? c : a) + '" transform="rotate(' + d + ')"/>'; }); return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + sc + ')">' + g + '<circle r=".2" fill="#f7d36a"/></g>'; };
+  const st = 'fill="none" stroke="#6a5a3a" stroke-width="2.6" stroke-linecap="round"';
+  const shadow = '<ellipse cx="62" cy="63.6" rx="40" ry="4.4" fill="#000" opacity=".12"/>';
+  const can = '<path d="M66 23C62 -1 104 -3 99 30C97 42 95 50 93 56" fill="none" stroke="#fff" stroke-width="7.4" stroke-linecap="round"/><path d="M66 23C62 -1 104 -3 99 30C97 42 95 50 93 56" fill="none" stroke="#7e7c95" stroke-width="4" stroke-linecap="round"/>'
+    + '<path d="M49 47L12 14.5L8.5 18.5L47 57Z" fill="#c4c2d6" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 14.5L8.5 18.5" stroke="#4d4a63" stroke-width="3.2" stroke-linecap="round"/>'
+    + '<path d="M54 24H89L96 58Q96.5 62 92 62H50Q45.5 62 46 58Z" fill="#c4c2d6" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'
+    + '<path d="M46.6 52H95.4L96 58Q96.5 62 92 62H50Q45.5 62 46 58Z" fill="#9a98ae"/>'
+    + '<path d="M52.5 31H90.5M51.6 35H91.4" stroke="#9a98ae" stroke-width="1.6" stroke-linecap="round"/>'
+    + '<ellipse cx="71.5" cy="24" rx="17.5" ry="3.8" fill="#dedcec" stroke="#fff" stroke-width="1.6"/><ellipse cx="77" cy="24.4" rx="8.6" ry="2.2" transform="rotate(6 77 24.4)" fill="#4d4a63"/>';
+  const drops = '<path d="M6 25c-1.8 2.8-1.8 4.6 0 4.6s1.8-1.8 0-4.6z" fill="#58a8ff" opacity=".85"/><path d="M3 34c-1.6 2.6-1.6 4.2 0 4.2s1.6-1.6 0-4.2z" fill="#58a8ff" opacity=".65"/><path d="M11 31c-1.4 2.2-1.4 3.8 0 3.8s1.4-1.6 0-3.8z" fill="#58a8ff" opacity=".6"/>';
+  if (on) return '<svg viewBox="0 0 124 70" aria-hidden="true">' + shadow + can + drops
+    + leaf(100, 62, -170, 14, "#5aa05a") + leaf(32, 64, 10, 13, "#4f9a52") + leaf(112, 56, -30, 12, "#6aae5a") + leaf(64, 21, -160, 11, "#5aa05a") + "</svg>";
+  return '<svg viewBox="0 0 124 70" aria-hidden="true">' + shadow + can
+    + '<path d="M46 56C58 44 72 62 94 48" ' + st + '/><path d="M47 41C60 34 74 48 94 36" ' + st + '/>'
+    + '<path d="M76 22C75 19 73 17 72 15M81 22C82 18 82 14 82.5 12M86 22C88 20 90 18 92 16" ' + st + '/><path d="M96 46C104 44 106 36 102 28" ' + st + '/>'
+    + leaf(60, 50, 70, 14, "#6aae5a") + leaf(76, 52, -60, 13, "#4f9a52") + leaf(55, 40, -70, 13, "#5aa05a") + leaf(80, 41, 60, 14, "#2f7f3e") + leaf(88, 36, -50, 13, "#6aae5a")
+    + leaf(77, 22, -125, 11, "#4f9a52") + leaf(85, 22, -55, 11, "#6aae5a") + flower(72, 15, -8, 5.6, "#8f7fd6", "#f0b54a") + flower(82.5, 11.5, 6, 6.2, "#a08fe0", "#f2c35a") + flower(92, 16, 18, 5.4, "#8f7fd6", "#f0b54a") + leaf(102, 28, -90, 13, "#5aa05a") + leaf(46, 56, 130, 13, "#5aa05a") + leaf(96, 46, 40, 12, "#6aae5a") + "</svg>";
+}
 function lightsIconSvg(on) {
   /* 盒子裡的燈條：還在盒子裡＝一攤躺在地上的燈串加一個插頭；拿出來掛上去之後，盒子裡只剩插頭 */
   const bulb = (x, y, r, c) => '<g transform="translate(' + x + " " + y + ") rotate(" + r + ') scale(.85) translate(-10 0)"><rect x="6.2" y="0" width="7.6" height="8" rx="1.6" fill="#59606b"/><path d="M6.4 2.8h7.2M6.4 5.2h7.2" stroke="#2c323b" stroke-width=".9"/><path d="' + LT_BULB + '" fill="' + c + '" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="6.6" cy="21" rx="1.6" ry="3" fill="#fff" opacity=".6" transform="rotate(14 6.6 21)"/></g>';
